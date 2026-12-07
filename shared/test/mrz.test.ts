@@ -66,3 +66,29 @@ test('failed dob check digit caps confidence and keeps value', () => {
   expect(f.dateOfBirth?.checkDigitValid).toBe(false);
   expect(f.dateOfBirth?.confidence).toBe(0.5);
 });
+test('impossible date with valid check digit -> null value, confidence 0', () => {
+  const m = manifest[0];
+  const l2 = '9913404' + m.mrz[1].slice(7);
+  const f = parseTd1([m.mrz[0], l2, m.mrz[2]], today);
+  expect(f.dateOfBirth?.value).toBeNull();
+  expect(f.dateOfBirth?.confidence).toBe(0);
+  expect(f.dateOfBirth?.checkDigitValid).toBe(true);
+});
+test.each([
+  ['missing lines', [] as string[]],
+  ['one line', ['I<UTO']],
+  ['empty lines', ['', '', '']],
+  ['short lines', ['I<UTOUT1', '99031', 'SOK']],
+  ['undefined line', [manifest[0].mrz[0], undefined as any, manifest[0].mrz[2]]],
+])('parseTd1 malformed: %s', (_n, lines) => {
+  const f = parseTd1(lines, today);
+  for (const k of ['documentNumber', 'dateOfBirth', 'expiryDate', 'fullName'] as const) {
+    expect(f[k]?.value).toBeNull();
+    expect(f[k]?.confidence).toBe(0);
+  }
+});
+test('parseTd3 malformed does not throw', () => {
+  for (const l of [[], [''], ['', ''], ['P<UTO', 'x'], [undefined as any, undefined as any]]) {
+    expect(parseTd3(l, today).documentNumber?.value).toBeNull();
+  }
+});

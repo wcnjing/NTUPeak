@@ -84,7 +84,7 @@ export function normalizeMrzLines(lines: string[], format: 'TD1' | 'TD3'): strin
 function field(value: string | null, conf: number, valid: boolean | null): ReadField {
   return {
     value,
-    confidence: valid === false ? Math.min(conf, 0.5) : conf,
+    confidence: value === null ? 0 : valid === false ? Math.min(conf, 0.5) : conf,
     checkDigitValid: valid,
     source: 'MRZ',
   };
@@ -117,8 +117,23 @@ function common(
   };
 }
 
-/** TD1: 3 lines x 30 chars (ID card). */
-export function parseTd1(lines: string[], today: Date, lineConfidence?: number[]): FieldMap {
+const FIELD_NAMES = ['documentNumber', 'dateOfBirth', 'expiryDate', 'sex', 'nationality', 'fullName'] as const;
+
+function emptyFields(): FieldMap {
+  const out: FieldMap = {};
+  for (const n of FIELD_NAMES) out[n] = { value: null, confidence: 0, checkDigitValid: null, source: 'MRZ' };
+  return out;
+}
+
+function safeLines(lines: unknown, format: 'TD1' | 'TD3'): string[] | null {
+  if (!Array.isArray(lines) || lines.some((l) => typeof l !== 'string')) return null;
+  return normalizeMrzLines(lines as string[], format);
+}
+
+/** TD1: 3 lines x 30 chars (ID card). Malformed input yields null/0-confidence fields. */
+export function parseTd1(rawLines: string[], today: Date, lineConfidence?: number[]): FieldMap {
+  const lines = safeLines(rawLines, 'TD1');
+  if (!lines) return emptyFields();
   const [l1, l2, l3] = lines;
   const c = (i: number) => lineConfidence?.[i] ?? 1;
   return common(
@@ -129,8 +144,10 @@ export function parseTd1(lines: string[], today: Date, lineConfidence?: number[]
   );
 }
 
-/** TD3: 2 lines x 44 chars (passport). */
-export function parseTd3(lines: string[], today: Date, lineConfidence?: number[]): FieldMap {
+/** TD3: 2 lines x 44 chars (passport). Malformed input yields null/0-confidence fields. */
+export function parseTd3(rawLines: string[], today: Date, lineConfidence?: number[]): FieldMap {
+  const lines = safeLines(rawLines, 'TD3');
+  if (!lines) return emptyFields();
   const [l1, l2] = lines;
   const c = (i: number) => lineConfidence?.[i] ?? 1;
   return common(
