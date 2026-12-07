@@ -1,0 +1,360 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Specimen test documents</title><style>
+@page { size: A4; margin: 10mm; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; color: #1b2433; background: #fff; }
+.kh { font-family: "Khmer Sangam MN", "Khmer MN", "Noto Sans Khmer", sans-serif; }
+.card { position: relative; overflow: hidden; border-radius: 3.2mm; border: 0.3mm solid #8795a8;
+        background: linear-gradient(135deg, #eef4fb 0%, #e3ecf6 55%, #f3efe6 100%); }
+.card.id { width: 85.6mm; height: 54mm; }
+.card.passport { width: 125mm; height: 88mm; border-radius: 1.5mm; }
+.banner { background: #b3261e; color: #fff; font-size: 2.1mm; font-weight: 700; letter-spacing: 0.15mm;
+          text-align: center; padding: 0.6mm 0; }
+.title { font-size: 2.6mm; font-weight: 700; padding: 1.2mm 2.5mm 0.6mm; color: #23406b; }
+.title .ptype { float: right; font-weight: 400; color: #4b5b70; }
+.body { display: flex; gap: 2.5mm; padding: 0.8mm 2.5mm; }
+.photo { width: 20mm; height: 25mm; flex: none; border: 0.2mm solid #8795a8; }
+.passport .photo { width: 30mm; height: 37.5mm; }
+.fields { flex: 1; display: flex; flex-direction: column; gap: 0.9mm; }
+.row { display: flex; gap: 3mm; }
+.row .field { flex: 1; }
+.label { font-size: 1.7mm; text-transform: uppercase; color: #5b6b80; letter-spacing: 0.1mm; }
+.value { font-size: 2.9mm; font-weight: 600; }
+.passport .value { font-size: 3.4mm; }
+.big .value, .value .big { font-size: 3.4mm; font-weight: 700; }
+.passport .big .value { font-size: 4mm; }
+.back-info { padding: 2.5mm; display: flex; flex-direction: column; gap: 1.5mm; }
+.watermark { position: absolute; top: 45%; left: 50%; transform: translate(-50%, -50%) rotate(-18deg);
+             font-size: 11mm; font-weight: 900; color: rgba(179, 38, 30, 0.13); letter-spacing: 1.5mm;
+             pointer-events: none; white-space: nowrap; }
+.passport .watermark { font-size: 16mm; }
+.mrz { position: absolute; left: 0; right: 0; bottom: 0; background: #fff; padding: 1.2mm 2mm 1.4mm;
+       font-family: "OCR-B", "OCRB", "Courier New", Courier, monospace; font-weight: 700;
+       font-size: 3.05mm; letter-spacing: 0.32mm; line-height: 1.25; white-space: pre; color: #000; }
+.passport .mrz { font-size: 3.35mm; letter-spacing: 0.33mm; padding: 1.5mm 2.5mm 2mm; }
+/* print sheet */
+.sheet { padding: 0; }
+.entry { break-inside: avoid; margin-bottom: 6mm; }
+.entry h2 { font-size: 3.2mm; margin-bottom: 1.5mm; }
+.entry p { font-size: 2.6mm; color: #4b5b70; margin-bottom: 2mm; }
+.sides { display: flex; gap: 5mm; flex-wrap: wrap; }
+</style></head>
+<body><div class="sheet"><div class="entry"><h2>01-clean-id — expected: APPROVE</h2><p>Clean adult applicant — should auto-approve</p>
+      <div class="sides">
+<section class="card id front" data-id="01-clean-id-front">
+  <div class="banner">SPECIMEN · TEST DOCUMENT · NOT VALID FOR IDENTIFICATION</div>
+  <div class="title">TEST NATIONAL IDENTITY CARD <span class="kh">· អត្តសញ្ញាណប័ណ្ណសាកល្បង</span></div>
+  <div class="body">
+    
+<svg viewBox="0 0 100 125" class="photo" aria-hidden="true">
+  <rect width="100" height="125" fill="#cfd8e3"/>
+  <circle cx="50" cy="45" r="22" fill="#8a9bb0"/>
+  <path d="M10 125 C10 88 30 76 50 76 C70 76 90 88 90 125 Z" fill="#8a9bb0"/>
+  <text x="50" y="118" text-anchor="middle" font-size="9" font-family="Helvetica" fill="#fff" font-weight="700">NO PHOTO</text>
+</svg>
+    <div class="fields">
+      <div class="field "><div class="label">ឈ្មោះ / Name (Khmer)</div><div class="value"><span class="kh big">សុខ ដារ៉ា</span></div></div>
+      <div class="field big"><div class="label">Name</div><div class="value">SOK DARA</div></div>
+      <div class="row">
+        <div class="field "><div class="label">Date of birth</div><div class="value">14 MAR 1999</div></div>
+        <div class="field "><div class="label">Sex</div><div class="value">M</div></div>
+      </div>
+      <div class="row">
+        <div class="field "><div class="label">ID No.</div><div class="value">UT1000001</div></div>
+        <div class="field "><div class="label">Expiry</div><div class="value">30 JUN 2031</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="watermark">SPECIMEN</div>
+</section>
+<section class="card id back" data-id="01-clean-id-back">
+  <div class="banner">SPECIMEN · TEST DOCUMENT · NOT VALID FOR IDENTIFICATION</div>
+  <div class="back-info">
+    <div class="field "><div class="label">Address</div><div class="value">No. 1, Test Street, Specimen District</div></div>
+    <div class="field "><div class="label">Issued by</div><div class="value">Specimen Issuing Authority (UTO)</div></div>
+  </div>
+  <div class="watermark">SPECIMEN</div>
+  <div class="mrz"><div>I&lt;UTOUT10000019&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div><div>9903148M3106305UTO&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;2</div><div>SOK&lt;&lt;DARA&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div></div>
+</section></div></div><div class="entry"><h2>02-underage-id — expected: REJECT</h2><p>Applicant is 16 — under-age rule</p>
+      <div class="sides">
+<section class="card id front" data-id="02-underage-id-front">
+  <div class="banner">SPECIMEN · TEST DOCUMENT · NOT VALID FOR IDENTIFICATION</div>
+  <div class="title">TEST NATIONAL IDENTITY CARD <span class="kh">· អត្តសញ្ញាណប័ណ្ណសាកល្បង</span></div>
+  <div class="body">
+    
+<svg viewBox="0 0 100 125" class="photo" aria-hidden="true">
+  <rect width="100" height="125" fill="#cfd8e3"/>
+  <circle cx="50" cy="45" r="22" fill="#8a9bb0"/>
+  <path d="M10 125 C10 88 30 76 50 76 C70 76 90 88 90 125 Z" fill="#8a9bb0"/>
+  <text x="50" y="118" text-anchor="middle" font-size="9" font-family="Helvetica" fill="#fff" font-weight="700">NO PHOTO</text>
+</svg>
+    <div class="fields">
+      <div class="field "><div class="label">ឈ្មោះ / Name (Khmer)</div><div class="value"><span class="kh big">ចាន់ ស្រីពៅ</span></div></div>
+      <div class="field big"><div class="label">Name</div><div class="value">CHAN SREYPOV</div></div>
+      <div class="row">
+        <div class="field "><div class="label">Date of birth</div><div class="value">02 AUG 2010</div></div>
+        <div class="field "><div class="label">Sex</div><div class="value">F</div></div>
+      </div>
+      <div class="row">
+        <div class="field "><div class="label">ID No.</div><div class="value">UT1000002</div></div>
+        <div class="field "><div class="label">Expiry</div><div class="value">15 JAN 2032</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="watermark">SPECIMEN</div>
+</section>
+<section class="card id back" data-id="02-underage-id-back">
+  <div class="banner">SPECIMEN · TEST DOCUMENT · NOT VALID FOR IDENTIFICATION</div>
+  <div class="back-info">
+    <div class="field "><div class="label">Address</div><div class="value">No. 1, Test Street, Specimen District</div></div>
+    <div class="field "><div class="label">Issued by</div><div class="value">Specimen Issuing Authority (UTO)</div></div>
+  </div>
+  <div class="watermark">SPECIMEN</div>
+  <div class="mrz"><div>I&lt;UTOUT10000020&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div><div>1008025F3201152UTO&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;8</div><div>CHAN&lt;&lt;SREYPOV&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div></div>
+</section></div></div><div class="entry"><h2>03-expired-id — expected: REJECT</h2><p>Document expired in 2025</p>
+      <div class="sides">
+<section class="card id front" data-id="03-expired-id-front">
+  <div class="banner">SPECIMEN · TEST DOCUMENT · NOT VALID FOR IDENTIFICATION</div>
+  <div class="title">TEST NATIONAL IDENTITY CARD <span class="kh">· អត្តសញ្ញាណប័ណ្ណសាកល្បង</span></div>
+  <div class="body">
+    
+<svg viewBox="0 0 100 125" class="photo" aria-hidden="true">
+  <rect width="100" height="125" fill="#cfd8e3"/>
+  <circle cx="50" cy="45" r="22" fill="#8a9bb0"/>
+  <path d="M10 125 C10 88 30 76 50 76 C70 76 90 88 90 125 Z" fill="#8a9bb0"/>
+  <text x="50" y="118" text-anchor="middle" font-size="9" font-family="Helvetica" fill="#fff" font-weight="700">NO PHOTO</text>
+</svg>
+    <div class="fields">
+      <div class="field "><div class="label">ឈ្មោះ / Name (Khmer)</div><div class="value"><span class="kh big">គីម វណ្ណា</span></div></div>
+      <div class="field big"><div class="label">Name</div><div class="value">KIM VANNA</div></div>
+      <div class="row">
+        <div class="field "><div class="label">Date of birth</div><div class="value">20 NOV 1994</div></div>
+        <div class="field "><div class="label">Sex</div><div class="value">F</div></div>
+      </div>
+      <div class="row">
+        <div class="field "><div class="label">ID No.</div><div class="value">UT1000003</div></div>
+        <div class="field "><div class="label">Expiry</div><div class="value">01 MAY 2025</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="watermark">SPECIMEN</div>
+</section>
+<section class="card id back" data-id="03-expired-id-back">
+  <div class="banner">SPECIMEN · TEST DOCUMENT · NOT VALID FOR IDENTIFICATION</div>
+  <div class="back-info">
+    <div class="field "><div class="label">Address</div><div class="value">No. 1, Test Street, Specimen District</div></div>
+    <div class="field "><div class="label">Issued by</div><div class="value">Specimen Issuing Authority (UTO)</div></div>
+  </div>
+  <div class="watermark">SPECIMEN</div>
+  <div class="mrz"><div>I&lt;UTOUT10000031&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div><div>9411209F2505015UTO&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;8</div><div>KIM&lt;&lt;VANNA&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div></div>
+</section></div></div><div class="entry"><h2>04-watchlist-id — expected: REVIEW</h2><p>Name + DOB match the mock watchlist</p>
+      <div class="sides">
+<section class="card id front" data-id="04-watchlist-id-front">
+  <div class="banner">SPECIMEN · TEST DOCUMENT · NOT VALID FOR IDENTIFICATION</div>
+  <div class="title">TEST NATIONAL IDENTITY CARD <span class="kh">· អត្តសញ្ញាណប័ណ្ណសាកល្បង</span></div>
+  <div class="body">
+    
+<svg viewBox="0 0 100 125" class="photo" aria-hidden="true">
+  <rect width="100" height="125" fill="#cfd8e3"/>
+  <circle cx="50" cy="45" r="22" fill="#8a9bb0"/>
+  <path d="M10 125 C10 88 30 76 50 76 C70 76 90 88 90 125 Z" fill="#8a9bb0"/>
+  <text x="50" y="118" text-anchor="middle" font-size="9" font-family="Helvetica" fill="#fff" font-weight="700">NO PHOTO</text>
+</svg>
+    <div class="fields">
+      <div class="field "><div class="label">ឈ្មោះ / Name (Khmer)</div><div class="value"><span class="kh big">លី ប៊ុនធឿន</span></div></div>
+      <div class="field big"><div class="label">Name</div><div class="value">LY BUNTHOEUN</div></div>
+      <div class="row">
+        <div class="field "><div class="label">Date of birth</div><div class="value">09 FEB 1990</div></div>
+        <div class="field "><div class="label">Sex</div><div class="value">M</div></div>
+      </div>
+      <div class="row">
+        <div class="field "><div class="label">ID No.</div><div class="value">UT1000004</div></div>
+        <div class="field "><div class="label">Expiry</div><div class="value">12 SEP 2030</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="watermark">SPECIMEN</div>
+</section>
+<section class="card id back" data-id="04-watchlist-id-back">
+  <div class="banner">SPECIMEN · TEST DOCUMENT · NOT VALID FOR IDENTIFICATION</div>
+  <div class="back-info">
+    <div class="field "><div class="label">Address</div><div class="value">No. 1, Test Street, Specimen District</div></div>
+    <div class="field "><div class="label">Issued by</div><div class="value">Specimen Issuing Authority (UTO)</div></div>
+  </div>
+  <div class="watermark">SPECIMEN</div>
+  <div class="mrz"><div>I&lt;UTOUT10000042&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div><div>9002096M3009129UTO&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;4</div><div>LY&lt;&lt;BUNTHOEUN&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div></div>
+</section></div></div><div class="entry"><h2>05-name-mismatch-id — expected: REVIEW</h2><p>Printed name on front (SOK DARO) differs from MRZ (SOK DARA)</p>
+      <div class="sides">
+<section class="card id front" data-id="05-name-mismatch-id-front">
+  <div class="banner">SPECIMEN · TEST DOCUMENT · NOT VALID FOR IDENTIFICATION</div>
+  <div class="title">TEST NATIONAL IDENTITY CARD <span class="kh">· អត្តសញ្ញាណប័ណ្ណសាកល្បង</span></div>
+  <div class="body">
+    
+<svg viewBox="0 0 100 125" class="photo" aria-hidden="true">
+  <rect width="100" height="125" fill="#cfd8e3"/>
+  <circle cx="50" cy="45" r="22" fill="#8a9bb0"/>
+  <path d="M10 125 C10 88 30 76 50 76 C70 76 90 88 90 125 Z" fill="#8a9bb0"/>
+  <text x="50" y="118" text-anchor="middle" font-size="9" font-family="Helvetica" fill="#fff" font-weight="700">NO PHOTO</text>
+</svg>
+    <div class="fields">
+      <div class="field "><div class="label">ឈ្មោះ / Name (Khmer)</div><div class="value"><span class="kh big">សុខ ដារ៉ូ</span></div></div>
+      <div class="field big"><div class="label">Name</div><div class="value">SOK DARO</div></div>
+      <div class="row">
+        <div class="field "><div class="label">Date of birth</div><div class="value">21 JUL 1998</div></div>
+        <div class="field "><div class="label">Sex</div><div class="value">M</div></div>
+      </div>
+      <div class="row">
+        <div class="field "><div class="label">ID No.</div><div class="value">UT1000005</div></div>
+        <div class="field "><div class="label">Expiry</div><div class="value">03 MAR 2031</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="watermark">SPECIMEN</div>
+</section>
+<section class="card id back" data-id="05-name-mismatch-id-back">
+  <div class="banner">SPECIMEN · TEST DOCUMENT · NOT VALID FOR IDENTIFICATION</div>
+  <div class="back-info">
+    <div class="field "><div class="label">Address</div><div class="value">No. 1, Test Street, Specimen District</div></div>
+    <div class="field "><div class="label">Issued by</div><div class="value">Specimen Issuing Authority (UTO)</div></div>
+  </div>
+  <div class="watermark">SPECIMEN</div>
+  <div class="mrz"><div>I&lt;UTOUT10000053&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div><div>9807213M3103038UTO&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;8</div><div>SOK&lt;&lt;DARA&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div></div>
+</section></div></div><div class="entry"><h2>06-dob-mismatch-id — expected: REVIEW</h2><p>DOB on front (1997-05-10) differs from MRZ on back (1997-05-19)</p>
+      <div class="sides">
+<section class="card id front" data-id="06-dob-mismatch-id-front">
+  <div class="banner">SPECIMEN · TEST DOCUMENT · NOT VALID FOR IDENTIFICATION</div>
+  <div class="title">TEST NATIONAL IDENTITY CARD <span class="kh">· អត្តសញ្ញាណប័ណ្ណសាកល្បង</span></div>
+  <div class="body">
+    
+<svg viewBox="0 0 100 125" class="photo" aria-hidden="true">
+  <rect width="100" height="125" fill="#cfd8e3"/>
+  <circle cx="50" cy="45" r="22" fill="#8a9bb0"/>
+  <path d="M10 125 C10 88 30 76 50 76 C70 76 90 88 90 125 Z" fill="#8a9bb0"/>
+  <text x="50" y="118" text-anchor="middle" font-size="9" font-family="Helvetica" fill="#fff" font-weight="700">NO PHOTO</text>
+</svg>
+    <div class="fields">
+      <div class="field "><div class="label">ឈ្មោះ / Name (Khmer)</div><div class="value"><span class="kh big">ហេង រដ្ឋា</span></div></div>
+      <div class="field big"><div class="label">Name</div><div class="value">HENG RATHA</div></div>
+      <div class="row">
+        <div class="field "><div class="label">Date of birth</div><div class="value">10 MAY 1997</div></div>
+        <div class="field "><div class="label">Sex</div><div class="value">M</div></div>
+      </div>
+      <div class="row">
+        <div class="field "><div class="label">ID No.</div><div class="value">UT1000006</div></div>
+        <div class="field "><div class="label">Expiry</div><div class="value">01 DEC 2030</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="watermark">SPECIMEN</div>
+</section>
+<section class="card id back" data-id="06-dob-mismatch-id-back">
+  <div class="banner">SPECIMEN · TEST DOCUMENT · NOT VALID FOR IDENTIFICATION</div>
+  <div class="back-info">
+    <div class="field "><div class="label">Address</div><div class="value">No. 1, Test Street, Specimen District</div></div>
+    <div class="field "><div class="label">Issued by</div><div class="value">Specimen Issuing Authority (UTO)</div></div>
+  </div>
+  <div class="watermark">SPECIMEN</div>
+  <div class="mrz"><div>I&lt;UTOUT10000064&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div><div>9705191M3012017UTO&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;6</div><div>HENG&lt;&lt;RATHA&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div></div>
+</section></div></div><div class="entry"><h2>07-bad-checkdigit-id — expected: REVIEW</h2><p>Document-number check digit is wrong — MRZ check failed rule</p>
+      <div class="sides">
+<section class="card id front" data-id="07-bad-checkdigit-id-front">
+  <div class="banner">SPECIMEN · TEST DOCUMENT · NOT VALID FOR IDENTIFICATION</div>
+  <div class="title">TEST NATIONAL IDENTITY CARD <span class="kh">· អត្តសញ្ញាណប័ណ្ណសាកល្បង</span></div>
+  <div class="body">
+    
+<svg viewBox="0 0 100 125" class="photo" aria-hidden="true">
+  <rect width="100" height="125" fill="#cfd8e3"/>
+  <circle cx="50" cy="45" r="22" fill="#8a9bb0"/>
+  <path d="M10 125 C10 88 30 76 50 76 C70 76 90 88 90 125 Z" fill="#8a9bb0"/>
+  <text x="50" y="118" text-anchor="middle" font-size="9" font-family="Helvetica" fill="#fff" font-weight="700">NO PHOTO</text>
+</svg>
+    <div class="fields">
+      <div class="field "><div class="label">ឈ្មោះ / Name (Khmer)</div><div class="value"><span class="kh big">មាស សុផល</span></div></div>
+      <div class="field big"><div class="label">Name</div><div class="value">MEAS SOPHAL</div></div>
+      <div class="row">
+        <div class="field "><div class="label">Date of birth</div><div class="value">30 JAN 2001</div></div>
+        <div class="field "><div class="label">Sex</div><div class="value">F</div></div>
+      </div>
+      <div class="row">
+        <div class="field "><div class="label">ID No.</div><div class="value">UT1000007</div></div>
+        <div class="field "><div class="label">Expiry</div><div class="value">18 APR 2033</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="watermark">SPECIMEN</div>
+</section>
+<section class="card id back" data-id="07-bad-checkdigit-id-back">
+  <div class="banner">SPECIMEN · TEST DOCUMENT · NOT VALID FOR IDENTIFICATION</div>
+  <div class="back-info">
+    <div class="field "><div class="label">Address</div><div class="value">No. 1, Test Street, Specimen District</div></div>
+    <div class="field "><div class="label">Issued by</div><div class="value">Specimen Issuing Authority (UTO)</div></div>
+  </div>
+  <div class="watermark">SPECIMEN</div>
+  <div class="mrz"><div>I&lt;UTOUT10000076&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div><div>0101309F3304189UTO&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;9</div><div>MEAS&lt;&lt;SOPHAL&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div></div>
+</section></div></div><div class="entry"><h2>08-clean-passport — expected: APPROVE</h2><p>Clean adult passport — should auto-approve</p>
+      <div class="sides">
+<section class="card passport" data-id="08-clean-passport-page">
+  <div class="banner">SPECIMEN · TEST DOCUMENT · NOT VALID FOR IDENTIFICATION</div>
+  <div class="title">TEST PASSPORT · <span class="kh">លិខិតឆ្លងដែនសាកល្បង</span> <span class="ptype">Type P · Code UTO</span></div>
+  <div class="body">
+    
+<svg viewBox="0 0 100 125" class="photo" aria-hidden="true">
+  <rect width="100" height="125" fill="#cfd8e3"/>
+  <circle cx="50" cy="45" r="22" fill="#8a9bb0"/>
+  <path d="M10 125 C10 88 30 76 50 76 C70 76 90 88 90 125 Z" fill="#8a9bb0"/>
+  <text x="50" y="118" text-anchor="middle" font-size="9" font-family="Helvetica" fill="#fff" font-weight="700">NO PHOTO</text>
+</svg>
+    <div class="fields">
+      <div class="field big"><div class="label">Surname</div><div class="value">PICH</div></div>
+      <div class="field big"><div class="label">Given names</div><div class="value">SOPHEA</div></div>
+      <div class="field "><div class="label">ឈ្មោះ (Khmer)</div><div class="value"><span class="kh">ពេជ្រ សុភា</span></div></div>
+      <div class="row">
+        <div class="field "><div class="label">Nationality</div><div class="value">UTOPIAN (TEST)</div></div>
+        <div class="field "><div class="label">Sex</div><div class="value">F</div></div>
+      </div>
+      <div class="row">
+        <div class="field "><div class="label">Date of birth</div><div class="value">05 OCT 1996</div></div>
+        <div class="field "><div class="label">Passport No.</div><div class="value">UP2000008</div></div>
+      </div>
+      <div class="row">
+        <div class="field "><div class="label">Date of expiry</div><div class="value">27 FEB 2034</div></div>
+        <div class="field "><div class="label">Authority</div><div class="value">SPECIMEN</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="watermark">SPECIMEN</div>
+  <div class="mrz"><div>P&lt;UTOPICH&lt;&lt;SOPHEA&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div><div>UP20000085UTO9610057F3402270&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;4</div></div>
+</section></div></div><div class="entry"><h2>09-underage-passport — expected: REJECT</h2><p>Passport holder is 17 — under-age rule</p>
+      <div class="sides">
+<section class="card passport" data-id="09-underage-passport-page">
+  <div class="banner">SPECIMEN · TEST DOCUMENT · NOT VALID FOR IDENTIFICATION</div>
+  <div class="title">TEST PASSPORT · <span class="kh">លិខិតឆ្លងដែនសាកល្បង</span> <span class="ptype">Type P · Code UTO</span></div>
+  <div class="body">
+    
+<svg viewBox="0 0 100 125" class="photo" aria-hidden="true">
+  <rect width="100" height="125" fill="#cfd8e3"/>
+  <circle cx="50" cy="45" r="22" fill="#8a9bb0"/>
+  <path d="M10 125 C10 88 30 76 50 76 C70 76 90 88 90 125 Z" fill="#8a9bb0"/>
+  <text x="50" y="118" text-anchor="middle" font-size="9" font-family="Helvetica" fill="#fff" font-weight="700">NO PHOTO</text>
+</svg>
+    <div class="fields">
+      <div class="field big"><div class="label">Surname</div><div class="value">NHEM</div></div>
+      <div class="field big"><div class="label">Given names</div><div class="value">VISAL</div></div>
+      <div class="field "><div class="label">ឈ្មោះ (Khmer)</div><div class="value"><span class="kh">ញឹម វិសាល</span></div></div>
+      <div class="row">
+        <div class="field "><div class="label">Nationality</div><div class="value">UTOPIAN (TEST)</div></div>
+        <div class="field "><div class="label">Sex</div><div class="value">M</div></div>
+      </div>
+      <div class="row">
+        <div class="field "><div class="label">Date of birth</div><div class="value">25 DEC 2009</div></div>
+        <div class="field "><div class="label">Passport No.</div><div class="value">UP2000009</div></div>
+      </div>
+      <div class="row">
+        <div class="field "><div class="label">Date of expiry</div><div class="value">08 AUG 2031</div></div>
+        <div class="field "><div class="label">Authority</div><div class="value">SPECIMEN</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="watermark">SPECIMEN</div>
+  <div class="mrz"><div>P&lt;UTONHEM&lt;&lt;VISAL&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div><div>UP20000096UTO0912253M3108088&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;6</div></div>
+</section></div></div></div></body></html>

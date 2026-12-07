@@ -1,0 +1,286 @@
+[
+  {
+    "id": "01-clean-id",
+    "type": "ID_CARD",
+    "scenario": "Clean adult applicant — should auto-approve",
+    "expectedOutcome": "APPROVE",
+    "printed": {
+      "nameLatin": "SOK DARA",
+      "nameKhmer": "សុខ ដារ៉ា",
+      "dateOfBirth": "1999-03-14"
+    },
+    "mrzFields": {
+      "surname": "SOK",
+      "givenNames": "DARA",
+      "documentNumber": "UT1000001",
+      "dateOfBirth": "1999-03-14",
+      "expiryDate": "2031-06-30",
+      "sex": "M",
+      "nationality": "UTO",
+      "issuingState": "UTO"
+    },
+    "mrz": [
+      "I<UTOUT10000019<<<<<<<<<<<<<<<",
+      "9903148M3106305UTO<<<<<<<<<<<2",
+      "SOK<<DARA<<<<<<<<<<<<<<<<<<<<<"
+    ],
+    "deliberatelyBadCheckDigit": false,
+    "onWatchlist": false,
+    "files": [
+      "png/01-clean-id-front.png",
+      "png/01-clean-id-back.png"
+    ]
+  },
+  {
+    "id": "02-underage-id",
+    "type": "ID_CARD",
+    "scenario": "Applicant is 16 — under-age rule",
+    "expectedOutcome": "REJECT",
+    "printed": {
+      "nameLatin": "CHAN SREYPOV",
+      "nameKhmer": "ចាន់ ស្រីពៅ",
+      "dateOfBirth": "2010-08-02"
+    },
+    "mrzFields": {
+      "surname": "CHAN",
+      "givenNames": "SREYPOV",
+      "documentNumber": "UT1000002",
+      "dateOfBirth": "2010-08-02",
+      "expiryDate": "2032-01-15",
+      "sex": "F",
+      "nationality": "UTO",
+      "issuingState": "UTO"
+    },
+    "mrz": [
+      "I<UTOUT10000020<<<<<<<<<<<<<<<",
+      "1008025F3201152UTO<<<<<<<<<<<8",
+      "CHAN<<SREYPOV<<<<<<<<<<<<<<<<<"
+    ],
+    "deliberatelyBadCheckDigit": false,
+    "onWatchlist": false,
+    "files": [
+      "png/02-underage-id-front.png",
+      "png/02-underage-id-back.png"
+    ]
+  },
+  {
+    "id": "03-expired-id",
+    "type": "ID_CARD",
+    "scenario": "Document expired in 2025",
+    "expectedOutcome": "REJECT",
+    "printed": {
+      "nameLatin": "KIM VANNA",
+      "nameKhmer": "គីម វណ្ណា",
+      "dateOfBirth": "1994-11-20"
+    },
+    "mrzFields": {
+      "surname": "KIM",
+      "givenNames": "VANNA",
+      "documentNumber": "UT1000003",
+      "dateOfBirth": "1994-11-20",
+      "expiryDate": "2025-05-01",
+      "sex": "F",
+      "nationality": "UTO",
+      "issuingState": "UTO"
+    },
+    "mrz": [
+      "I<UTOUT10000031<<<<<<<<<<<<<<<",
+      "9411209F2505015UTO<<<<<<<<<<<8",
+      "KIM<<VANNA<<<<<<<<<<<<<<<<<<<<"
+    ],
+    "deliberatelyBadCheckDigit": false,
+    "onWatchlist": false,
+    "files": [
+      "png/03-expired-id-front.png",
+      "png/03-expired-id-back.png"
+    ]
+  },
+  {
+    "id": "04-watchlist-id",
+    "type": "ID_CARD",
+    "scenario": "Name + DOB match the mock watchlist",
+    "expectedOutcome": "REVIEW",
+    "printed": {
+      "nameLatin": "LY BUNTHOEUN",
+      "nameKhmer": "លី ប៊ុនធឿន",
+      "dateOfBirth": "1990-02-09"
+    },
+    "mrzFields": {
+      "surname": "LY",
+      "givenNames": "BUNTHOEUN",
+      "documentNumber": "UT1000004",
+      "dateOfBirth": "1990-02-09",
+      "expiryDate": "2030-09-12",
+      "sex": "M",
+      "nationality": "UTO",
+      "issuingState": "UTO"
+    },
+    "mrz": [
+      "I<UTOUT10000042<<<<<<<<<<<<<<<",
+      "9002096M3009129UTO<<<<<<<<<<<4",
+      "LY<<BUNTHOEUN<<<<<<<<<<<<<<<<<"
+    ],
+    "deliberatelyBadCheckDigit": false,
+    "onWatchlist": true,
+    "files": [
+      "png/04-watchlist-id-front.png",
+      "png/04-watchlist-id-back.png"
+    ]
+  },
+  {
+    "id": "05-name-mismatch-id",
+    "type": "ID_CARD",
+    "scenario": "Printed name on front (SOK DARO) differs from MRZ (SOK DARA)",
+    "expectedOutcome": "REVIEW",
+    "printed": {
+      "nameLatin": "SOK DARO",
+      "nameKhmer": "សុខ ដារ៉ូ",
+      "dateOfBirth": "1998-07-21"
+    },
+    "mrzFields": {
+      "surname": "SOK",
+      "givenNames": "DARA",
+      "documentNumber": "UT1000005",
+      "dateOfBirth": "1998-07-21",
+      "expiryDate": "2031-03-03",
+      "sex": "M",
+      "nationality": "UTO",
+      "issuingState": "UTO"
+    },
+    "mrz": [
+      "I<UTOUT10000053<<<<<<<<<<<<<<<",
+      "9807213M3103038UTO<<<<<<<<<<<8",
+      "SOK<<DARA<<<<<<<<<<<<<<<<<<<<<"
+    ],
+    "deliberatelyBadCheckDigit": false,
+    "onWatchlist": false,
+    "files": [
+      "png/05-name-mismatch-id-front.png",
+      "png/05-name-mismatch-id-back.png"
+    ]
+  },
+  {
+    "id": "06-dob-mismatch-id",
+    "type": "ID_CARD",
+    "scenario": "DOB on front (1997-05-10) differs from MRZ on back (1997-05-19)",
+    "expectedOutcome": "REVIEW",
+    "printed": {
+      "nameLatin": "HENG RATHA",
+      "nameKhmer": "ហេង រដ្ឋា",
+      "dateOfBirth": "1997-05-10"
+    },
+    "mrzFields": {
+      "surname": "HENG",
+      "givenNames": "RATHA",
+      "documentNumber": "UT1000006",
+      "dateOfBirth": "1997-05-19",
+      "expiryDate": "2030-12-01",
+      "sex": "M",
+      "nationality": "UTO",
+      "issuingState": "UTO"
+    },
+    "mrz": [
+      "I<UTOUT10000064<<<<<<<<<<<<<<<",
+      "9705191M3012017UTO<<<<<<<<<<<6",
+      "HENG<<RATHA<<<<<<<<<<<<<<<<<<<"
+    ],
+    "deliberatelyBadCheckDigit": false,
+    "onWatchlist": false,
+    "files": [
+      "png/06-dob-mismatch-id-front.png",
+      "png/06-dob-mismatch-id-back.png"
+    ]
+  },
+  {
+    "id": "07-bad-checkdigit-id",
+    "type": "ID_CARD",
+    "scenario": "Document-number check digit is wrong — MRZ check failed rule",
+    "expectedOutcome": "REVIEW",
+    "printed": {
+      "nameLatin": "MEAS SOPHAL",
+      "nameKhmer": "មាស សុផល",
+      "dateOfBirth": "2001-01-30"
+    },
+    "mrzFields": {
+      "surname": "MEAS",
+      "givenNames": "SOPHAL",
+      "documentNumber": "UT1000007",
+      "dateOfBirth": "2001-01-30",
+      "expiryDate": "2033-04-18",
+      "sex": "F",
+      "nationality": "UTO",
+      "issuingState": "UTO"
+    },
+    "mrz": [
+      "I<UTOUT10000076<<<<<<<<<<<<<<<",
+      "0101309F3304189UTO<<<<<<<<<<<9",
+      "MEAS<<SOPHAL<<<<<<<<<<<<<<<<<<"
+    ],
+    "deliberatelyBadCheckDigit": true,
+    "onWatchlist": false,
+    "files": [
+      "png/07-bad-checkdigit-id-front.png",
+      "png/07-bad-checkdigit-id-back.png"
+    ]
+  },
+  {
+    "id": "08-clean-passport",
+    "type": "PASSPORT",
+    "scenario": "Clean adult passport — should auto-approve",
+    "expectedOutcome": "APPROVE",
+    "printed": {
+      "nameLatin": "PICH SOPHEA",
+      "nameKhmer": "ពេជ្រ សុភា",
+      "dateOfBirth": "1996-10-05"
+    },
+    "mrzFields": {
+      "surname": "PICH",
+      "givenNames": "SOPHEA",
+      "documentNumber": "UP2000008",
+      "dateOfBirth": "1996-10-05",
+      "expiryDate": "2034-02-27",
+      "sex": "F",
+      "nationality": "UTO",
+      "issuingState": "UTO"
+    },
+    "mrz": [
+      "P<UTOPICH<<SOPHEA<<<<<<<<<<<<<<<<<<<<<<<<<<<",
+      "UP20000085UTO9610057F3402270<<<<<<<<<<<<<<<4"
+    ],
+    "deliberatelyBadCheckDigit": false,
+    "onWatchlist": false,
+    "files": [
+      "png/08-clean-passport-page.png"
+    ]
+  },
+  {
+    "id": "09-underage-passport",
+    "type": "PASSPORT",
+    "scenario": "Passport holder is 17 — under-age rule",
+    "expectedOutcome": "REJECT",
+    "printed": {
+      "nameLatin": "NHEM VISAL",
+      "nameKhmer": "ញឹម វិសាល",
+      "dateOfBirth": "2009-12-25"
+    },
+    "mrzFields": {
+      "surname": "NHEM",
+      "givenNames": "VISAL",
+      "documentNumber": "UP2000009",
+      "dateOfBirth": "2009-12-25",
+      "expiryDate": "2031-08-08",
+      "sex": "M",
+      "nationality": "UTO",
+      "issuingState": "UTO"
+    },
+    "mrz": [
+      "P<UTONHEM<<VISAL<<<<<<<<<<<<<<<<<<<<<<<<<<<<",
+      "UP20000096UTO0912253M3108088<<<<<<<<<<<<<<<6"
+    ],
+    "deliberatelyBadCheckDigit": false,
+    "onWatchlist": false,
+    "files": [
+      "png/09-underage-passport-page.png"
+    ]
+  }
+]

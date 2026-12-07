@@ -1,0 +1,10 @@
+node_modules/
+dist/
+*.sqlite
+*.db
+.env
+
+# Real ID images used for local OCR tuning ONLY. Never commit, never upload.
+local-real-ids/
+.superpowers/
+test-documents/out/.tmp-*

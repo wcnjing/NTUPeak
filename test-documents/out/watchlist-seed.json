@@ -1,0 +1,17 @@
+[
+  {
+    "fullName": "LY BUNTHOEUN",
+    "dateOfBirth": "1990-02-09",
+    "reason": "Mock sanctions list (test)"
+  },
+  {
+    "fullName": "TEST PERSON ALPHA",
+    "dateOfBirth": "1980-01-01",
+    "reason": "Mock PEP list (test)"
+  },
+  {
+    "fullName": "TEST PERSON BRAVO",
+    "dateOfBirth": "1975-06-15",
+    "reason": "Mock sanctions list (test)"
+  }
+]
