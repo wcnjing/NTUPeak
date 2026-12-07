@@ -204,6 +204,15 @@ describe('rules engine', () => {
     expect(rule(i, 'LOW_FACE_MATCH')).toBeUndefined();
   });
 
+  it('disabling VERY_LOW_FACE_MATCH does not let a very low score approve', () => {
+    const i = cleanInput(); i.faceScore = 0.1;
+    const c = cfg({ enabled: { ...DEFAULT_RULES_CONFIG.enabled, VERY_LOW_FACE_MATCH: false } });
+    const d = fired(i, c);
+    expect(d.firedRules.map((r) => r.ruleId)).toEqual(['LOW_FACE_MATCH']);
+    expect(d.firedRules[0].outcome).toBe('REVIEW');
+    expect(d.outcome).toBe('REVIEW');
+  });
+
   it('null face score fires neither face rule', () => {
     const i = cleanInput(); i.faceScore = null;
     expect(rule(i, 'LOW_FACE_MATCH')).toBeUndefined();

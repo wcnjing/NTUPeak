@@ -96,7 +96,10 @@ export function evaluate(input: RulesInput, config: RulesConfig, today: Date): D
     },
     LOW_FACE_MATCH: () => {
       const s = input.faceScore;
-      if (s === null || s >= config.faceReviewBelow || s < config.faceRejectBelow) return null;
+      if (s === null || s >= config.faceReviewBelow) return null;
+      // Below the reject band VERY_LOW_FACE_MATCH owns the score; if that rule is disabled,
+      // still send it to REVIEW so a very low score can never auto-approve.
+      if (s < config.faceRejectBelow && config.enabled.VERY_LOW_FACE_MATCH) return null;
       return { outcome: 'REVIEW', reason: 'Selfie face match score is below the review threshold',
         inputs: { faceScore: round(s), reviewBelow: config.faceReviewBelow, rejectBelow: config.faceRejectBelow } };
     },

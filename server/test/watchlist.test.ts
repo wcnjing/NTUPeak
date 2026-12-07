@@ -37,6 +37,10 @@ describe('watchlist', () => {
     expect(m!.similarity).toBeLessThan(1);
   });
 
+  it('applicant with null DOB matches on name alone', () => {
+    expect(matchWatchlist(db, 'LY BUNTHOEUN', null, 0.9)).toEqual({ entryId: lyId(), similarity: 1 });
+  });
+
   it('dissimilar name does not match', () => {
     expect(matchWatchlist(db, 'SOK DARA', '1990-02-09', 0.9)).toBeNull();
   });

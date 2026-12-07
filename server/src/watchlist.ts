@@ -15,7 +15,8 @@ export function seedWatchlist(db: DatabaseSync, entries: WatchlistSeedEntry[]): 
 }
 
 /**
- * Best watchlist match: name similarity >= threshold AND (entry DOB null OR equal to dobIso).
+ * Best watchlist match: name similarity >= threshold AND (applicant DOB null OR entry DOB null OR DOBs equal).
+ * An unknown applicant DOB matches on name alone (conservative: the hit goes to REVIEW).
  * A name that normalizes to empty (null, Khmer-only, punctuation) is treated as absent and never matches.
  * Ties go to the lowest entry id.
  */
@@ -28,7 +29,7 @@ export function matchWatchlist(
   let best: { entryId: number; similarity: number } | null = null;
   for (const r of rows) {
     if (normalizeName(r.full_name) === '') continue;
-    if (r.date_of_birth !== null && r.date_of_birth !== dobIso) continue;
+    if (dobIso !== null && r.date_of_birth !== null && r.date_of_birth !== dobIso) continue;
     const similarity = nameSimilarity(fullName, r.full_name);
     if (similarity >= threshold && (best === null || similarity > best.similarity)) {
       best = { entryId: r.id, similarity };
