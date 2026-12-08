@@ -101,6 +101,15 @@ describe('layout', () => {
     expect(await screen.findByText('Audit chain broken at event #17')).toBeTruthy();
   });
 
+  it('a 401 clears the stale session and shows the login picker', async () => {
+    saveStaff(REVIEWER);
+    renderConsole('/console/queue', createMockConsoleApi({
+      verifyChain: async () => { throw new ConsoleApiError(401, { error: 'staff sign-in required' }); },
+    }));
+    expect(await screen.findByText(/Sophea Reviewer/)).toBeTruthy();
+    expect(loadStaff()).toBeNull();
+  });
+
   it('reviewer nav hides scanner settings', async () => {
     saveStaff(REVIEWER);
     renderConsole('/console/queue');
