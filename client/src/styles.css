@@ -1,0 +1,7 @@
+:root { color-scheme: dark; --bank-blue: #3a57b0; --tint: #8fa6ff; --grouped: #1c1c1e; }
+* { box-sizing: border-box; }
+html { font-size: 18px; }
+body {
+  margin: 0; background: #000; color: #fff; min-width: 360px;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif;
+}
