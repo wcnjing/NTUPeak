@@ -92,12 +92,13 @@ NTUPeak/
 
 ## 6. Customer journey (mobile web, `/apply`)
 
-Design rules for every screen: ≤2 inputs per page, an icon on every step and coaching message, one primary button at the bottom, progress indicator, plain short sentences.
+Visual style (revision 2026-12-08): iOS conventions (large titles, inset grouped lists, sheets, system keypad) in the current app's dark theme and blue; see `docs/mockups/timeout-flow.html`. Design rules for every screen: ≤2 inputs per page, an icon on every step and coaching message, one primary button at the bottom, progress indicator, plain short sentences.
 
 1. **Welcome** — three steps (phone, scan, selfie) like the current app; "Let's start".
 2. **Consent** — what data is collected, why, how long it's kept; must tick to continue (data-privacy evidence).
 3. **Phone number** → **OTP** (mock; code shown on screen / fixed demo code).
-4. **Choose document** — Cambodian ID card or passport (big icon buttons).
+4. **Choose document** — Cambodian ID card or passport.
+4a. **Before you scan** (revision 2026-12-08) — four tips to set up good light and a plain background *before* the camera opens, and "we'll scan both sides". Cheapest timeout prevention.
 5. **Scan document** (headline feature, §7).
 6. **Confirm what we read** — shows extracted fields next to the cropped image. Low-confidence fields highlighted with "Please check this". Buttons: **"Yes, this is correct"** / **"Scan again"**. No editing.
 7. **Selfie** — real camera capture with face-in-oval guide; brightness check reused. **Front flash** toggle: a bright white ring fills the screen around the oval to light the face (browsers cannot raise screen brightness, so the tip says "turn your screen brightness up").

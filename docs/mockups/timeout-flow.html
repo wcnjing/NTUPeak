@@ -7,88 +7,190 @@
 <style>
 :root{
   --bg:#eef1f5; --ink:#17202a; --muted:#5d6b7a; --line:#d8dee6; --card:#fff;
-  --brand:#0b6e8a; --brand-ink:#fff; --ok:#1f8a4c; --warn:#b26a00; --warn-bg:#fff4e0;
+  --brand:#3a57b0; --brand-ink:#fff; --ok:#1f8a4c; --warn:#b26a00; --warn-bg:#fff4e0;
   --bad:#c0392b; --bad-bg:#fdecea; --chip:#eef3f7;
+  /* iOS dark tokens, bank blue as tint */
+  --i-bg:#000; --i-grp:#1c1c1e; --i-grp2:#2c2c2e; --i-sep:rgba(84,84,88,.6);
+  --i-l1:#fff; --i-l2:rgba(235,235,245,.6); --i-l3:rgba(235,235,245,.3);
+  --i-tint:#3a57b0; --i-tint-text:#8fa6ff; --i-green:#30d158; --i-orange:#ff9f0a; --i-red:#ff453a; --i-yellow:#ffd60a;
+  --sf:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",system-ui,sans-serif;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-header.top{padding:24px 16px 8px;max-width:1280px;margin:0 auto}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--sf)}
+header.top{padding:24px 16px 8px;max-width:1320px;margin:0 auto}
 header.top h1{margin:0 0 4px;font-size:24px}
-header.top p{margin:0;color:var(--muted);max-width:820px}
-nav.tabs{display:flex;gap:8px;max-width:1280px;margin:16px auto 0;padding:0 16px;flex-wrap:wrap}
-nav.tabs button{border:1px solid var(--line);background:#fff;padding:10px 16px;border-radius:999px;font:inherit;cursor:pointer}
+header.top p{margin:0;color:var(--muted);max-width:860px}
+nav.tabs{display:flex;gap:8px;max-width:1320px;margin:16px auto 0;padding:0 16px;flex-wrap:wrap}
+nav.tabs button{border:1px solid var(--line);background:#fff;padding:9px 15px;border-radius:999px;font:inherit;font-size:15px;cursor:pointer}
 nav.tabs button[aria-selected=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
-section.panel{display:none;max-width:1280px;margin:0 auto;padding:16px}
+section.panel{display:none;max-width:1320px;margin:0 auto;padding:16px}
 section.panel.on{display:block}
 .note{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px;color:var(--muted);margin-bottom:16px;font-size:14px}
 .note b{color:var(--ink)}
-
-/* phone frames */
-.row{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+.row{display:flex;gap:26px;flex-wrap:wrap;align-items:flex-start}
 .screen{width:300px}
 .screen > h3{font-size:14px;margin:0 0 4px}
 .screen > p.cap{font-size:13px;color:var(--muted);margin:0 0 10px;min-height:38px}
-.phone{width:300px;height:620px;border-radius:36px;background:#111;padding:10px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
-.phone .in{position:relative;width:100%;height:100%;border-radius:28px;overflow:hidden;background:#fff;display:flex;flex-direction:column}
-.cam{background:radial-gradient(circle at 30% 20%,#57606a,#20262d 70%)}
+svg.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* ===== iPhone frame ===== */
+.phone{width:300px;height:620px;border-radius:44px;background:#2a2a2c;padding:8px;box-shadow:0 0 0 1px #3a3a3c inset,0 12px 32px rgba(0,0,0,.25)}
+.phone .in{position:relative;width:100%;height:100%;border-radius:37px;overflow:hidden;background:var(--i-bg);color:var(--i-l1);display:flex;flex-direction:column;font-family:var(--sf);-webkit-font-smoothing:antialiased}
+.sb{height:40px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:6px 26px 0 30px;font-size:14px;font-weight:600;position:relative;z-index:4}
+.sb .isl{position:absolute;left:50%;top:9px;transform:translateX(-50%);width:84px;height:24px;border-radius:14px;background:#000;box-shadow:0 0 0 1px #111}
+.sb .st{display:flex;gap:4px;align-items:center}
+.sb .st svg{height:11px}
+.home{position:absolute;left:50%;bottom:7px;transform:translateX(-50%);width:104px;height:4px;border-radius:2px;background:#fff;opacity:.9;z-index:6}
+.on-light .home{background:#000}
+.on-light .sb{color:#000}
+/* nav bar */
+.nb{height:38px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 12px;color:var(--i-tint-text);font-size:16px}
+.nb .back{display:flex;align-items:center;gap:2px}
+.nb .back svg{width:20px;height:20px;stroke-width:2.6}
+.nb .mid{color:var(--i-l1);font-weight:600;font-size:15px}
+.nb .q svg{width:22px;height:22px}
+.lt{font-size:28px;font-weight:700;letter-spacing:-.4px;line-height:1.15;margin:2px 16px 6px}
+.sub{color:var(--i-l2);font-size:14px;margin:0 16px 12px;line-height:1.35}
+.content{flex:1;display:flex;flex-direction:column;min-height:0}
+/* inset grouped list */
+.grp{margin:0 12px 10px;background:var(--i-grp);border-radius:11px;overflow:hidden}
+.grp .r{display:flex;align-items:center;gap:11px;padding:9px 12px;min-height:44px;position:relative;font-size:15px}
+.grp .r + .r::before{content:"";position:absolute;top:0;right:0;left:52px;height:1px;background:var(--i-sep);transform:scaleY(.5)}
+.grp.noic .r + .r::before{left:12px}
+.itile{width:29px;height:29px;border-radius:7px;display:grid;place-items:center;color:#fff;background:var(--i-tint);flex:none}
+.itile svg.ic{width:17px;height:17px}
+.itile.or{background:var(--i-orange)} .itile.gr{background:var(--i-green)} .itile.gy{background:#636366} .itile.yl{background:#e0a800}
+.r .txt{flex:1;min-width:0}
+.r .txt small{display:block;color:var(--i-l2);font-size:12px;line-height:1.3}
+.r .cap2{display:block;color:var(--i-l2);font-size:11px;font-weight:600;letter-spacing:.3px;text-transform:uppercase}
+.r .val{color:var(--i-l2);font-size:15px}
+.r .chk{color:var(--i-tint-text)}
+.r .chk svg{width:18px;height:18px;stroke-width:2.6}
+.ft{color:var(--i-l2);font-size:12px;margin:-4px 28px 12px;line-height:1.35;display:flex;gap:6px;align-items:flex-start}
+.ft svg.ic{width:14px;height:14px;margin-top:1px}
+.hdr{color:var(--i-l2);font-size:12px;text-transform:uppercase;margin:4px 28px 6px;letter-spacing:.2px}
+/* segmented */
+.iseg{display:flex;background:#2c2c2e;border-radius:9px;padding:2px;margin:0 16px 14px;font-size:13px;font-weight:600}
+.iseg span{flex:1;text-align:center;padding:5px 0;border-radius:7px;color:var(--i-l1)}
+.iseg span.on{background:#636366;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+/* switch */
+.sw2{width:46px;height:28px;border-radius:14px;background:#39393d;position:relative;flex:none}
+.sw2::after{content:"";position:absolute;left:2px;top:2px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.3)}
+.sw2.on{background:var(--i-green)}
+.sw2.on::after{left:20px}
+/* buttons */
+.bt{padding:8px 16px 24px;flex:none}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:50px;border-radius:14px;border:0;font:600 17px var(--sf);background:var(--i-tint);color:#fff;margin-top:8px}
+.btn.plain{background:transparent;color:var(--i-tint-text);height:40px}
+.btn.gray{background:#2c2c2e;color:var(--i-tint-text)}
+.btn.dis{opacity:.4}
+/* keyboard */
+.kb{background:#2b2b2d;padding:6px 4px 26px;flex:none}
+.qt{text-align:center;padding:4px 0 8px;font-size:12px;color:var(--i-l2)}
+.qt b{display:block;color:#fff;font-size:16px;font-weight:600}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.keys span{height:40px;border-radius:6px;background:#6b6b6e;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:21px;line-height:1;box-shadow:0 1px 0 #000}
+.keys span i{font-style:normal;font-size:8px;letter-spacing:1.5px;font-weight:600;margin-top:1px}
+.keys span.x{background:transparent;box-shadow:none}
+/* fields */
+.fld{display:flex;align-items:center;gap:10px;font-size:20px;padding:12px}
+.fld .pre{color:var(--i-l2);padding-right:10px;border-right:1px solid var(--i-sep)}
+.fld .caret{display:inline-block;width:2px;height:22px;background:var(--i-tint-text);vertical-align:middle;margin-left:1px}
+.otp{display:flex;gap:6px;margin:4px 16px 10px}
+.otp span{flex:1;height:50px;border-radius:10px;background:var(--i-grp);display:grid;place-items:center;font-size:24px;font-weight:600}
+.otp span.cur{box-shadow:0 0 0 2px var(--i-tint) inset}
+.pill-note{margin:0 16px;background:rgba(255,159,10,.15);color:#ffc266;border-radius:10px;padding:8px 10px;font-size:12px}
+.cardthumb{height:46px;border-radius:7px;background:linear-gradient(135deg,#dfe9ef,#c4d6df);flex:1}
+
+/* ===== camera screens ===== */
 .cam .in{background:radial-gradient(circle at 70% 15%,#6a7480 0,#2b323a 55%,#1b2025 100%)}
-.statusbar{height:26px;flex:none}
-.scanhead{color:#fff;text-align:center;padding:4px 16px 0}
-.scanhead .t{font-weight:700;font-size:18px}
-.scanhead .s{font-size:13px;opacity:.8}
-.guide{position:relative;margin:22px auto 0;width:250px;height:158px;border:3px solid #fff;border-radius:14px}
-.guide.pass{border-color:#3ddc84}
-.guide.warn{border-color:#ffb020}
-.idcard{position:absolute;inset:8px;border-radius:9px;background:linear-gradient(135deg,#dfe9ef,#c4d6df);overflow:hidden}
+.camnav{height:38px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-size:16px;position:relative;z-index:3}
+.camnav .mid{font-weight:600;font-size:15px;text-align:center;line-height:1.15}
+.camnav .mid small{display:block;font-weight:400;font-size:12px;color:rgba(255,255,255,.7)}
+.camnav .x{color:#fff}
+.camnav .sp{width:50px}
+.idcard{position:absolute;inset:10px;border-radius:9px;background:linear-gradient(135deg,#dfe9ef,#c4d6df);overflow:hidden;transition:transform .5s ease,opacity .4s}
 .idcard .ph{position:absolute;left:10px;top:24px;width:46px;height:58px;background:#9fb3bf;border-radius:4px}
 .idcard .ln{position:absolute;left:66px;height:6px;background:#8aa0ad;border-radius:3px}
 .idcard .spec{position:absolute;right:-20px;top:10px;transform:rotate(18deg);font-size:10px;font-weight:800;color:#c0392b;opacity:.6;letter-spacing:1px}
 .idcard .mrz{position:absolute;left:8px;right:8px;bottom:8px;font:600 8px/1.25 ui-monospace,Menlo,monospace;color:#33444f;letter-spacing:.5px}
 .glare{position:absolute;right:30px;top:20px;width:90px;height:60px;border-radius:50%;background:radial-gradient(#fff 0,#fff 30%,rgba(255,255,255,0) 70%)}
-.coach{margin:18px 16px 0;background:#fff;border-radius:14px;padding:12px 14px;display:flex;gap:12px;align-items:center}
-.coach .ic{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--warn-bg);color:var(--warn)}
-.coach .tx{font-size:16px;font-weight:600;line-height:1.3}
-.timer{margin:14px 16px 0;color:#fff;font-size:12px}
-.timer .bar{height:6px;border-radius:3px;background:rgba(255,255,255,.25);margin-top:4px;overflow:hidden}
-.timer .bar i{display:block;height:100%;background:#ffb020}
-.bottom{margin-top:auto;padding:14px 16px 18px}
-.btn{display:block;width:100%;min-height:52px;border-radius:14px;border:0;font:700 17px/1 system-ui,sans-serif;background:var(--brand);color:var(--brand-ink);margin-top:10px}
-.btn.ghost{background:transparent;color:var(--brand);border:2px solid var(--brand)}
-.btn.ghost.dark{color:#fff;border-color:rgba(255,255,255,.7)}
-.attempts{color:#fff;text-align:center;font-size:13px;opacity:.85}
-.dim{position:absolute;inset:0;background:rgba(0,0,0,.55)}
-.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:22px 22px 0 0;padding:20px 18px 18px}
-.sheet .big{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;margin:0 auto 10px}
-.sheet h4{margin:0 0 6px;text-align:center;font-size:20px}
-.sheet p{margin:0;text-align:center;color:var(--muted);font-size:15px}
-.sheet .tip{display:flex;gap:10px;align-items:center;background:var(--chip);border-radius:12px;padding:10px 12px;margin-top:12px;font-size:14px}
-.legacy{position:absolute;left:24px;right:24px;top:40%;background:#fff;border-radius:14px;padding:18px;text-align:center}
-.legacy h4{margin:0 0 6px}
-.legacy p{margin:0;color:var(--muted);font-size:14px}
-.legacy .ok{margin-top:14px;border-top:1px solid var(--line);padding-top:12px;color:#0a64d8;font-weight:600}
-.app{padding:0 18px;display:flex;flex-direction:column;height:100%}
-.progress{display:flex;gap:4px;margin:8px 0 6px}
-.progress i{flex:1;height:5px;border-radius:3px;background:var(--line)}
-.progress i.on{background:var(--brand)}
-.stepl{font-size:12px;color:var(--muted)}
-.app h2{font-size:21px;margin:8px 0 10px;line-height:1.25}
-.thumbs{display:flex;gap:8px;margin-bottom:10px}
-.thumb{flex:1;height:64px;border-radius:8px;background:linear-gradient(135deg,#dfe9ef,#c4d6df);position:relative;font-size:10px;color:var(--muted);display:flex;align-items:flex-end;padding:4px 6px}
-.field{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
-.field .k{color:var(--muted);font-size:13px}
-.field .v{font-weight:600;text-align:right}
-.field.low{background:var(--warn-bg);margin:0 -8px;padding:9px 8px;border-radius:8px;border-bottom:0}
-.field.low .v small{display:block;color:var(--warn);font-weight:600;font-size:12px}
-.banner{display:flex;gap:10px;align-items:flex-start;background:var(--warn-bg);border-radius:12px;padding:12px;font-size:15px;margin-bottom:10px}
-.banner.bad{background:var(--bad-bg)}
-.lock{font-size:12px;color:var(--muted);display:flex;gap:6px;align-items:center;margin-top:8px}
-.selfie .in{background:#fff}
-.oval{position:absolute;left:50%;top:120px;transform:translateX(-50%);width:190px;height:250px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#8c7b70,#4a403a 75%);border:4px solid #3ddc84;box-shadow:0 0 0 999px #fff}
-.face{position:absolute;left:50%;top:70px;transform:translateX(-50%);width:92px;height:120px;border-radius:46% 46% 42% 42%;background:#c9a58c}
-.flash{position:absolute;left:50%;transform:translateX(-50%);top:396px;z-index:3;display:flex;align-items:center;gap:6px;background:#17202a;color:#fff;border-radius:999px;padding:8px 12px;font-size:13px;font-weight:600}
-.selfie .scanhead{position:relative;z-index:2;color:var(--ink)}
-.selfie .bottom{position:relative;z-index:2}
-.flashtip{position:absolute;left:16px;right:16px;top:440px;z-index:2;text-align:center;font-size:13px;color:var(--muted)}
+.frame{position:relative;margin:58px auto 0;width:250px;height:158px;--gc:#fff;flex:none}
+.lv[data-state=looking] .frame .idcard{transform:translate(70px,60px) rotate(-8deg);opacity:.85}
+.frame .c{position:absolute;width:30px;height:30px;border:0 solid var(--gc);transition:border-color .3s}
+.frame .tl{left:0;top:0;border-top-width:4px;border-left-width:4px;border-top-left-radius:14px}
+.frame .tr{right:0;top:0;border-top-width:4px;border-right-width:4px;border-top-right-radius:14px}
+.frame .bl2{left:0;bottom:0;border-bottom-width:4px;border-left-width:4px;border-bottom-left-radius:14px}
+.frame .br{right:0;bottom:0;border-bottom-width:4px;border-right-width:4px;border-bottom-right-radius:14px}
+.frame svg.trace{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.frame svg.trace rect{fill:none;stroke:var(--i-green);stroke-width:4;stroke-dasharray:100;stroke-dashoffset:100;opacity:0}
+.lv[data-state=hold] .frame svg.trace rect{opacity:1;animation:trace 1s linear forwards}
+.lv[data-state=done] .frame svg.trace rect{opacity:1;stroke-dashoffset:0}
+@keyframes trace{to{stroke-dashoffset:0}}
+.lv[data-state=glare] .frame{--gc:var(--i-orange)}
+.lv[data-state=hold] .frame,.lv[data-state=done] .frame{--gc:var(--i-green)}
+.frame .glare{opacity:0;transition:opacity .4s}
+.lv[data-state=glare] .frame .glare,.frame.static-glare .glare{opacity:1}
+.pill{position:absolute;left:50%;top:-14px;transform:translate(-50%,-100%);display:flex;align-items:center;gap:8px;white-space:nowrap;
+  background:rgba(30,30,32,.55);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);color:#fff;border-radius:999px;padding:6px 14px 6px 6px;font-weight:600;font-size:15px;transition:opacity .2s ease}
+.pill .dot{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.16);transition:background .3s}
+.pill .dot svg.ic{width:15px;height:15px;stroke-width:2.4}
+.lv[data-state=glare] .pill .dot{background:var(--i-orange);color:#1b1b1b}
+.lv[data-state=hold] .pill .dot,.lv[data-state=done] .pill .dot{background:var(--i-green);color:#0d2a18}
+.pill.fade{opacity:0}
+.sub2{color:rgba(255,255,255,.72);text-align:center;font-size:13px;margin-top:20px}
+.endbar{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.12)}
+.endbar i{display:block;height:100%;width:0;background:rgba(255,255,255,.55)}
+.shot{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:5}
+.lv[data-state=done] .shot{animation:shot .45s ease-out}
+@keyframes shot{0%{opacity:.85}100%{opacity:0}}
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.5);z-index:3}
+/* iOS sheet */
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--i-grp);border-radius:22px 22px 0 0;padding:8px 16px 24px;z-index:4}
+.sheet .grab{width:36px;height:5px;border-radius:3px;background:#5a5a5e;margin:0 auto 14px}
+.sheet .big{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;margin:0 auto 10px;background:rgba(255,159,10,.18);color:var(--i-orange)}
+.sheet .big svg.ic{width:30px;height:30px}
+.sheet h4{margin:0 0 4px;text-align:center;font-size:20px;font-weight:700}
+.sheet p{margin:0 6px;text-align:center;color:var(--i-l2);font-size:15px;line-height:1.35}
+.sheet .tipr{display:flex;gap:10px;align-items:center;background:var(--i-grp2);border-radius:11px;padding:10px 12px;margin-top:12px;font-size:14px}
+/* iOS alert */
+.alert{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:236px;background:rgba(44,44,46,.82);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-radius:14px;text-align:center;z-index:4;overflow:hidden}
+.alert h4{margin:16px 14px 2px;font-size:16px;font-weight:600}
+.alert p{margin:0 14px 16px;font-size:13px}
+.alert .ab{border-top:1px solid var(--i-sep);padding:10px;color:var(--i-tint-text);font-size:16px;font-weight:600}
+/* confirm */
+.photos{display:flex;gap:8px;padding:10px 12px}
+.photos .cardthumb{height:58px;position:relative}
+.photos .cardthumb span{position:absolute;left:6px;bottom:4px;font-size:10px;color:#33444f;font-weight:600}
+.r.low{background:rgba(255,159,10,.12)}
+.r.low .val{color:#ffc266;text-align:right}
+.r.low .val small{display:block;font-size:11px;color:var(--i-orange);font-weight:600}
+.r .k{flex:1;color:var(--i-l2)}
+.r .v1{font-weight:500}
+/* selfie */
+.selfie .in{background:#fff;color:#000}
+.selfie .camnav{color:#3a57b0}
+.selfie .camnav .mid{color:#000}
+.selfie .camnav .mid small{color:#6b6b6b}
+.oval{position:absolute;left:50%;top:118px;transform:translateX(-50%);width:186px;height:244px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#8c7b70,#4a403a 75%);border:4px solid var(--i-green);box-shadow:0 0 0 999px #fff;z-index:1}
+.face{position:absolute;left:50%;top:68px;transform:translateX(-50%);width:90px;height:118px;border-radius:46% 46% 42% 42%;background:#c9a58c}
+.flashbtn{position:absolute;left:50%;top:382px;transform:translateX(-50%);z-index:2;display:flex;align-items:center;gap:6px;background:var(--i-yellow);color:#000;border-radius:999px;padding:7px 14px 7px 10px;font-size:14px;font-weight:600}
+.flashtip{position:absolute;left:16px;right:16px;top:424px;z-index:2;text-align:center;font-size:13px;color:#6b6b6b}
+.selfie .bt{position:absolute;left:0;right:0;bottom:0;z-index:2}
+/* mini */
+.mini{width:186px;height:384px;overflow:hidden}
+.mini .shot{display:none}
+.mini .phone{transform:scale(.62);transform-origin:top left}
+.minirow{display:flex;gap:16px;flex-wrap:wrap}
+.mini-cap{width:186px;font-size:13px;color:var(--muted);margin-top:6px}
+.mini-cap b{color:var(--ink);display:block}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:20px}
+.rules .box{background:#fff}
+.rules .box h3{font-size:14px;margin:0 0 4px}
+.rules .box p{margin:0;font-size:13px;color:var(--muted)}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;font-size:13px}
+.cmp div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+@media (prefers-reduced-motion:reduce){.idcard,.pill,.frame .c{transition:none}.lv[data-state=hold] .frame svg.trace rect{animation:none;stroke-dashoffset:0}.lv[data-state=done] .shot{animation:none}}
 
 /* desktop */
 .desk{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 6px 24px rgba(0,0,0,.08);margin-bottom:28px}
@@ -150,71 +252,167 @@ table.s th{color:var(--muted);font-weight:600}
 .status-line{margin-top:10px;padding:10px 12px;border-radius:10px;background:#efe8ff;color:#4a2a99;font-size:14px}
 ol.script{margin:0;padding-left:20px;font-size:14px}
 ol.script li{margin:6px 0}
-/* ---- seamless live coaching ---- */
-.lv .in{background:radial-gradient(circle at 70% 15%,#6a7480 0,#2b323a 55%,#1b2025 100%)}
-.lv .scanhead .s{min-height:18px}
-.frame{position:relative;margin:64px auto 0;width:250px;height:158px;--gc:#fff}
-.frame .idcard{inset:10px;transition:transform .5s ease,opacity .4s}
-.lv[data-state=looking] .frame .idcard{transform:translate(70px,60px) rotate(-8deg);opacity:.85}
-.frame .c{position:absolute;width:30px;height:30px;border:0 solid var(--gc);transition:border-color .3s}
-.frame .tl{left:0;top:0;border-top-width:4px;border-left-width:4px;border-top-left-radius:14px}
-.frame .tr{right:0;top:0;border-top-width:4px;border-right-width:4px;border-top-right-radius:14px}
-.frame .bl2{left:0;bottom:0;border-bottom-width:4px;border-left-width:4px;border-bottom-left-radius:14px}
-.frame .br{right:0;bottom:0;border-bottom-width:4px;border-right-width:4px;border-bottom-right-radius:14px}
-.frame svg.trace{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.frame svg.trace rect{fill:none;stroke:#3ddc84;stroke-width:4;stroke-dasharray:100;stroke-dashoffset:100;opacity:0}
-.lv[data-state=hold] .frame svg.trace rect{opacity:1;animation:trace 1s linear forwards}
-.lv[data-state=done] .frame svg.trace rect{opacity:1;stroke-dashoffset:0}
-@keyframes trace{to{stroke-dashoffset:0}}
-.lv[data-state=glare] .frame{--gc:#ffb020}
-.lv[data-state=hold] .frame,.lv[data-state=done] .frame{--gc:#3ddc84}
-.frame .glare{opacity:0;transition:opacity .4s}
-.lv[data-state=glare] .frame .glare{opacity:1}
-.pill{position:absolute;left:50%;top:-14px;transform:translate(-50%,-100%);display:flex;align-items:center;gap:8px;white-space:nowrap;
-  background:rgba(16,20,24,.62);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;border-radius:999px;padding:7px 14px 7px 8px;font-weight:600;font-size:15px;transition:opacity .2s ease}
-.pill .dot{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.14);transition:background .3s}
-.lv[data-state=glare] .pill .dot{background:#ffb020;color:#1b2025}
-.lv[data-state=hold] .pill .dot,.lv[data-state=done] .pill .dot{background:#3ddc84;color:#0d2a18}
-.pill.fade{opacity:0}
-.sub2{color:rgba(255,255,255,.7);text-align:center;font-size:13px;margin-top:18px}
-.endbar{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.12)}
-.endbar i{display:block;height:100%;width:0;background:rgba(255,255,255,.55)}
-.lv.late .endbar i{width:35%}
-.shot{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
-.lv[data-state=done] .shot{animation:shot .45s ease-out}
-@keyframes shot{0%{opacity:.85}100%{opacity:0}}
-.mini{width:186px;height:384px;overflow:hidden}
-.mini .phone{transform:scale(.62);transform-origin:top left}
-.minirow{display:flex;gap:18px;flex-wrap:wrap}
-.mini-cap{width:186px;font-size:13px;color:var(--muted);margin-top:6px}
-.mini-cap b{color:var(--ink);display:block}
-.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:20px}
-.rules .box{background:#fff}
-.rules .box h3{font-size:14px;margin:0 0 4px}
-.rules .box p{margin:0;font-size:13px;color:var(--muted)}
-.cmp{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;font-size:13px}
-.cmp div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
-@media (prefers-reduced-motion:reduce){.frame .idcard,.pill,.frame .c{transition:none}.lv[data-state=hold] .frame svg.trace rect{animation:none;stroke-dashoffset:0}.lv[data-state=done] .shot{animation:none}}
 @media (max-width:900px){.console{grid-template-columns:1fr}.side{display:none}.tiles{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}.form{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></symbol>
+  <symbol id="i-id" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="8.5" cy="11" r="2"/><path d="M6.5 15.5h4M13.5 10h4.5M13.5 14h3.5"/></symbol>
+  <symbol id="i-face" viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9.5 10v.5M14.5 10v.5M9.5 15c1.4 1 3.6 1 5 0"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></symbol>
+  <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.4 1 2.5h6c0-1.1.3-1.8 1-2.5A6 6 0 0 0 12 3z"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M9 16.5h6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-q" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .8-1 1.5v.4M12 16.8v.2"/></symbol>
+  <symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8.5h3l1.8-2.5h6.4L17 8.5h3V19H4z"/><circle cx="12" cy="13.2" r="3.4"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2.5L4.5 14H11l-1 7.5L19.5 10H13z"/></symbol>
+  <symbol id="i-hand" viewBox="0 0 24 24"><path d="M7 11V6a1.5 1.5 0 0 1 3 0v5M10 10V4.5a1.5 1.5 0 0 1 3 0V10M13 10V5.5a1.5 1.5 0 0 1 3 0V12M16 9.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L4 14a1.5 1.5 0 0 1 2.5-1.7L7 13"/></symbol>
+  <symbol id="i-frame" viewBox="0 0 24 24"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.3v.2"/></symbol>
+  <symbol id="i-redo" viewBox="0 0 24 24"><path d="M4 4.5v5.5h5.5"/><path d="M4.6 14.5A8 8 0 1 0 6.6 6.3L4 10"/></symbol>
+  <symbol id="i-table" viewBox="0 0 24 24"><path d="M3 9.5h18M5.5 9.5V19M18.5 9.5V19"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><rect x="4" y="7" width="13" height="10" rx="2"/><path d="M8 4h10a2 2 0 0 1 2 2v8"/></symbol>
+  <symbol id="i-msg" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+  <symbol id="i-status" viewBox="0 0 66 12"><rect x="0" y="8" width="3" height="4" rx=".8" fill="currentColor" stroke="none"/><rect x="4.5" y="6" width="3" height="6" rx=".8" fill="currentColor" stroke="none"/><rect x="9" y="3.5" width="3" height="8.5" rx=".8" fill="currentColor" stroke="none"/><rect x="13.5" y="1" width="3" height="11" rx=".8" fill="currentColor" stroke="none"/><path d="M23 5a9 9 0 0 1 12 0M25.5 7.8a5 5 0 0 1 7 0" stroke="currentColor" stroke-width="1.6" fill="none"/><circle cx="29" cy="10.5" r="1.2" fill="currentColor"/><rect x="42" y="1" width="20" height="10.5" rx="3" stroke="currentColor" stroke-width="1" fill="none" opacity=".5"/><rect x="43.8" y="2.8" width="13" height="7" rx="1.6" fill="currentColor"/><rect x="63" y="4" width="1.6" height="4.5" rx=".8" fill="currentColor" opacity=".5"/></symbol>
+</svg>
+
 <header class="top">
   <h1>eKYC prototype: mockup of the timeout fix</h1>
-  <p>Static mockup to agree on before coding. Fake data, generic styling, no real bank branding. The real build follows the revised spec (§1a, §7.1b–d, §9).</p>
+  <p>Static mockup to agree on before coding. iOS-style layout (large titles, grouped lists, sheets, line icons) in the current app's dark theme and blue. Fake data. The real build follows the revised spec (§1a, §7.1b–d, §9).</p>
 </header>
 <nav class="tabs" role="tablist">
-  <button role="tab" aria-selected="true" data-p="p0">Phone: live coaching (new)</button>
-  <button role="tab" aria-selected="false" data-p="p1">Phone: scanning &amp; timeouts</button>
+  <button role="tab" aria-selected="true" data-p="pS">Phone: start of journey</button>
+  <button role="tab" aria-selected="false" data-p="p0">Phone: live coaching</button>
+  <button role="tab" aria-selected="false" data-p="p1">Phone: timeouts</button>
   <button role="tab" aria-selected="false" data-p="p2">Phone: confirm &amp; selfie</button>
   <button role="tab" aria-selected="false" data-p="p3">Console: scan diagnostics</button>
   <button role="tab" aria-selected="false" data-p="p4">Console: scanner settings &amp; detail</button>
   <button role="tab" aria-selected="false" data-p="p5">Demo panel</button>
 </nav>
 
-<!-- ================= PHONE 0: seamless coaching ================= -->
-<section class="panel on" id="p0">
-  <div class="note"><b>Seamless coaching.</b> Instead of a white card popping up under the camera, the guidance lives <b>on the frame itself</b>: the corners change colour, a small see-through label sits on top of the frame, and a green line traces around the card while it holds still, then the photo is taken. The left phone plays the sequence.</div>
+<!-- ================= START OF JOURNEY ================= -->
+<section class="panel on" id="pS">
+  <div class="note"><b>Start of the journey.</b> Same dark look, blue and three steps as the current app, laid out the way iOS apps are: large title, rounded grouped lists, line icons, the system keypad with the SMS code suggestion. Additions: how long it takes, a language switch, ≤ 2 inputs per screen, and a new <b>"Before you scan"</b> screen so users set up good light <i>before</i> the camera opens (fewer timeouts).</div>
+  <div class="row">
+
+    <div class="screen">
+      <h3>A · Welcome</h3>
+      <p class="cap">Current content, plus time needed and what to have ready.</p>
+      <div class="phone"><div class="in">
+        <div class="nb"><span class="back"><i data-i="back"></i>Back</span><span class="q"><i data-i="q"></i></span></div>
+        <div class="content">
+          <div class="lt">Open a quick account</div>
+          <p class="sub">Simple steps you can follow to start banking with us.</p>
+          <div class="iseg"><span class="on">English</span><span>ខ្មែរ</span></div>
+          <div class="grp">
+            <div class="r"><span class="itile"><i data-i="phone"></i></span><span class="txt"><span class="cap2">Step 1</span>Verify your phone number</span></div>
+            <div class="r"><span class="itile"><i data-i="id"></i></span><span class="txt"><span class="cap2">Step 2</span>Scan your ID card / Passport</span></div>
+            <div class="r"><span class="itile"><i data-i="face"></i></span><span class="txt"><span class="cap2">Step 3</span>Take a selfie</span></div>
+          </div>
+          <div class="ft"><i data-i="clock"></i><span>Takes about 3 minutes. Have your ID card or passport with you.</span></div>
+        </div>
+        <div class="bt"><button class="btn">Let's start</button></div>
+      </div></div>
+    </div>
+
+    <div class="screen">
+      <h3>B · Your information</h3>
+      <p class="cap">Plain-language consent as a grouped list; an iOS switch to agree.</p>
+      <div class="phone"><div class="in">
+        <div class="nb"><span class="back"><i data-i="back"></i>Back</span><span class="mid">1 of 6</span><span class="q"><i data-i="q"></i></span></div>
+        <div class="content">
+          <div class="lt">Your information</div>
+          <p class="sub">What we collect, why, and for how long.</p>
+          <div class="grp">
+            <div class="r"><span class="itile"><i data-i="id"></i></span><span class="txt">What we collect<small>Phone number, ID photos, a selfie, address and job</small></span></div>
+            <div class="r"><span class="itile"><i data-i="shield"></i></span><span class="txt">Why<small>The law requires banks to check who you are</small></span></div>
+            <div class="r"><span class="itile"><i data-i="cal"></i></span><span class="txt">How long<small>If you're not approved, your photos are deleted after 30 days</small></span></div>
+          </div>
+          <div class="grp noic"><div class="r"><span class="txt">I agree the bank can use this information to open my account</span><span class="sw2 on"></span></div></div>
+        </div>
+        <div class="bt"><button class="btn">Continue</button></div>
+      </div></div>
+    </div>
+
+    <div class="screen">
+      <h3>C · Phone number</h3>
+      <p class="cap">One field, +855 filled in, the iOS number pad.</p>
+      <div class="phone"><div class="in">
+        <div class="nb"><span class="back"><i data-i="back"></i>Back</span><span class="mid">2 of 6</span><span class="q"><i data-i="q"></i></span></div>
+        <div class="content">
+          <div class="lt">Your phone number</div>
+          <p class="sub">We'll text you a 6-digit code to check it's yours.</p>
+          <div class="grp"><div class="fld"><span class="pre">+855</span><span>12 345 678<span class="caret"></span></span></div></div>
+          <div class="bt" style="padding-top:0"><button class="btn">Send code</button></div>
+        </div>
+        <div class="kb"><div class="keys"><span>1</span><span>2<i>ABC</i></span><span>3<i>DEF</i></span><span>4<i>GHI</i></span><span>5<i>JKL</i></span><span>6<i>MNO</i></span><span>7<i>PQRS</i></span><span>8<i>TUV</i></span><span>9<i>WXYZ</i></span><span class="x"></span><span>0</span><span class="x">⌫</span></div></div>
+      </div></div>
+    </div>
+
+    <div class="screen">
+      <h3>D · Enter the code</h3>
+      <p class="cap">iOS offers the code from Messages above the keypad: one tap.</p>
+      <div class="phone"><div class="in">
+        <div class="nb"><span class="back"><i data-i="back"></i>Back</span><span class="mid">2 of 6</span><span class="q"><i data-i="q"></i></span></div>
+        <div class="content">
+          <div class="lt">Enter the code</div>
+          <p class="sub">Sent to +855 12 345 678. <span style="color:var(--i-tint-text)">Change</span></p>
+          <div class="otp"><span class="cur"></span><span></span><span></span><span></span><span></span><span></span></div>
+          <div class="pill-note">Prototype: no real SMS. Demo code 123456</div>
+        </div>
+        <div class="kb"><div class="qt">From Messages<b>123 456</b></div><div class="keys"><span>1</span><span>2<i>ABC</i></span><span>3<i>DEF</i></span><span>4<i>GHI</i></span><span>5<i>JKL</i></span><span>6<i>MNO</i></span><span>7<i>PQRS</i></span><span>8<i>TUV</i></span><span>9<i>WXYZ</i></span><span class="x"></span><span>0</span><span class="x">⌫</span></div></div>
+      </div></div>
+    </div>
+
+    <div class="screen">
+      <h3>E · Choose your document</h3>
+      <p class="cap">iOS-style choice list with a checkmark; says how many sides.</p>
+      <div class="phone"><div class="in">
+        <div class="nb"><span class="back"><i data-i="back"></i>Back</span><span class="mid">3 of 6</span><span class="q"><i data-i="q"></i></span></div>
+        <div class="content">
+          <div class="lt">Which document?</div>
+          <p class="sub">Use one that hasn't expired.</p>
+          <div class="grp">
+            <div class="r" style="min-height:58px"><span class="itile"><i data-i="id"></i></span><span class="txt">National ID card<small>We'll scan the front and the back</small></span><span class="chk"><i data-i="check"></i></span></div>
+            <div class="r" style="min-height:58px"><span class="itile"><i data-i="book"></i></span><span class="txt">Passport<small>We'll scan the photo page</small></span></div>
+          </div>
+        </div>
+        <div class="bt"><button class="btn">Continue</button></div>
+      </div></div>
+    </div>
+
+    <div class="screen">
+      <h3>F · Before you scan (new)</h3>
+      <p class="cap">Sets up good light <i>before</i> the camera opens, the cheapest way to prevent timeouts.</p>
+      <div class="phone"><div class="in">
+        <div class="nb"><span class="back"><i data-i="back"></i>Back</span><span class="mid">3 of 6</span><span class="q"><i data-i="q"></i></span></div>
+        <div class="content">
+          <div class="lt">Before you scan</div>
+          <div class="grp" style="margin-top:6px">
+            <div class="r"><span class="itile yl"><i data-i="sun"></i></span><span class="txt">Find a bright place<small>Daylight is best</small></span></div>
+            <div class="r"><span class="itile or"><i data-i="bulb"></i></span><span class="txt">Avoid a lamp right above<small>It causes glare on the card</small></span></div>
+            <div class="r"><span class="itile gy"><i data-i="layers"></i></span><span class="txt">Take the card out of its cover<small>Plastic covers reflect light</small></span></div>
+            <div class="r"><span class="itile gy"><i data-i="table"></i></span><span class="txt">Lay it on a dark, plain table<small>So the camera sees its edges</small></span></div>
+          </div>
+          <div class="hdr">We'll scan both sides</div>
+          <div class="grp"><div class="photos"><div class="cardthumb"><span>1 · Front</span></div><div class="cardthumb"><span>2 · Back</span></div></div></div>
+        </div>
+        <div class="bt"><button class="btn"><i data-i="cam"></i>Open camera</button></div>
+      </div></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ================= LIVE COACHING ================= -->
+<section class="panel" id="p0">
+  <div class="note"><b>Seamless coaching.</b> Nothing covers the camera view. Guidance lives on the frame: the corners change colour, a small frosted label (iOS material) sits on top of the frame, and a green line traces round the card while it holds still, then the photo is taken. The left phone plays the sequence.</div>
   <div class="row">
     <div class="screen">
       <h3>Animated: one scan from start to finish</h3>
@@ -223,10 +421,10 @@ ol.script li{margin:6px 0}
     </div>
     <div style="flex:1;min-width:300px">
       <h3 style="font-size:14px;margin:0 0 4px">The four states</h3>
-      <p class="cap" style="font-size:13px;color:var(--muted);margin:0 0 10px">Colour + one short phrase. Nothing covers the camera view.</p>
+      <p style="font-size:13px;color:var(--muted);margin:0 0 10px">Colour + icon + one short phrase.</p>
       <div class="minirow">
         <div><div class="mini"><div class="live" data-state="looking"></div></div><div class="mini-cap"><b>Looking</b>White corners. "Place your card in the frame"</div></div>
-        <div><div class="mini"><div class="live" data-state="glare"></div></div><div class="mini-cap"><b>Needs a change</b>Amber corners. "Tilt to reduce glare"</div></div>
+        <div><div class="mini"><div class="live" data-state="glare"></div></div><div class="mini-cap"><b>Needs a change</b>Orange corners. "Tilt to reduce glare"</div></div>
         <div><div class="mini"><div class="live" data-state="hold"></div></div><div class="mini-cap"><b>Good: hold still</b>Green corners; a line traces round the card for 1 s</div></div>
         <div><div class="mini"><div class="live" data-state="done"></div></div><div class="mini-cap"><b>Captured</b>Soft flash, "Got it", short vibration (Android)</div></div>
       </div>
@@ -238,7 +436,7 @@ ol.script li{margin:6px 0}
   </div>
   <div class="rules">
     <div class="box"><h3>No flicker</h3><p>A problem must last 0.6 s before its message shows, and a message stays at least 1.2 s. Messages fade over 0.2 s.</p></div>
-    <div class="box"><h3>Short phrases</h3><p>4–5 words, verb first: "Tilt to reduce glare", "Move somewhere brighter", "Hold still". The full explanation is kept for the timeout sheet.</p></div>
+    <div class="box"><h3>Short phrases</h3><p>3–5 words, verb first: "Tilt to reduce glare", "Move somewhere brighter", "Hold still". The full explanation is kept for the timeout sheet.</p></div>
     <div class="box"><h3>Colour is never alone</h3><p>Every state also has an icon and words, for colour-blind users and bright sunlight.</p></div>
     <div class="box"><h3>Calm timer</h3><p>No seconds counter. A thin line appears at the bottom only in the last 10 s.</p></div>
     <div class="box"><h3>Feel the capture</h3><p>Soft white flash and "Got it" on capture; a 50 ms vibration where supported (Android; iPhone browsers don't allow it).</p></div>
@@ -246,118 +444,126 @@ ol.script li{margin:6px 0}
   </div>
 </section>
 
-<!-- ================= PHONE 1 ================= -->
+<!-- ================= TIMEOUTS ================= -->
 <section class="panel" id="p1">
-  <div class="note"><b>Before vs after.</b> Screen 3 is today's experience (Legacy-style settings). Screens 1, 2 and 4 are the fix (Recommended settings).</div>
+  <div class="note"><b>Before vs after.</b> Screen 2 is today's experience (Legacy-style settings): a bare iOS alert. Screens 1 and 3 are the fix (Recommended settings): an iOS sheet that names the reason and offers a way forward.</div>
   <div class="row">
 
     <div class="screen">
-      <h3>1 · Scanning with live coaching</h3>
-      <p class="cap">Guidance sits on the frame (see the "live coaching" tab). The timer only starts once the card is in the frame.</p>
-      <div class="live" data-state="glare"></div>
-    </div>
-
-    <div class="screen">
-      <h3>2 · Timeout, with the reason</h3>
-      <p class="cap">Most common failure in the session → one clear fix. No attempt used.</p>
+      <h3>1 · Timeout, with the reason</h3>
+      <p class="cap">Most common problem in the session → one clear fix. No attempt used.</p>
       <div class="phone cam"><div class="in">
-        <div class="statusbar"></div>
-        <div class="scanhead"><div class="t">Back of your ID card</div></div>
-        <div class="guide"><div class="idcard"><div class="ph"></div><div class="glare"></div></div></div>
+        <div class="camnav"><span class="x">Cancel</span><span class="mid">Back of ID card<small>Attempt 1 of 3</small></span><span class="sp"></span></div>
+        <div class="frame static-glare"><div class="idcard"><div class="ph"></div></div><div class="glare"></div></div>
         <div class="dim"></div>
         <div class="sheet">
-          <div class="big" style="background:var(--warn-bg);color:var(--warn)"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></div>
+          <div class="grab"></div>
+          <div class="big"><i data-i="sun"></i></div>
           <h4>Too much glare</h4>
           <p>Light is reflecting off the card, so we couldn't read it.</p>
-          <div class="tip"><span>💡</span><span>Tilt the card a little, or move away from the ceiling light.</span></div>
+          <div class="tipr"><span class="itile or"><i data-i="bulb"></i></span><span>Tilt the card a little, or move away from the ceiling light.</span></div>
           <button class="btn">Try again</button>
         </div>
       </div></div>
     </div>
 
     <div class="screen">
-      <h3>3 · Today (Legacy-style)</h3>
-      <p class="cap">Bare message, no reason, no other way forward. Users retry blindly or give up.</p>
+      <h3>2 · Today (Legacy-style)</h3>
+      <p class="cap">Bare alert: no reason, no other way forward. Users retry blindly or give up.</p>
       <div class="phone cam"><div class="in">
-        <div class="statusbar"></div>
-        <div class="scanhead"><div class="t">Scan your ID card</div></div>
-        <div class="guide"><div class="idcard"><div class="ph"></div><div class="glare"></div></div></div>
+        <div class="camnav"><span class="x">Cancel</span><span class="mid">Scan your ID card</span><span class="sp"></span></div>
+        <div class="frame static-glare"><div class="idcard"><div class="ph"></div></div><div class="glare"></div></div>
         <div class="dim"></div>
-        <div class="legacy"><h4>Scan timed out</h4><p>Please try again.</p><div class="ok">OK</div></div>
+        <div class="alert"><h4>Scan timed out</h4><p>Please try again.</p><div class="ab">OK</div></div>
       </div></div>
     </div>
 
     <div class="screen">
-      <h3>4 · After 2 timeouts: manual photo</h3>
+      <h3>3 · After 2 timeouts: manual photo</h3>
       <p class="cap">"Take photo yourself" appears. Still read by the server, still confirm-or-rescan only.</p>
       <div class="phone cam"><div class="in">
-        <div class="statusbar"></div>
-        <div class="scanhead"><div class="t">Back of your ID card</div></div>
-        <div class="guide"><div class="idcard"><div class="ph"></div></div></div>
+        <div class="camnav"><span class="x">Cancel</span><span class="mid">Back of ID card<small>Attempt 1 of 3</small></span><span class="sp"></span></div>
+        <div class="frame"><div class="idcard"><div class="ph"></div></div></div>
         <div class="dim"></div>
         <div class="sheet">
-          <div class="big" style="background:var(--warn-bg);color:var(--warn)"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></div>
+          <div class="grab"></div>
+          <div class="big"><i data-i="sun"></i></div>
           <h4>Still too much glare</h4>
           <p>You can try again, or take the photo yourself when the card looks clear.</p>
-          <button class="btn">📷&nbsp; Take photo yourself</button>
-          <button class="btn ghost">Try automatic scan again</button>
+          <button class="btn"><i data-i="cam"></i>Take photo yourself</button>
+          <button class="btn plain">Try automatic scan again</button>
+        </div>
+      </div></div>
+    </div>
+
+    <div class="screen">
+      <h3>Other reasons, same sheet</h3>
+      <p class="cap">Each reason has its own icon and one sentence.</p>
+      <div class="phone"><div class="in">
+        <div class="nb"><span></span><span class="mid">Timeout messages</span><span></span></div>
+        <div class="content">
+          <div class="grp" style="margin-top:8px">
+            <div class="r"><span class="itile or"><i data-i="sun"></i></span><span class="txt">Too much glare<small>Tilt the card a little, or move away from the light.</small></span></div>
+            <div class="r"><span class="itile gy"><i data-i="bulb"></i></span><span class="txt">Too dark<small>Move somewhere brighter.</small></span></div>
+            <div class="r"><span class="itile"><i data-i="hand"></i></span><span class="txt">Blurry<small>Hold your phone still, about a hand's length away.</small></span></div>
+            <div class="r"><span class="itile"><i data-i="frame"></i></span><span class="txt">Card not found<small>Place the card inside the frame.</small></span></div>
+            <div class="r"><span class="itile gr"><i data-i="hand"></i></span><span class="txt">Never steady<small>Almost! Hold your phone still for a second.</small></span></div>
+          </div>
         </div>
       </div></div>
     </div>
 
   </div>
-  <div class="note" style="margin-top:20px"><b>Other timeout reasons</b> use the same sheet with their own icon and sentence: <i>Too dark</i> "Move somewhere brighter." · <i>Blurry</i> "Hold your phone still, about a hand's length away." · <i>Card not found</i> "Place the card inside the frame." · <i>Never steady</i> "Almost! Hold your phone still for a second."</div>
 </section>
 
-<!-- ================= PHONE 2 ================= -->
+<!-- ================= CONFIRM & SELFIE ================= -->
 <section class="panel" id="p2">
   <div class="row">
 
     <div class="screen">
-      <h3>5 · Confirm what we read</h3>
-      <p class="cap">No text boxes. Unclear fields are highlighted; the only fix is to scan again.</p>
-      <div class="phone"><div class="in"><div class="app">
-        <div class="statusbar"></div>
-        <div class="progress"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div>
-        <div class="stepl">Step 4 of 6</div>
-        <h2>Is this correct?</h2>
-        <div class="thumbs"><div class="thumb">Front ✓</div><div class="thumb">Back ✓</div></div>
-        <div class="field"><span class="k">Name</span><span class="v">CHAN SOKHA</span></div>
-        <div class="field"><span class="k">Date of birth</span><span class="v">14 Mar 1999</span></div>
-        <div class="field low"><span class="k">ID number</span><span class="v">UT1000O01<small>⚠ Please check this</small></span></div>
-        <div class="field"><span class="k">Expiry</span><span class="v">1 Jan 2034</span></div>
-        <div class="lock">🔒 To change details, scan the card again.</div>
-        <div class="bottom" style="padding:10px 0 18px">
-          <button class="btn">Yes, this is correct</button>
-          <button class="btn ghost">Scan again</button>
+      <h3>4 · Confirm what we read</h3>
+      <p class="cap">No text fields. An unclear value is flagged; the only fix is to scan again.</p>
+      <div class="phone"><div class="in">
+        <div class="nb"><span class="back"><i data-i="back"></i>Back</span><span class="mid">4 of 6</span><span class="q"><i data-i="q"></i></span></div>
+        <div class="content">
+          <div class="lt">Is this correct?</div>
+          <div class="grp"><div class="photos"><div class="cardthumb"><span>Front ✓</span></div><div class="cardthumb"><span>Back ✓</span></div></div></div>
+          <div class="grp noic">
+            <div class="r"><span class="k">Name</span><span class="v1">CHAN SOKHA</span></div>
+            <div class="r"><span class="k">Date of birth</span><span class="v1">14 Mar 1999</span></div>
+            <div class="r low"><span class="k">ID number</span><span class="val">UT1000O01<small>⚠︎ Please check this</small></span></div>
+            <div class="r"><span class="k">Expiry</span><span class="v1">1 Jan 2034</span></div>
+          </div>
+          <div class="ft"><i data-i="lock"></i><span>To change details, scan the card again.</span></div>
         </div>
-      </div></div></div>
+        <div class="bt"><button class="btn">Yes, this is correct</button><button class="btn plain">Scan again</button></div>
+      </div></div>
     </div>
 
     <div class="screen">
-      <h3>6 · Rescan with a reason</h3>
+      <h3>5 · Rescan with a reason</h3>
       <p class="cap">When the server can't read the photo, it says why (here: no MRZ lines found).</p>
-      <div class="phone"><div class="in"><div class="app">
-        <div class="statusbar"></div>
-        <div class="progress"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div>
-        <div class="stepl">Step 4 of 6 · Attempt 1 of 3</div>
-        <h2>Let's try that again</h2>
-        <div class="thumbs"><div class="thumb" style="flex:none;width:100%;height:120px">Your photo</div></div>
-        <div class="banner"><span>↩︎</span><span>We couldn't find the <b>3 lines of letters</b>. Make sure the <b>back</b> of the card is showing and the lines are inside the frame.</span></div>
-        <div class="bottom" style="padding:10px 0 18px"><button class="btn">Scan again</button></div>
-      </div></div></div>
+      <div class="phone"><div class="in">
+        <div class="nb"><span class="back"><i data-i="back"></i>Back</span><span class="mid">4 of 6</span><span class="q"><i data-i="q"></i></span></div>
+        <div class="content">
+          <div class="lt">Let's try again</div>
+          <p class="sub">Attempt 1 of 3</p>
+          <div class="grp"><div class="photos"><div class="cardthumb" style="height:110px"><span>Your photo</span></div></div></div>
+          <div class="grp"><div class="r"><span class="itile or"><i data-i="redo"></i></span><span class="txt">We couldn't find the 3 lines of letters<small>Make sure the back of the card is showing and the lines are inside the frame.</small></span></div></div>
+        </div>
+        <div class="bt"><button class="btn"><i data-i="cam"></i>Scan again</button></div>
+      </div></div>
     </div>
 
     <div class="screen">
-      <h3>7 · Selfie with front flash</h3>
-      <p class="cap">Light button turns the screen around the oval white to light the face.</p>
-      <div class="phone selfie"><div class="in">
-        <div class="statusbar"></div>
-        <div class="scanhead"><div class="t">Take a selfie</div><div class="s">Fit your face in the oval</div></div>
-        <div class="flash" aria-pressed="true">💡 Light on</div>
+      <h3>6 · Selfie with front flash</h3>
+      <p class="cap">Light button (like the iOS camera's flash) turns the screen round the oval white.</p>
+      <div class="phone selfie"><div class="in on-light">
+        <div class="camnav"><span class="x" style="color:#3a57b0">Cancel</span><span class="mid">Take a selfie<small>Fit your face in the oval</small></span><span class="sp"></span></div>
         <div class="oval"><div class="face"></div></div>
+        <div class="flashbtn"><i data-i="bolt"></i>Light on</div>
         <div class="flashtip">Tip: turn your screen brightness up</div>
-        <div class="bottom"><button class="btn">Take selfie</button></div>
+        <div class="bt"><button class="btn"><i data-i="cam"></i>Take selfie</button></div>
       </div></div>
     </div>
 
@@ -491,28 +697,29 @@ ol.script li{margin:6px 0}
 
 <script>
 const CARD = '<div class="idcard"><div class="ph"></div><div class="ln" style="top:28px;width:120px"></div><div class="ln" style="top:42px;width:90px"></div><div class="ln" style="top:56px;width:105px"></div><div class="spec">SPECIMEN</div><div class="mrz">IDUTOUT1000001&lt;8&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;<br>9903142M3401017UTO&lt;&lt;&lt;&lt;&lt;&lt;&lt;<br>CHAN&lt;&lt;SOKHA&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div></div>';
-const ICON = {
-  looking:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/></svg>',
-  glare:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>',
-  hold:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M7 11V6a1.5 1.5 0 0 1 3 0v5M10 10V4.5a1.5 1.5 0 0 1 3 0V10M13 10V5.5a1.5 1.5 0 0 1 3 0V12M16 9.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L4 14a1.5 1.5 0 0 1 2.5-1.7L7 13"/></svg>',
-  done:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
-};
+const ICON = {looking:'frame', glare:'sun', hold:'hand', done:'check'};
 const TEXT = {looking:'Place your card in the frame', glare:'Tilt to reduce glare', hold:'Hold still…', done:'Got it'};
-const SUB = {looking:'Attempt 1 of 3', glare:'Attempt 1 of 3', hold:'Attempt 1 of 3', done:'Attempt 1 of 3'};
-const CAP = {looking:'Looking for the card… (timer not started yet)', glare:'Card found, but glare: amber corners + short tip', hold:'All checks pass: green line traces round for 1 s', done:'Captured: soft flash, "Got it", vibration'};
-function phoneHTML(){return '<div class="phone lv"><div class="in"><div class="statusbar"></div>'+
-  '<div class="scanhead"><div class="t">Back of your ID card</div><div class="s"></div></div>'+
+const CAP = {looking:'Looking for the card… (timer not started yet)', glare:'Card found, but glare: orange corners + short tip', hold:'All checks pass: green line traces round for 1 s', done:'Captured: soft flash, "Got it", vibration'};
+const ic = n => '<svg class="ic"><use href="#i-'+n+'"/></svg>';
+function phoneHTML(){return '<div class="phone cam lv"><div class="in">'+
+  '<div class="camnav"><span class="x">Cancel</span><span class="mid">Back of ID card<small>Attempt 1 of 3</small></span><span class="sp"></span></div>'+
   '<div class="frame">'+CARD+'<div class="glare"></div><span class="c tl"></span><span class="c tr"></span><span class="c bl2"></span><span class="c br"></span>'+
   '<svg class="trace" viewBox="0 0 250 158" preserveAspectRatio="none"><rect x="2" y="2" width="246" height="154" rx="14" pathLength="100"/></svg>'+
   '<div class="pill"><span class="dot"></span><span class="tx"></span></div></div>'+
   '<div class="sub2">We\'ll take the photo automatically</div><div class="shot"></div><div class="endbar"><i></i></div></div></div>';}
 function setState(host, st, fade){
   const ph = host.querySelector('.lv'); const pill = ph.querySelector('.pill');
-  const apply = ()=>{ph.dataset.state=st; pill.querySelector('.dot').innerHTML=ICON[st]; pill.querySelector('.tx').textContent=TEXT[st]; ph.querySelector('.s').textContent=SUB[st]; pill.classList.remove('fade');};
+  const apply = ()=>{ph.dataset.state=st; pill.querySelector('.dot').innerHTML=ic(ICON[st]); pill.querySelector('.tx').textContent=TEXT[st]; pill.classList.remove('fade');};
   if(fade){pill.classList.add('fade'); setTimeout(apply,200);} else apply();
   if(host.dataset.anim){const c=document.getElementById('livecap'); if(c) c.textContent=CAP[st];}
 }
 document.querySelectorAll('.live').forEach(h=>{h.innerHTML=phoneHTML(); setState(h,h.dataset.state,false);});
+// icons, status bar, home indicator
+document.querySelectorAll('i[data-i]').forEach(el=>{el.outerHTML=ic(el.dataset.i);});
+document.querySelectorAll('.phone > .in').forEach(inn=>{
+  inn.insertAdjacentHTML('afterbegin','<div class="sb"><span>9:41</span><span class="isl"></span><span class="st"><svg viewBox="0 0 66 12" width="55" height="11"><use href="#i-status"/></svg></span></div>');
+  inn.insertAdjacentHTML('beforeend','<div class="home"></div>');
+});
 const anim = document.querySelector('.live[data-anim]');
 if(anim){const seq=[['looking',2200],['glare',2600],['hold',1300],['done',1800]]; let i=0;
   (function step(){const [s,ms]=seq[i]; setState(anim,s,true); i=(i+1)%seq.length; setTimeout(step,ms);})();}

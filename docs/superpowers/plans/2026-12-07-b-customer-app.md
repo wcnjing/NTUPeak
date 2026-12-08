@@ -18,6 +18,7 @@
 - **No editing of OCR'd identity values.** The confirm screen offers only "Yes, this is correct" and "Scan again" (and the hand-off continue). No text inputs for name, DOB, document number, expiry.
 - ≤ **2 inputs per page**; every step and coaching message has an icon plus text; one primary button pinned to the bottom; progress indicator on every step.
 - Touch targets ≥ **48 px**; base font ≥ **18 px**; layout works from **360 px** width.
+- **Visual style (revision 2026-12-08, mockup `docs/mockups/timeout-flow.html`):** iOS look in the current app's colours — black background, bank blue `#3a57b0` for buttons/tint (lighter `#8fa6ff` for tinted text on black), system font stack (`-apple-system, …`), nav bar with "‹ Back" + step "n of 6" + help icon, large titles, inset grouped lists (`#1c1c1e`, 11 px radius, hairline separators), coloured icon tiles with line icons (no emoji), iOS switch for consent, segmented control for language, bottom sheets with a grabber for timeouts, 50 px / 14 px-radius filled buttons with a plain-text secondary button. Inputs use `inputmode`/`autocomplete="one-time-code"` so iOS shows the number pad and the code from Messages.
 - All user-visible strings via `t('key')` from `client/src/i18n/en.ts` (Khmer is a stretch goal; no hard-coded copy).
 - Max **3 attempts per side**; the server decides `sideStatus` — the client never counts attempts itself.
 - Coaching thresholds (tunable, in `scan/thresholds.ts`): luminance **70–210** (0–255 mean), glare ratio ≤ **0.03** (share of pixels with R,G,B > 245 inside the guide box), blur variance ≥ **120** (variance of Laplacian on grayscale at 640 px width), card-in-frame = edge density ≥ **0.25** along at least **3 of 4** guide-box borders.
@@ -76,7 +77,7 @@ client/test/**
   - `createFetchApi(session: Session): ApplyApi`, `createMockApi(): ApplyApi` (mock scan returns `NEEDS_RESCAN` with `rescanReason: 'LOW_CONFIDENCE'` on attempt 1, `OK` on attempt 2, so the rescan path is demoable without a server; mock `scannerSettings` returns RECOMMENDED v1 with no fault; mock `reportScanSession` records reports in an array exposed for tests).
   - `ApiError { status: number; body: {error: string; missing?: string[]} }`
   - `session.ts`: `loadSession(): Session | null`, `saveSession(s: Session)`, `clearSession()`, `Session = {id, token, reference, step: StepId}`; all wrapped in try/catch (storage may be blocked).
-  - `steps.ts`: `StepId = 'welcome'|'consent'|'phone'|'otp'|'docType'|'scanFront'|'scanBack'|'scanPage'|'confirm'|'selfie'|'address'|'work'|'submit'|'status'`; `stepsFor(docType: DocumentType | null): StepId[]`.
+  - `steps.ts`: `StepId = 'welcome'|'consent'|'phone'|'otp'|'docType'|'prepare'|'scanFront'|'scanBack'|'scanPage'|'confirm'|'selfie'|'address'|'work'|'submit'|'status'`; `stepsFor(docType: DocumentType | null): StepId[]`.
 
 - [ ] **Step 1: Scaffold** Vite React-TS app in `client/`, add router, proxy, Vitest jsdom config, workspace dep on `@ntupeak/shared`.
 - [ ] **Step 2: Write failing tests**: `t substitutes vars`; `t returns key when missing` (dev safety); `fetch api sends X-App-Token after create`; `fetch api raises ApiError with missing list on 409`; `resumes saved session`; `session survives storage throwing` (stub `sessionStorage.getItem` to throw → `loadSession()` returns null); `stepsFor ID_CARD includes scanFront and scanBack, PASSPORT includes scanPage`.
@@ -87,7 +88,7 @@ client/test/**
 ### Task B2: StepLayout + entry screens (welcome → document type)
 
 **Files:**
-- Create: `client/src/apply/StepLayout.tsx`, `pages/Welcome.tsx`, `pages/Consent.tsx`, `pages/Phone.tsx`, `pages/Otp.tsx`, `pages/DocType.tsx`, icons
+- Create: `client/src/apply/StepLayout.tsx`, `pages/Welcome.tsx`, `pages/Consent.tsx`, `pages/Phone.tsx`, `pages/Otp.tsx`, `pages/DocType.tsx`, `pages/Prepare.tsx`, `client/src/ui/` (GroupedList, Row, IconTile, Switch, Segmented, Sheet, Button), icons
 - Test: `client/test/entry.test.tsx`
 
 **Interfaces:**
@@ -99,9 +100,10 @@ Screens (copy keys in `en.ts`):
 - Consent: what we collect (phone, ID images, selfie, details), why (KYC as required by law), retention ("rejected applications' images deleted after 30 days"), checkbox; button disabled until ticked.
 - Phone: one input, `inputmode="tel"`, prefix `+855`; validate `^\d{8,9}$` after prefix; inline error with icon.
 - OTP: 6-digit `inputmode="numeric"` `autocomplete="one-time-code"`; show "Demo code: 123456" banner from `requestOtp`.
-- DocType: two large icon cards ("National ID card", "Passport").
+- DocType: grouped list with two rows ("National ID card — we'll scan the front and the back", "Passport — we'll scan the photo page"), checkmark on the selected row.
+- Prepare ("Before you scan", new): four tips with icon tiles (bright place; avoid a lamp right above; take the card out of its cover; lay it on a dark plain table), "We'll scan both sides" with two card thumbnails (ID card only), button "Open camera". Welcome also shows "Takes about 3 minutes. Have your ID card or passport with you." and an English/ខ្មែរ segmented control (switches language once the Khmer stretch lands; English-only until then).
 
-- [ ] **Step 1: Write failing tests**: `consent button disabled until ticked`; `phone shows error for 7 digits`; `otp creates application and saves session`; `doc type choice posts and navigates to first scan step`; `StepLayout posts STEP_ENTERED once`.
+- [ ] **Step 1: Write failing tests**: `consent button disabled until ticked`; `phone shows error for 7 digits`; `otp creates application and saves session`; `doc type choice posts and navigates to prepare`; `prepare opens the first scan step`; `StepLayout posts STEP_ENTERED once`.
 - [ ] **Step 2: Run** → FAIL. **Step 3: Implement.** **Step 4: Run** → PASS.
 - [ ] **Step 5: Commit** `feat(client): entry screens through document type`
 
