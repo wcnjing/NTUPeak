@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { MemoryRouter, Route, Routes } from 'react-router';
 import type { DiagnosticsSummary, Staff } from '@ntupeak/shared';
 import { ConsoleApiError, type ConsoleApi } from '../../src/console/consoleApi.ts';
-import { createMockConsoleApi, MOCK_DIAGNOSTICS, MOCK_STAFF } from '../../src/console/mockConsoleApi.ts';
+import { createMockConsoleApi, MOCK_DIAGNOSTICS, MOCK_SCANNER_CONFIGS, MOCK_STAFF } from '../../src/console/mockConsoleApi.ts';
 import { saveStaff } from '../../src/console/staffSession.ts';
 import { ConsoleRoutes } from '../../src/console/ConsoleRoutes.tsx';
 import { ConsoleProvider } from '../../src/console/ConsoleContext.tsx';
@@ -77,6 +77,13 @@ describe('scan diagnostics', () => {
       { version: 2, timeoutSeconds: 25, timerStart: 'FIRST_DETECT', manualCaptureAfterTimeouts: 2, showTimeoutReason: true },
     ] }));
     expect(await screen.findByText('v1 (Custom)')).toBeTruthy();
+    expect(screen.getByText('v2 (Recommended)')).toBeTruthy();
+  });
+
+  it('names versions when configs resolve after a real delay', async () => {
+    const slow = async () => { await new Promise((r) => setTimeout(r, 100)); return MOCK_SCANNER_CONFIGS; };
+    renderConsole(createMockConsoleApi({ scannerConfigs: slow }));
+    expect(await screen.findByText('v1 (Legacy-style)', {}, { timeout: 2000 })).toBeTruthy();
     expect(screen.getByText('v2 (Recommended)')).toBeTruthy();
   });
 

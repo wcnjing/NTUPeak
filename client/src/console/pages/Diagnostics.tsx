@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { SCANNER_PRESETS, type DiagnosticsSummary, type ScannerConfig, type Side, type TimeoutReason } from '@ntupeak/shared';
 import { useConsoleApi } from '../ConsoleContext.tsx';
 import { BarList } from '../components/BarList.tsx';
@@ -33,7 +33,7 @@ export function Diagnostics() {
   const [includeForced, setIncludeForced] = useState(false);
   const [data, setData] = useState<DiagnosticsSummary | null>(null);
   const [failed, setFailed] = useState(false);
-  const [configs, setConfigs] = useState<ScannerConfig[] | null | undefined>(undefined); // undefined = not requested; null = failed
+  const [configs, setConfigs] = useState<ScannerConfig[] | null>(null); // null until loaded (or if the request failed)
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
@@ -47,14 +47,16 @@ export function Diagnostics() {
   }, [api, includeForced, attempt]);
 
   // Version names are only needed when there are versions to name; a failure just falls back to "v{n}".
-  const needConfigs = !!data && data.byConfigVersion.length > 0 && configs === undefined;
+  const requested = useRef(false);
+  const mounted = useRef(true);
+  useEffect(() => () => { mounted.current = false; }, []);
+  const hasVersions = !!data && data.byConfigVersion.length > 0;
   useEffect(() => {
-    if (!needConfigs) return;
-    let live = true;
-    setConfigs(null as ScannerConfig[] | null);
-    api.scannerConfigs().then((c) => { if (live) setConfigs(c); }, () => { /* keep null */ });
-    return () => { live = false; };
-  }, [api, needConfigs]);
+    // Fetch once; re-renders must not cancel it (only unmount discards the result).
+    if (!hasVersions || requested.current) return;
+    requested.current = true;
+    api.scannerConfigs().then((c) => { if (mounted.current) setConfigs(c); }, () => { /* keep fallback names */ });
+  }, [api, hasVersions]);
 
   const versionName = useCallback((n: number) => {
     const c = configs?.find((x) => x.version === n);
