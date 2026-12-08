@@ -189,6 +189,13 @@ describe('rescanReasonFor', () => {
     expect(rescanReasonFor('front', {}, ['printedName'])).toBe('LOW_CONFIDENCE');
   });
 
+  it('no MRZ-sourced required fields does not mean MRZ_NOT_FOUND', () => {
+    const allViz: FieldMap = {
+      fullName: viz('SOK DARA', 0.5), dateOfBirth: viz('1990-01-01'), documentNumber: viz('UT1000001'), expiryDate: viz('2030-01-01'),
+    };
+    expect(rescanReasonFor('page', allViz, ['fullName'])).toBe('LOW_CONFIDENCE');
+  });
+
   it('ok side has null rescan reason', async () => {
     const r = await recordScan(db, deps([goodBack()]), createApp(), 'back', img(), quality);
     expect(r).toMatchObject({ sideStatus: 'OK', rescanReason: null, attemptNo: 1, attemptsLeft: 2 });
@@ -276,6 +283,27 @@ describe('submit', () => {
     expect(rb.status).toBe('APPROVED');
     const left = db.prepare("SELECT value FROM demo_state WHERE key = 'faceBand'").get();
     expect(left).toBeUndefined();
+  });
+
+  it('failed submit leaves application DRAFT and keeps the demo face band', async () => {
+    setFaceBand('low');
+    const id = createApp();
+    await scanAndConfirmIdCard(id);
+    completeSteps(id);
+    const eventsBefore = listEvents(db, id).length;
+    // corrupt the active rules config so getActiveConfig throws mid-submit
+    db.prepare("INSERT INTO rules_configs (version, json, created_at, created_by) VALUES (999, 'not json', 'x', 'test')").run();
+    await expect(submit(db, deps([]), id)).rejects.toThrow();
+    const row = db.prepare('SELECT status, face_score, decision, submitted_at FROM applications WHERE id = ?').get(id) as
+      { status: string; face_score: number | null; decision: string | null; submitted_at: string | null };
+    expect(row).toEqual({ status: 'DRAFT', face_score: null, decision: null, submitted_at: null });
+    expect(db.prepare("SELECT value FROM demo_state WHERE key = 'faceBand'").get()).toEqual({ value: 'low' });
+    expect(listEvents(db, id).length).toBe(eventsBefore);
+    // retry succeeds once the config is fixed, and still uses the band
+    db.prepare('DELETE FROM rules_configs WHERE version = 999').run();
+    const r = await submit(db, deps([]), id);
+    expect(r.status).toBe('IN_REVIEW');
+    expect(r.decision.firedRules.map((x) => x.ruleId)).toEqual(['LOW_FACE_MATCH']);
   });
 
   it('low face band routes to review', async () => {

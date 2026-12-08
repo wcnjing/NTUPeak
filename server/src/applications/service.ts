@@ -11,7 +11,7 @@ import { ConflictError } from '../errors.js';
 import { evaluate } from '../rules/engine.js';
 import { getActiveConfig } from '../rules/configStore.js';
 import { matchWatchlist } from '../watchlist.js';
-import { mockFaceScore } from '../faceMatch.js';
+import { clearFaceBand, peekFaceScore } from '../faceMatch.js';
 import type { ocrDocumentSide } from '../ocr/ocrSide.js';
 import * as repo from './repo.js';
 
@@ -41,7 +41,7 @@ export function rescanReasonFor(side: Side, merged: FieldMap, lowConfidence: Fie
   if (side === 'front') return 'LOW_CONFIDENCE';
   const required = requiredFieldsFor(side);
   const mrzSourced = required.filter((f) => merged[f] === undefined || merged[f]!.source === 'MRZ');
-  if (mrzSourced.every((f) => (merged[f]?.value ?? null) === null)) return 'MRZ_NOT_FOUND';
+  if (mrzSourced.length > 0 && mrzSourced.every((f) => (merged[f]?.value ?? null) === null)) return 'MRZ_NOT_FOUND';
   if (required.some((f) => merged[f]?.checkDigitValid === false)) return 'CHECK_DIGIT_FAILED';
   return 'LOW_CONFIDENCE';
 }
@@ -156,7 +156,8 @@ function mergedFor(db: DatabaseSync, appId: string): FieldMap {
   return mergeAttempts(repo.listAttempts(db, appId).map((a) => a.fields));
 }
 
-export function buildRulesInput(db: DatabaseSync, appId: string): RulesInput {
+/** `overrides.faceScore` replaces the stored score (submit evaluates before anything is written). */
+export function buildRulesInput(db: DatabaseSync, appId: string, overrides: { faceScore?: number } = {}): RulesInput {
   const app = repo.getApplication(db, appId);
   if (!app) throw new ConflictError('application not found');
   const config = getActiveConfig(db);
@@ -178,7 +179,7 @@ export function buildRulesInput(db: DatabaseSync, appId: string): RulesInput {
     ocrUnreadable: app.ocr_unreadable === 1,
     hasDocumentImages,
     hasSelfie: repo.hasSelfie(db, appId),
-    faceScore: app.face_score,
+    faceScore: overrides.faceScore ?? app.face_score,
     watchlistMatch: matchWatchlist(db, merged.fullName?.value ?? null, merged.dateOfBirth?.value ?? null, config.watchlistSimilarityThreshold),
     duplicateOfApplicationId,
   };
@@ -208,14 +209,24 @@ export async function submit(
   const missing = missingSteps(db, app);
   if (missing.length > 0) throw new ConflictError(`application incomplete: ${missing.join(', ')}`, missing);
 
-  const faceScore = mockFaceScore(db);
-  repo.markSubmitted(db, appId, faceScore, nowIso(deps));
-  appendEvent(db, { actor: customer(appId), applicationId: appId, type: 'SUBMITTED', payload: { faceScore } });
-
+  // Compute everything first: if config, rules input or evaluation throws, nothing has been written,
+  // the application stays DRAFT and the demo face band is still set.
+  const faceScore = peekFaceScore(db);
   const config = getActiveConfig(db);
-  const decision = evaluate(buildRulesInput(db, appId), config, deps.today);
+  const decision = evaluate(buildRulesInput(db, appId, { faceScore }), config, deps.today);
   const status = STATUS_FOR[decision.outcome];
-  repo.storeDecision(db, appId, status, JSON.stringify(decision));
+
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    repo.markSubmitted(db, appId, faceScore, nowIso(deps));
+    repo.storeDecision(db, appId, status, JSON.stringify(decision));
+    clearFaceBand(db);
+    db.exec('COMMIT');
+  } catch (err) {
+    db.exec('ROLLBACK');
+    throw err;
+  }
+  appendEvent(db, { actor: customer(appId), applicationId: appId, type: 'SUBMITTED', payload: { faceScore } });
   appendEvent(db, {
     actor: 'system', applicationId: appId, type: 'RULES_EVALUATED',
     payload: { outcome: decision.outcome, configVersion: decision.configVersion, firedRuleIds: decision.firedRules.map((r) => r.ruleId) },
