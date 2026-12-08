@@ -100,7 +100,7 @@ describe('entry screens', () => {
     renderApply('/apply/prepare');
     expect(screen.getByText(t('prepare.bothSides'))).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: t('prepare.openCamera') }));
-    expect(await screen.findByText(t('placeholder.apply', { step: 'scanFront' }))).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: new RegExp(t('scan.title.front')) })).toBeTruthy();
   });
 
   it('StepLayout posts STEP_ENTERED once', async () => {

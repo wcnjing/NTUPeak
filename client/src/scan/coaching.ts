@@ -11,6 +11,11 @@ const COACHING: Record<ScanCheck, CoachingKey> = {
   BLUR: 'coach.blur',
 };
 
+/** Short coaching phrase key for a failing check. */
+export function coachingKeyFor(check: ScanCheck): CoachingKey {
+  return COACHING[check];
+}
+
 function fails(check: ScanCheck, m: QualityMetrics, th: Thresholds): boolean {
   switch (check) {
     case 'NOT_IN_FRAME': return !m.cardInFrame;
@@ -28,5 +33,5 @@ export function firstFailingCheck(m: QualityMetrics, th: Thresholds = DEFAULT_TH
 
 export function coachingFor(m: QualityMetrics, th: Thresholds = DEFAULT_THRESHOLDS): CoachingKey | null {
   const c = firstFailingCheck(m, th);
-  return c ? COACHING[c] : null;
+  return c ? coachingKeyFor(c) : null;
 }

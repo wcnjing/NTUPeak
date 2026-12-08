@@ -3,8 +3,10 @@ import { t } from '../i18n/t.ts';
 import { Button } from './Button.tsx';
 
 /** iOS bottom sheet with a grabber over a dimmed backdrop. Closes on backdrop tap, Escape or the close button. */
-export function Sheet({ open, onClose, icon, title, children, actions }: {
+export function Sheet({ open, onClose, icon, title, children, actions, tone }: {
   open: boolean; onClose: () => void; icon?: ReactNode; title: string; children?: ReactNode; actions?: ReactNode;
+  /** "warn" tints the icon circle orange (timeouts). */
+  tone?: 'warn';
 }) {
   const titleId = useId();
   useEffect(() => {
@@ -17,7 +19,7 @@ export function Sheet({ open, onClose, icon, title, children, actions }: {
   return (
     <>
       <div className="dim" onClick={onClose} />
-      <div className="sheet" role="dialog" aria-modal="true" aria-labelledby={titleId}>
+      <div className={tone ? `sheet sheet-${tone}` : 'sheet'} role="dialog" aria-modal="true" aria-labelledby={titleId}>
         <div className="grab" aria-hidden="true" />
         {icon && <div className="big">{icon}</div>}
         <h2 id={titleId}>{title}</h2>

@@ -104,4 +104,57 @@ svg.ic { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wid
 .sheet h2 { margin: 0 0 6px; text-align: center; font-size: 1.2rem; font-weight: 700; }
 .sheet p { margin: 0 6px 16px; text-align: center; color: var(--label2); font-size: 1rem; line-height: 1.35; }
 
+/* timeout sheet: orange icon circle */
+.sheet-warn .big { background: rgba(255, 159, 10, .18); color: var(--orange); }
+
+/* ===== camera scan (mockup "live coaching"): nothing covers the view; guidance lives on the frame ===== */
+.cam { position: fixed; inset: 0; z-index: 0; display: flex; flex-direction: column; overflow: hidden; background: #000; }
+.cam-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #111; }
+.camnav { position: relative; z-index: 3; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 52px; padding: env(safe-area-inset-top) 4px 6px; background: linear-gradient(rgba(0, 0, 0, .55), rgba(0, 0, 0, 0)); }
+.camnav .nb-btn { justify-self: start; color: #fff; }
+.camnav .mid { margin: 0; text-align: center; font-size: 1rem; font-weight: 600; line-height: 1.2; }
+.camnav .mid small { display: block; font-size: .75rem; font-weight: 400; color: rgba(255, 255, 255, .75); }
+.cam-stage { position: relative; z-index: 2; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 56px 16px 16px; }
+.frame { --gc: #fff; position: relative; width: min(86vw, 480px); }
+.frame .c { position: absolute; width: 34px; height: 34px; border: 0 solid var(--gc); transition: border-color .3s; filter: drop-shadow(0 0 2px rgba(0, 0, 0, .5)); }
+.frame .tl { left: 0; top: 0; border-top-width: 4px; border-left-width: 4px; border-top-left-radius: 14px; }
+.frame .tr { right: 0; top: 0; border-top-width: 4px; border-right-width: 4px; border-top-right-radius: 14px; }
+.frame .bl { left: 0; bottom: 0; border-bottom-width: 4px; border-left-width: 4px; border-bottom-left-radius: 14px; }
+.frame .br { right: 0; bottom: 0; border-bottom-width: 4px; border-right-width: 4px; border-bottom-right-radius: 14px; }
+.cam[data-state=adjust] .frame { --gc: var(--orange); }
+.cam[data-state=hold] .frame, .cam[data-state=done] .frame { --gc: var(--green); }
+.frame svg.trace { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.frame svg.trace rect { fill: none; stroke: var(--green); stroke-width: 2; stroke-dasharray: 100; stroke-dashoffset: 100; opacity: 0; }
+.cam[data-state=hold] .frame svg.trace rect { opacity: 1; animation: trace 1s linear forwards; }
+.cam[data-state=done] .frame svg.trace rect { opacity: 1; stroke-dashoffset: 0; }
+@keyframes trace { to { stroke-dashoffset: 0; } }
+.pill { position: absolute; left: 50%; top: -14px; transform: translate(-50%, -100%); white-space: nowrap; color: #fff; border-radius: 999px; padding: 6px 16px 6px 6px; font-weight: 600; font-size: .9rem;
+  background: rgba(30, 30, 32, .55); -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6); }
+.pill-in { display: flex; align-items: center; gap: 8px; animation: pillIn .2s ease; }
+@keyframes pillIn { from { opacity: 0; } }
+.pill .dot { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .16); transition: background .3s; }
+.pill .dot svg.ic { width: 16px; height: 16px; stroke-width: 2.4; }
+.cam[data-state=adjust] .pill .dot { background: var(--orange); color: #1b1b1b; }
+.cam[data-state=hold] .pill .dot, .cam[data-state=done] .pill .dot { background: var(--green); color: #0d2a18; }
+.sub2 { margin: 22px 0 0; text-align: center; font-size: .85rem; color: rgba(255, 255, 255, .8); text-shadow: 0 1px 2px rgba(0, 0, 0, .6); }
+.endbar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; height: 3px; background: rgba(255, 255, 255, .12); }
+.endbar i { display: block; height: 100%; background: rgba(255, 255, 255, .55); transition: width .2s linear; }
+.shot { position: absolute; inset: 0; z-index: 5; background: #fff; opacity: 0; pointer-events: none; }
+.cam[data-state=done] .shot { animation: shot .45s ease-out; }
+@keyframes shot { 0% { opacity: .85; } 100% { opacity: 0; } }
+.cam-bottom { position: relative; z-index: 3; padding: 8px 16px calc(16px + env(safe-area-inset-bottom)); }
+.cam-bottom .err { margin: 0 0 10px; }
+.cam-bottom label.btn { position: relative; }
+.cam-bottom label.btn:focus-within { outline: 2px solid var(--tint); outline-offset: 2px; }
+.cam-fallback { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; gap: 8px; }
+.cam-fallback h2 { margin: 6px 0 0; font-size: 1.3rem; }
+.cam-fallback p { margin: 0; color: var(--label2); max-width: 26em; }
+
+@media (prefers-reduced-motion: reduce) {
+  .frame .c, .pill .dot, .endbar i { transition: none; }
+  .pill-in { animation: none; }
+  .cam[data-state=hold] .frame svg.trace rect { animation: none; stroke-dashoffset: 0; }
+  .cam[data-state=done] .shot { animation: none; }
+}
+
 @media (prefers-reduced-motion: reduce) { .sw2, .sw2::after { transition: none; } }

@@ -1,0 +1,225 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  SCANNER_PRESETS,
+  type CaptureMode, type QualityMetrics, type ScanCheck, type ScannerSettingsResponse, type ScanSessionReport,
+  type Side, type TimeoutReason,
+} from '@ntupeak/shared';
+import { useApi } from '../apply/ApiContext.tsx';
+import { coachingKeyFor, firstFailingCheck, type CoachingKey } from './coaching';
+import { createCoachingDisplay, type CoachingDisplay } from './coachingDisplay';
+import type { ScanVisual } from './CoachPill.tsx';
+import { measureQuality, type Rect } from './quality';
+import { createScanSession, type ScanSession } from './scanSession';
+import type { Camera } from './useCamera.ts';
+
+/** Analysis tick (~5 fps). */
+export const TICK_MS = 200;
+/** The thin "time running out" line only shows in the last 10 s. */
+const END_BAR_MS = 10_000;
+
+/** Used when GET scanner-settings fails: never block scanning (Review Focus 8). */
+export const FALLBACK_SETTINGS: ScannerSettingsResponse = {
+  config: { ...SCANNER_PRESETS.RECOMMENDED, version: 0 }, forcedFault: null,
+};
+
+export interface ScanView {
+  visual: ScanVisual;
+  coachKey: CoachingKey | null;
+  /** Share of the last 10 s still left (1 → 0), or null when the end bar is hidden. */
+  endFraction: number | null;
+}
+
+const LOOKING: ScanView = { visual: 'looking', coachKey: null, endFraction: null };
+
+interface Running { session: ScanSession; display: CoachingDisplay }
+
+/**
+ * Scan-session lifecycle for one side: settings fetch (with fallback), one session at a time while
+ * the camera is ready, the ~5 fps analysis loop, timeout handling and exactly one report per session.
+ *
+ * Loop: a 200 ms interval (not requestAnimationFrame, which browsers pause in background tabs) is the
+ * clock. Every tick calls `session.onFrame`, even with no frame: when `grabFrame()` returns null the
+ * tick counts as NOT_IN_FRAME, so the timer still runs out on time once it has started (and a
+ * CAMERA_OPEN timer always does). measureQuality is synchronous, so analysis can't lag behind a tick.
+ */
+export function useScanSession({ side, camera, guideFor, onCaptured }: {
+  side: Side;
+  camera: Camera;
+  /** Guide box in the analysed frame's pixels. */
+  guideFor: (frameW: number, frameH: number) => Rect;
+  /** Called once after an AUTO capture (session already reported). */
+  onCaptured: (quality: QualityMetrics | null) => void;
+}) {
+  const api = useApi();
+  const [settings, setSettings] = useState<ScannerSettingsResponse | null>(null);
+  const [timeoutsBySide, setTimeoutsBySide] = useState<Partial<Record<Side, number>>>({});
+  const [timedOut, setTimedOut] = useState<{ reason: TimeoutReason | null } | null>(null);
+  const [stopped, setStopped] = useState(false); // a SUCCESS ended scanning; retry() resumes
+  const [running, setRunning] = useState(false);
+  const [restart, setRestart] = useState(0);
+  const [view, setView] = useState<ScanView>(LOOKING);
+
+  const timeouts = timeoutsBySide[side] ?? 0;
+  const runningRef = useRef<Running | null>(null);
+  const lastQuality = useRef<QualityMetrics | null>(null);
+  // Latest values for the interval/unmount callbacks.
+  const latest = useRef({ api, side, camera, guideFor, onCaptured, settings, timeouts });
+  latest.current = { api, side, camera, guideFor, onCaptured, settings, timeouts };
+
+  useEffect(() => {
+    let live = true;
+    api.scannerSettings().then(
+      (s) => { if (live) setSettings(s); },
+      (e: unknown) => {
+        console.warn('scanner settings unavailable, using Recommended', e);
+        if (live) setSettings(FALLBACK_SETTINGS);
+      },
+    );
+    return () => { live = false; };
+  }, [api]);
+
+  const report = useCallback((r: ScanSessionReport, keepalive = false) => {
+    const { api: a } = latest.current;
+    (keepalive ? a.reportScanSession(r, { keepalive: true }) : a.reportScanSession(r))
+      .catch((e: unknown) => console.warn('scan session report failed', e));
+  }, []);
+
+  const open = useCallback((): Running => {
+    const { side: s, settings: st, timeouts: n } = latest.current;
+    const cfg = st ?? FALLBACK_SETTINGS;
+    lastQuality.current = null;
+    return {
+      session: createScanSession({
+        side: s, config: cfg.config, forcedFault: cfg.forcedFault, sessionNo: n + 1, openedAtMs: Date.now(),
+      }),
+      display: createCoachingDisplay(),
+    };
+  }, []);
+
+  /** Ends the running session as CANCELLED (keepalive report). No-op when nothing is running. */
+  const cancel = useCallback(() => {
+    const cur = runningRef.current;
+    runningRef.current = null;
+    if (!cur || cur.session.ended) return;
+    report(cur.session.finish('CANCELLED', null, Date.now(), latest.current.camera.resolution), true);
+  }, [report]);
+
+  // Start a session whenever the camera is ready and nothing blocks it.
+  const cameraReady = camera.state === 'ready';
+  useEffect(() => {
+    if (!cameraReady || !settings || timedOut || stopped || runningRef.current) return;
+    runningRef.current = open();
+    setView(LOOKING);
+    setRunning(true);
+  }, [cameraReady, settings, timedOut, stopped, restart, open]);
+
+  // Analysis loop.
+  useEffect(() => {
+    if (!running) return;
+    const tick = () => {
+      const cur = runningRef.current;
+      if (!cur || cur.session.ended) return;
+      const { camera: cam, guideFor: guide, settings: st } = latest.current;
+      const now = Date.now();
+      const frame = cam.grabFrame();
+      let check: ScanCheck | null = 'NOT_IN_FRAME';
+      if (frame) {
+        const q = measureQuality(frame, guide(frame.width, frame.height));
+        lastQuality.current = q;
+        check = firstFailingCheck(q);
+      }
+      const outcome = cur.session.onFrame(check, now);
+      if (outcome === 'CAPTURE') {
+        runningRef.current = null;
+        report(cur.session.finish('SUCCESS', 'AUTO', now, cam.resolution));
+        setRunning(false);
+        setStopped(true);
+        setView({ visual: 'done', coachKey: null, endFraction: null });
+        latest.current.onCaptured(lastQuality.current);
+        return;
+      }
+      if (outcome === 'TIMEOUT') {
+        runningRef.current = null;
+        const r = cur.session.finish('TIMEOUT', null, now, cam.resolution);
+        report(r);
+        setRunning(false);
+        setTimeoutsBySide((m) => ({ ...m, [r.side]: (m[r.side] ?? 0) + 1 }));
+        setTimedOut({ reason: (st ?? FALLBACK_SETTINGS).config.showTimeoutReason ? r.timeoutReason : null });
+        setView(LOOKING);
+        return;
+      }
+      // Coaching follows what the session counts (a forced fault overrides the live frame).
+      const effective = st?.forcedFault ?? check;
+      const shown = cur.display.update(effective === null ? null : coachingKeyFor(effective), now);
+      const deadline = cur.session.deadlineMs;
+      const left = deadline === null ? null : deadline - now;
+      const next: ScanView = {
+        visual: effective === null ? 'hold' : shown && shown !== 'coach.notInFrame' ? 'adjust' : 'looking',
+        coachKey: shown,
+        endFraction: left !== null && left <= END_BAR_MS ? Math.max(0, left / END_BAR_MS) : null,
+      };
+      setView((v) => (v.visual === next.visual && v.coachKey === next.coachKey && v.endFraction === next.endFraction ? v : next));
+    };
+    const id = setInterval(tick, TICK_MS);
+    return () => clearInterval(id);
+  }, [running, report]);
+
+  // Leaving: unmount, page hide or app switch (tab hidden) while a session runs → one CANCELLED report
+  // (keepalive). Coming back (bfcache restore / tab visible again) starts a fresh session.
+  useEffect(() => {
+    const onHide = () => { if (runningRef.current) { cancel(); setRunning(false); } };
+    const onShow = (e: PageTransitionEvent) => { if (e.persisted) setRestart((n) => n + 1); };
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') onHide(); else setRestart((n) => n + 1);
+    };
+    window.addEventListener('pagehide', onHide);
+    window.addEventListener('pageshow', onShow);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      window.removeEventListener('pagehide', onHide);
+      window.removeEventListener('pageshow', onShow);
+      document.removeEventListener('visibilitychange', onVisibility);
+      cancel();
+    };
+  }, [cancel]);
+
+  /**
+   * Ends scanning with a SUCCESS report for a manual photo or an upload. Finishes the running session,
+   * or — from the timeout sheet or the camera-denied fallback — a fresh one that ends at once
+   * (UPLOAD: framesAnalysed 0, no camera resolution). Returns the newest quality measurement.
+   */
+  const finishSuccess = useCallback((mode: Exclude<CaptureMode, 'AUTO'>): QualityMetrics | null => {
+    const cur = runningRef.current && !runningRef.current.session.ended ? runningRef.current : open();
+    runningRef.current = null;
+    const { camera: cam, guideFor: guide } = latest.current;
+    if (mode === 'MANUAL') {
+      const frame = cam.grabFrame();
+      if (frame) lastQuality.current = measureQuality(frame, guide(frame.width, frame.height));
+    }
+    report(cur.session.finish('SUCCESS', mode, Date.now(), mode === 'UPLOAD' ? null : cam.resolution));
+    setRunning(false);
+    setStopped(true);
+    setTimedOut(null);
+    setView({ visual: 'done', coachKey: null, endFraction: null });
+    return mode === 'MANUAL' ? lastQuality.current : null;
+  }, [open, report]);
+
+  /** Closes the timeout sheet / resumes after a failed capture: a new session starts. */
+  const retry = useCallback(() => {
+    setTimedOut(null);
+    setStopped(false);
+    setView(LOOKING);
+    setRestart((n) => n + 1);
+  }, []);
+
+  const manualAfter = settings?.config.manualCaptureAfterTimeouts ?? null;
+  return {
+    settings,
+    view,
+    timedOut,
+    timeouts,
+    manualAvailable: manualAfter !== null && timeouts >= manualAfter,
+    finishSuccess,
+    retry,
+  };
+}

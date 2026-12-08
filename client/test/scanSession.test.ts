@@ -94,6 +94,22 @@ describe('scanSession', () => {
     expect(() => s.finish('CANCELLED', null, 3000, null)).toThrow();
   });
 
+  it('SUCCESS without a capture mode throws', () => {
+    const s = mk(cfg());
+    expect(() => s.finish('SUCCESS', null, 2000, null)).toThrow(/captureMode/);
+    expect(s.finish('SUCCESS', 'MANUAL', 2000, null).captureMode).toBe('MANUAL'); // the failed call did not end the session
+  });
+
+  it('exposes the deadline once the timer runs', () => {
+    const s = mk(cfg({ timeoutSeconds: 10 }));
+    expect(s.deadlineMs).toBeNull(); // FIRST_DETECT: not started
+    s.onFrame('NOT_IN_FRAME', 1500);
+    expect(s.deadlineMs).toBeNull();
+    s.onFrame('GLARE', 2000);
+    expect(s.deadlineMs).toBe(12000);
+    expect(mk(cfg({ timerStart: 'CAMERA_OPEN', timeoutSeconds: 5 })).deadlineMs).toBe(6000);
+  });
+
   it('report has no timeoutReason on success', () => {
     const s = mk(cfg());
     s.onFrame(null, 1000);

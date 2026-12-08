@@ -1,0 +1,383 @@
+import { StrictMode } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
+import {
+  SCANNER_PRESETS, type QualityMetrics, type ScanCheck, type ScanResponse, type ScannerConfig,
+} from '@ntupeak/shared';
+import { createMockApi, type MockApi } from '../src/api/mock.ts';
+import { ApiProvider } from '../src/apply/ApiContext.tsx';
+import { ApplyRoutes } from '../src/apply/ApplyRoutes.tsx';
+import { saveSession, loadSession } from '../src/api/session.ts';
+import { t } from '../src/i18n/t.ts';
+import { ScanPage } from '../src/scan/ScanPage.tsx';
+import { useCamera, type Camera, type CameraState } from '../src/scan/useCamera.ts';
+import { measureQuality } from '../src/scan/quality.ts';
+
+vi.mock('../src/scan/useCamera.ts', () => ({ useCamera: vi.fn() }));
+vi.mock('../src/scan/quality.ts', () => ({ measureQuality: vi.fn() }));
+
+const PASS: QualityMetrics = { luminance: 128, glareRatio: 0, blurVariance: 500, cardInFrame: true };
+const DARK: QualityMetrics = { ...PASS, luminance: 20 };
+const GLARE: QualityMetrics = { ...PASS, glareRatio: 0.2 };
+
+const FRAME = { width: 640, height: 360, data: new Uint8ClampedArray(640 * 360 * 4) } as unknown as ImageData;
+const BLOB = new Blob(['jpeg'], { type: 'image/jpeg' });
+
+const RESPONSE: ScanResponse = {
+  attemptNo: 1, attemptsLeft: 2, merged: {}, lowConfidence: [], sideStatus: 'OK', rescanReason: null,
+};
+
+let cam: Camera;
+function setCamera(state: CameraState, frame: ImageData | null = FRAME) {
+  cam = {
+    videoRef: { current: null },
+    state,
+    resolution: state === 'ready' ? '1920x1080' : null,
+    grabFrame: vi.fn(() => (state === 'ready' ? frame : null)),
+    capture: vi.fn(async () => BLOB),
+  };
+}
+const setQuality = (m: QualityMetrics) => vi.mocked(measureQuality).mockReturnValue(m);
+
+function apiWith(config: Partial<ScannerConfig> = {}, forcedFault: ScanCheck | null = null): MockApi {
+  const api = createMockApi();
+  api.scannerSettings = vi.fn(async () => ({
+    config: { version: 7, ...SCANNER_PRESETS.RECOMMENDED, timeoutSeconds: 5, ...config }, forcedFault,
+  }));
+  api.scan = vi.fn(async () => RESPONSE);
+  vi.spyOn(api, 'reportScanSession');
+  return api;
+}
+
+function renderScan(api: MockApi, props: { lastResponse?: ScanResponse } = {}) {
+  const onResult = vi.fn();
+  const view = render(
+    <StrictMode>
+      <MemoryRouter>
+        <ApiProvider api={api}>
+          <ScanPage side="front" onResult={onResult} {...props} />
+        </ApiProvider>
+      </MemoryRouter>
+    </StrictMode>,
+  );
+  return { onResult, ...view };
+}
+
+const advance = (ms: number) => act(async () => { await vi.advanceTimersByTimeAsync(ms); });
+const settle = () => advance(0);
+const dialog = () => screen.queryByRole('dialog');
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  vi.mocked(useCamera).mockImplementation(() => cam);
+  setCamera('ready');
+  setQuality(PASS);
+});
+afterEach(() => {
+  cleanup();
+  sessionStorage.clear();
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+  vi.mocked(measureQuality).mockReset();
+});
+
+describe('ScanPage', () => {
+  it('shows coaching message for tooDark', async () => {
+    setQuality(DARK);
+    renderScan(apiWith());
+    await settle();
+    expect(screen.getByText(t('scan.title.front'))).toBeTruthy();
+    expect(screen.queryByText(t('coach.tooDark'))).toBeNull();
+    await advance(1000);
+    expect(screen.getByText(t('coach.tooDark'))).toBeTruthy();
+  });
+
+  it('auto-captures and uploads once when passing', async () => {
+    const api = apiWith();
+    const { onResult } = renderScan(api);
+    await settle();
+    await advance(1400);
+    expect(api.scan).toHaveBeenCalledTimes(1);
+    expect(api.scan).toHaveBeenCalledWith('front', BLOB, PASS);
+    expect(api.reports).toHaveLength(1);
+    expect(api.reports[0]).toMatchObject({
+      side: 'front', action: 'SUCCESS', captureMode: 'AUTO', sessionNo: 1, configVersion: 7, cameraResolution: '1920x1080',
+    });
+    expect(onResult).toHaveBeenCalledWith(RESPONSE, BLOB);
+    await advance(5000);
+    expect(api.scan).toHaveBeenCalledTimes(1);
+    expect(api.reports).toHaveLength(1);
+  });
+
+  it('denied camera shows upload fallback', async () => {
+    setCamera('denied');
+    const api = apiWith();
+    const { onResult, container } = renderScan(api);
+    await settle();
+    expect(screen.getByText(t('scan.cameraDenied'))).toBeTruthy();
+    const input = container.querySelector('input[type=file]') as HTMLInputElement;
+    expect(input.getAttribute('accept')).toBe('image/*');
+    expect(input.getAttribute('capture')).toBe('environment');
+    await advance(30_000);
+    expect(api.reports).toHaveLength(0); // nothing chosen yet → no report
+    const file = new File(['png'], 'card.png', { type: 'image/png' });
+    fireEvent.change(input, { target: { files: [file] } });
+    await settle();
+    expect(api.scan).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(api.scan).mock.calls[0][1]).toBe(file);
+    expect(api.reports).toHaveLength(1);
+    expect(api.reports[0]).toMatchObject({ action: 'SUCCESS', captureMode: 'UPLOAD', framesAnalysed: 0 });
+    expect(onResult).toHaveBeenCalledWith(RESPONSE, file);
+  });
+
+  it('upload error offers retry and keeps attempts', async () => {
+    const api = apiWith();
+    vi.mocked(api.scan).mockRejectedValueOnce(new Error('network down'));
+    const { onResult } = renderScan(api);
+    await settle();
+    expect(screen.getByText(t('scan.attempt', { n: 1 }))).toBeTruthy();
+    await advance(1400);
+    expect(api.scan).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('alert').textContent).toContain(t('scan.sendFailed'));
+    expect(screen.getByText(t('scan.attempt', { n: 1 }))).toBeTruthy(); // a failed upload is not an attempt
+    expect(onResult).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: t('scan.sendAgain') }));
+    await settle();
+    expect(api.scan).toHaveBeenCalledTimes(2);
+    expect(vi.mocked(api.scan).mock.calls[1][1]).toBe(BLOB); // same captured image
+    expect(cam.capture).toHaveBeenCalledTimes(1);
+    expect(api.reports).toHaveLength(1);
+    expect(onResult).toHaveBeenCalledWith(RESPONSE, BLOB);
+    expect(screen.getByText(t('scan.attempt', { n: 2 }))).toBeTruthy();
+  });
+
+  it('shows attempt count from last response', async () => {
+    renderScan(apiWith(), { lastResponse: { ...RESPONSE, attemptNo: 2, attemptsLeft: 1, sideStatus: 'NEEDS_RESCAN' } });
+    await settle();
+    expect(screen.getByText(t('scan.attempt', { n: 3 }))).toBeTruthy();
+  });
+
+  it('timeout shows reason sheet and reports TIMEOUT', async () => {
+    setQuality(GLARE);
+    const api = apiWith();
+    renderScan(api);
+    await settle();
+    await advance(4800);
+    expect(dialog()).toBeNull();
+    await advance(400);
+    expect(dialog()?.textContent).toContain(t('timeout.GLARE'));
+    expect(api.reports).toHaveLength(1);
+    expect(api.reports[0]).toMatchObject({ action: 'TIMEOUT', timeoutReason: 'GLARE', captureMode: null, sessionNo: 1 });
+    expect(api.scan).not.toHaveBeenCalled();
+    expect(screen.queryByRole('button', { name: t('scan.manual') })).toBeNull(); // 1 timeout < 2
+    fireEvent.click(screen.getByRole('button', { name: t('common.tryAgain') }));
+    await settle();
+    expect(dialog()).toBeNull();
+    await advance(5400);
+    expect(api.reports).toHaveLength(2);
+    expect(api.reports[1]).toMatchObject({ action: 'TIMEOUT', sessionNo: 2 });
+  });
+
+  it('times out on time when no frames arrive', async () => {
+    setCamera('ready', null); // grabFrame() keeps returning null
+    const api = apiWith({ timerStart: 'CAMERA_OPEN' });
+    renderScan(api);
+    await settle();
+    await advance(5200);
+    expect(api.reports).toHaveLength(1);
+    expect(api.reports[0]).toMatchObject({ action: 'TIMEOUT', timeoutReason: 'NOT_IN_FRAME' });
+    expect(measureQuality).not.toHaveBeenCalled();
+  });
+
+  it('legacy settings show bare timeout message', async () => {
+    setQuality(GLARE);
+    const api = apiWith({ ...SCANNER_PRESETS.LEGACY_STYLE });
+    renderScan(api);
+    await settle();
+    await advance(15_200);
+    expect(dialog()?.textContent).toContain(t('timeout.legacy'));
+    expect(dialog()?.textContent).not.toContain(t('timeout.GLARE'));
+    expect(api.reports[0]).toMatchObject({ action: 'TIMEOUT', timeoutReason: 'GLARE' }); // still diagnosed
+  });
+
+  it('manual photo appears after 2 timeouts and reports MANUAL', async () => {
+    setQuality(GLARE);
+    const api = apiWith();
+    renderScan(api);
+    await settle();
+    await advance(5200);
+    expect(screen.queryByRole('button', { name: t('scan.manual') })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: t('common.tryAgain') }));
+    await advance(5400);
+    expect(api.reports).toHaveLength(2);
+    expect(screen.getByRole('button', { name: t('scan.manual') })).toBeTruthy(); // on the sheet
+    fireEvent.click(screen.getByRole('button', { name: t('common.tryAgain') }));
+    await settle();
+    expect(dialog()).toBeNull();
+    await advance(1000);
+    fireEvent.click(screen.getByRole('button', { name: t('scan.manual') })); // and on the scan screen
+    await settle();
+    expect(api.reports).toHaveLength(3);
+    expect(api.reports[2]).toMatchObject({ action: 'SUCCESS', captureMode: 'MANUAL', sessionNo: 3 });
+    expect(api.scan).toHaveBeenCalledTimes(1);
+    expect(api.scan).toHaveBeenCalledWith('front', BLOB, GLARE);
+  });
+
+  it('manual photo from the timeout sheet reports MANUAL', async () => {
+    setQuality(GLARE);
+    const api = apiWith({ manualCaptureAfterTimeouts: 1 });
+    renderScan(api);
+    await settle();
+    await advance(5200);
+    fireEvent.click(screen.getByRole('button', { name: t('scan.manual') }));
+    await settle();
+    expect(api.reports).toHaveLength(2);
+    expect(api.reports[1]).toMatchObject({ action: 'SUCCESS', captureMode: 'MANUAL', sessionNo: 2 });
+    expect(api.scan).toHaveBeenCalledTimes(1);
+  });
+
+  it('manual photo never appears when setting is null', async () => {
+    setQuality(GLARE);
+    const api = apiWith({ manualCaptureAfterTimeouts: null });
+    renderScan(api);
+    await settle();
+    for (let i = 0; i < 3; i++) {
+      await advance(5400);
+      expect(dialog()).toBeTruthy();
+      expect(screen.queryByRole('button', { name: t('scan.manual') })).toBeNull();
+      fireEvent.click(screen.getByRole('button', { name: t('common.tryAgain') }));
+      await settle();
+    }
+    expect(api.reports).toHaveLength(3);
+    expect(screen.queryByRole('button', { name: t('scan.manual') })).toBeNull();
+  });
+
+  it('forced fault leads to timeout with that reason', async () => {
+    setQuality(PASS);
+    const api = apiWith({}, 'BLUR');
+    renderScan(api);
+    await settle();
+    await advance(1000);
+    expect(screen.getByText(t('coach.blur'))).toBeTruthy(); // coaching follows the fault, not the passing frame
+    await advance(4400);
+    expect(api.scan).not.toHaveBeenCalled();
+    expect(dialog()?.textContent).toContain(t('timeout.BLUR'));
+    expect(api.reports[0]).toMatchObject({ action: 'TIMEOUT', timeoutReason: 'BLUR', forcedFault: 'BLUR' });
+  });
+
+  it('leaving mid-session reports cancelled once', async () => {
+    setQuality(GLARE);
+    const api = apiWith();
+    const { unmount } = renderScan(api);
+    await settle();
+    await advance(1000);
+    window.dispatchEvent(new Event('pagehide'));
+    unmount();
+    expect(api.reports).toHaveLength(1);
+    expect(api.reports[0]).toMatchObject({ action: 'CANCELLED', captureMode: null, timeoutReason: null });
+    expect(api.reportScanSession).toHaveBeenCalledWith(expect.objectContaining({ action: 'CANCELLED' }), { keepalive: true });
+  });
+
+  it('app switch cancels the session and a new one starts on return', async () => {
+    setQuality(GLARE);
+    const api = apiWith();
+    renderScan(api);
+    await settle();
+    await advance(1000);
+    const visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+    act(() => { document.dispatchEvent(new Event('visibilitychange')); });
+    expect(api.reports).toHaveLength(1);
+    expect(api.reportScanSession).toHaveBeenLastCalledWith(expect.objectContaining({ action: 'CANCELLED' }), { keepalive: true });
+    await advance(30_000);
+    expect(api.reports).toHaveLength(1); // no timer running while away
+    visibility.mockReturnValue('visible');
+    act(() => { document.dispatchEvent(new Event('visibilitychange')); });
+    await advance(5400);
+    expect(api.reports).toHaveLength(2);
+    expect(api.reports[1]).toMatchObject({ action: 'TIMEOUT', sessionNo: 1 });
+  });
+
+  it('double tap on take photo yourself reports and uploads once', async () => {
+    setQuality(GLARE);
+    const api = apiWith({ manualCaptureAfterTimeouts: 1 });
+    renderScan(api);
+    await settle();
+    await advance(5200);
+    fireEvent.click(screen.getByRole('button', { name: t('common.tryAgain') }));
+    await advance(400);
+    const btn = screen.getByRole('button', { name: t('scan.manual') });
+    fireEvent.click(btn);
+    fireEvent.click(btn);
+    await settle();
+    expect(api.reports.filter((r) => r.captureMode === 'MANUAL')).toHaveLength(1);
+    expect(api.scan).toHaveBeenCalledTimes(1);
+  });
+
+  it('no report when the camera never became ready', async () => {
+    setCamera('starting');
+    const api = apiWith();
+    const { unmount } = renderScan(api);
+    await settle();
+    await advance(30_000);
+    window.dispatchEvent(new Event('pagehide'));
+    unmount();
+    expect(api.reports).toHaveLength(0);
+  });
+
+  it('settings failure falls back to recommended', async () => {
+    setQuality(GLARE);
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const api = apiWith();
+    api.scannerSettings = vi.fn(async () => { throw new Error('offline'); });
+    renderScan(api);
+    await settle();
+    await advance(24_000);
+    expect(dialog()).toBeNull(); // RECOMMENDED: 25 s
+    await advance(1400);
+    expect(dialog()?.textContent).toContain(t('timeout.GLARE')); // RECOMMENDED shows the reason
+    expect(api.reports[0]).toMatchObject({ action: 'TIMEOUT', configVersion: 0 });
+    expect(warn).toHaveBeenCalled();
+  });
+
+  it('report failure does not block upload', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const api = apiWith();
+    vi.mocked(api.reportScanSession).mockRejectedValue(new Error('500'));
+    const { onResult } = renderScan(api);
+    await settle();
+    await advance(1400);
+    expect(api.scan).toHaveBeenCalledTimes(1);
+    expect(onResult).toHaveBeenCalledWith(RESPONSE, BLOB);
+    expect(warn).toHaveBeenCalled();
+  });
+
+  it('scan step routes the result to confirm with side, response and image', async () => {
+    setCamera('denied');
+    saveSession({ id: 'app-1', token: 'tok', reference: 'ACC-1', step: 'prepare', docType: 'ID_CARD' });
+    const api = apiWith();
+    const createObjectURL = vi.fn(() => 'blob:card');
+    const original = URL.createObjectURL;
+    URL.createObjectURL = createObjectURL; // jsdom has no object URLs
+    function Probe() { return <pre data-testid="state">{JSON.stringify(useLocation().state)}</pre>; }
+    const { container } = render(
+      <MemoryRouter initialEntries={['/apply/scan/back']}>
+        <ApiProvider api={api}>
+          <Routes>
+            <Route path="/apply/confirm" element={<Probe />} />
+            <Route path="/apply/*" element={<ApplyRoutes />} />
+          </Routes>
+        </ApiProvider>
+      </MemoryRouter>,
+    );
+    await settle();
+    expect(screen.getByRole('heading', { name: new RegExp(t('scan.title.back')) })).toBeTruthy();
+    expect(loadSession()?.step).toBe('scanBack'); // resumable
+    const file = new File(['png'], 'card.png', { type: 'image/png' });
+    fireEvent.change(container.querySelector('input[type=file]')!, { target: { files: [file] } });
+    await settle();
+    expect(JSON.parse(screen.getByTestId('state').textContent!)).toEqual({ side: 'back', response: RESPONSE, imageUrl: 'blob:card' });
+    expect(createObjectURL).toHaveBeenCalledWith(file);
+    URL.createObjectURL = original;
+  });
+});

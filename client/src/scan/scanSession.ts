@@ -18,8 +18,11 @@ export function timeoutReasonFrom(counts: Record<ScanCheck, number>, passFrames:
 
 export interface ScanSession {
   onFrame(check: ScanCheck | null, nowMs: number): 'WAIT' | 'CAPTURE' | 'TIMEOUT';
+  /** Throws if called twice, or for SUCCESS without a capture mode (the server rejects that report). */
   finish(action: ScanAction, captureMode: CaptureMode | null, nowMs: number, cameraResolution: string | null): ScanSessionReport;
   readonly ended: boolean;
+  /** When the timer runs out (ms, same clock as onFrame), or null while the timer has not started. */
+  readonly deadlineMs: number | null;
 }
 
 export function createScanSession(opts: {
@@ -35,6 +38,7 @@ export function createScanSession(opts: {
 
   return {
     get ended() { return ended; },
+    get deadlineMs() { return timerStart === null ? null : timerStart + config.timeoutSeconds * 1000; },
     onFrame(rawCheck, nowMs) {
       if (ended) return 'WAIT';
       const check = forcedFault ?? rawCheck;
@@ -55,6 +59,7 @@ export function createScanSession(opts: {
     },
     finish(action, captureMode, nowMs, cameraResolution) {
       if (finished) throw new Error('scan session already finished');
+      if (action === 'SUCCESS' && captureMode === null) throw new Error('SUCCESS needs a captureMode');
       finished = true; ended = true;
       return {
         side,

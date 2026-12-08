@@ -1,13 +1,12 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
-import { loadSession, saveSession } from '../api/session.ts';
 import { t } from '../i18n/t.ts';
 import { Button } from '../ui/Button.tsx';
 import { IconBack, IconHelp } from '../ui/icons.tsx';
 import { IconTile } from '../ui/IconTile.tsx';
 import { Sheet } from '../ui/Sheet.tsx';
-import { useApi } from './ApiContext.tsx';
 import { progressOf, type StepId } from './steps.ts';
+import { useStepEntered } from './useStepEntered.ts';
 
 export interface PrimaryAction {
   label: string;
@@ -31,19 +30,9 @@ export function StepLayout({ step, icon, title, subtitle, primary, secondary, ba
   back?: boolean;
   children?: ReactNode;
 }) {
-  const api = useApi();
   const navigate = useNavigate();
   const [helpOpen, setHelpOpen] = useState(false);
-  const entered = useRef<StepId | null>(null);
-
-  useEffect(() => {
-    if (entered.current === step) return; // StrictMode re-runs effects; post once per step
-    entered.current = step;
-    const s = loadSession();
-    if (!s) return;
-    saveSession({ ...s, step });
-    api.stepEntered(step).catch(() => { /* analytics only: never block the customer */ });
-  }, [api, step]);
+  useStepEntered(step);
 
   const { n, of } = progressOf(step);
   return (

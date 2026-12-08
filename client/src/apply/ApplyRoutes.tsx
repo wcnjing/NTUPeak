@@ -7,6 +7,7 @@ import { DocType } from './pages/DocType.tsx';
 import { Otp } from './pages/Otp.tsx';
 import { Phone } from './pages/Phone.tsx';
 import { Prepare } from './pages/Prepare.tsx';
+import { ScanStep } from './pages/ScanStep.tsx';
 import { Welcome } from './pages/Welcome.tsx';
 import { isStepId, pathOf, STEP_PATH, type StepId } from './steps.ts';
 
@@ -16,6 +17,9 @@ const OPEN_STEPS: ReadonlySet<StepId> = new Set(['welcome', 'phone', 'otp']);
 /** Built steps; the rest show a placeholder until their task lands. */
 const PAGES: Partial<Record<StepId, () => ReactElement>> = {
   welcome: Welcome, phone: Phone, otp: Otp, consent: Consent, docType: DocType, prepare: Prepare,
+  scanFront: () => <ScanStep step="scanFront" side="front" />,
+  scanBack: () => <ScanStep step="scanBack" side="back" />,
+  scanPage: () => <ScanStep step="scanPage" side="page" />,
 };
 
 /** Sends a returning customer to their saved step; unknown/stale steps (or no session) start at welcome. */
