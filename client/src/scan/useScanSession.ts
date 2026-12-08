@@ -31,6 +31,7 @@ export interface ScanView {
 
 /** How long "Move closer so the text is sharp" stays up after a failed text read. */
 export const TEXT_HINT_MS = 2000;
+const TEXT_READ_LIMIT_MS = 8_000;
 
 const LOOKING: ScanView = { visual: 'looking', coachKey: null, endFraction: null };
 
@@ -40,7 +41,7 @@ interface Running {
   textHintUntil: number;
 }
 
-export type ReadText = (image: Blob, side: Side) => Promise<boolean>;
+export type ReadText = (image: Blob, side: Side) => Promise<boolean | Blob>;
 
 /**
  * Scan-session lifecycle for one side: settings fetch (with fallback), one session at a time while
@@ -66,7 +67,7 @@ export function useScanSession({ side, camera, guideFor, onCaptured, readText = 
   /**
    * Auto-capture gate: once the picture has passed for the whole hold, a still is grabbed and only
    * captured if this says its text can be read. If the reader itself fails (e.g. the OCR engine can't
-   * load), the still is captured anyway — the server reads it, so scanning is never blocked by it.
+   * load or respond in time), the still is captured anyway — the server reads it, so scanning is never blocked by it.
    */
   readText?: ReadText;
 }) {
@@ -198,21 +199,27 @@ export function useScanSession({ side, camera, guideFor, onCaptured, readText = 
     };
     /** Grabs a still and reads its text; captures that still if it reads, else scanning goes on. */
     const readStill = async (cur: Running, quality: QualityMetrics | null) => {
-      const { camera: cam, side: s, readText: read } = latest.current;
+      const { camera: cam, side: s, guideFor: guide, readText: read } = latest.current;
       const stillCurrent = () => runningRef.current === cur && !cur.session.ended;
       let image: Blob;
       try {
-        image = await cam.capture();
+        image = await cam.capture(guide); // cropped to the card: the reader looks for the MRZ at the card's foot
       } catch {
         if (stillCurrent()) cur.session.textUnreadable();
         return;
       }
-      let ok: boolean;
+      let ok: boolean | Blob;
+      let readTimer: ReturnType<typeof setTimeout> | undefined;
       try {
-        ok = await read(image, s);
+        const deadline = new Promise<never>((_, reject) => {
+          readTimer = setTimeout(() => reject(new Error('text reader timed out')), TEXT_READ_LIMIT_MS);
+        });
+        ok = await Promise.race([read(image, s), deadline]);
       } catch (e) {
-        console.warn('text reader unavailable, capturing without the text check', e);
+        if (stillCurrent()) console.warn('text reader unavailable, capturing without the text check', e);
         ok = true;
+      } finally {
+        clearTimeout(readTimer);
       }
       if (!stillCurrent()) return; // timed out, cancelled or left while reading
       if (!ok) {
@@ -226,7 +233,7 @@ export function useScanSession({ side, camera, guideFor, onCaptured, readText = 
       setRunning(false);
       setStopped(true);
       setView({ visual: 'done', coachKey: null, endFraction: null });
-      latest.current.onCaptured(quality, image);
+      latest.current.onCaptured(quality, ok === true ? image : ok);
     };
     const id = setInterval(tick, TICK_MS);
     return () => clearInterval(id);

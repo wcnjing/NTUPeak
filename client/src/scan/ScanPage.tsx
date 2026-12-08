@@ -127,15 +127,19 @@ export function ScanPage({ side, onResult, lastResponse = null }: {
     bottom = <><InlineError>{t('scan.sendFailed')}</InlineError><Button onClick={onSendAgain}>{t('scan.sendAgain')}</Button></>;
   } else if (upload === 'sending') {
     bottom = <Button pending onClick={noop}>{t('common.sending')}</Button>;
-  } else if (noCamera) {
+  } else if (!scan.timedOut && scan.view.visual !== 'done') {
     bottom = (
-      <label className="btn">
-        <IconCamera />{t('scan.upload')}
-        <input type="file" accept="image/*" capture="environment" className="sr-only" onChange={onFile} />
-      </label>
+      <>
+        {scan.manualAvailable && !noCamera && (
+          <Button onClick={takeManual} icon={<IconCamera />}>{t('scan.manual')}</Button>
+        )}
+        <label className={scan.manualAvailable && !noCamera ? 'btn btn-plain' : 'btn'}>
+          <IconCamera />{t(noCamera ? 'scan.upload' : 'scan.choosePhoto')}
+          <input type="file" accept="image/*" capture={noCamera ? 'environment' : undefined}
+            className="sr-only" onChange={onFile} />
+        </label>
+      </>
     );
-  } else if (scan.manualAvailable && !scan.timedOut && scan.view.visual !== 'done') {
-    bottom = <Button onClick={takeManual} icon={<IconCamera />}>{t('scan.manual')}</Button>;
   }
 
   return (

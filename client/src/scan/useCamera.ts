@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
+import type { Rect } from './quality';
 import { DEFAULT_THRESHOLDS } from './thresholds';
 
 export type CameraState = 'starting' | 'ready' | 'denied' | 'unavailable';
@@ -10,8 +11,8 @@ export interface Camera {
   resolution: string | null;
   /** Current frame scaled down to the analysis width (null when no frame is available). */
   grabFrame(): ImageData | null;
-  /** Full-resolution JPEG of the current frame. */
-  capture(): Promise<Blob>;
+  /** Full-resolution JPEG, optionally cropped to the document guide. */
+  capture(guideFor?: (width: number, height: number) => Rect): Promise<Blob>;
 }
 
 function stopAll(stream: MediaStream): void {
@@ -90,16 +91,23 @@ export function useCamera(facing: 'environment' | 'user'): Camera {
     };
   }, [facing, generation]);
 
-  const draw = useCallback((maxWidth: number): CanvasRenderingContext2D | null => {
+  const draw = useCallback((maxWidth: number, guideFor?: (width: number, height: number) => Rect): CanvasRenderingContext2D | null => {
     const video = videoRef.current;
     if (!video || video.videoWidth === 0 || video.readyState < 2) return null;
-    const scale = Math.min(1, maxWidth / video.videoWidth);
+    const { videoWidth: width, videoHeight: height } = video;
+    const guide = guideFor?.(width, height) ?? { x: 0, y: 0, w: width, h: height };
+    // Keep a margin around the guide for slightly tilted cards.
+    const x = Math.max(0, Math.floor(guide.x - guide.w * 0.1));
+    const y = Math.max(0, Math.floor(guide.y - guide.h * 0.1));
+    const right = Math.min(width, Math.ceil(guide.x + guide.w * 1.1));
+    const bottom = Math.min(height, Math.ceil(guide.y + guide.h * 1.1));
+    const scale = Math.min(1, maxWidth / (right - x));
     const canvas = (canvasRef.current ??= document.createElement('canvas'));
-    canvas.width = Math.round(video.videoWidth * scale);
-    canvas.height = Math.round(video.videoHeight * scale);
+    canvas.width = Math.round((right - x) * scale);
+    canvas.height = Math.round((bottom - y) * scale);
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
     if (!ctx) return null;
-    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    ctx.drawImage(video, x, y, right - x, bottom - y, 0, 0, canvas.width, canvas.height);
     return ctx;
   }, []);
 
@@ -108,8 +116,8 @@ export function useCamera(facing: 'environment' | 'user'): Camera {
     return ctx ? ctx.getImageData(0, 0, ctx.canvas.width, ctx.canvas.height) : null;
   }, [draw]);
 
-  const capture = useCallback(async (): Promise<Blob> => {
-    const ctx = draw(Number.POSITIVE_INFINITY);
+  const capture = useCallback(async (guideFor?: (width: number, height: number) => Rect): Promise<Blob> => {
+    const ctx = draw(Number.POSITIVE_INFINITY, guideFor);
     if (!ctx) throw new Error('camera not ready');
     return new Promise<Blob>((resolve, reject) => {
       ctx.canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('capture failed'))), 'image/jpeg', 0.92);

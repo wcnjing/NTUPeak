@@ -53,13 +53,14 @@ function apiWith(config: Partial<ScannerConfig> = {}, forcedFault: ScanCheck | n
   return api;
 }
 
-function renderScan(api: MockApi, props: { lastResponse?: ScanResponse } = {}) {
+function renderScan(api: MockApi, props: { lastResponse?: ScanResponse; side?: 'front' | 'back' | 'page' } = {}) {
+  const { side = 'front', ...rest } = props;
   const onResult = vi.fn();
   const view = render(
     <StrictMode>
       <MemoryRouter>
         <ApiProvider api={api}>
-          <ScanPage side="front" onResult={onResult} {...props} />
+          <ScanPage side={side} onResult={onResult} {...rest} />
         </ApiProvider>
       </MemoryRouter>
     </StrictMode>,
@@ -148,6 +149,26 @@ describe('ScanPage', () => {
     expect(container.querySelector('.cam')?.getAttribute('data-state')).toBe('done');
   });
 
+  it('uploads the straightened live photo when that is the image OCR read', async () => {
+    const api = apiWith();
+    const corrected = new Blob(['straightened']);
+    vi.mocked(textReadable).mockResolvedValueOnce(corrected);
+    renderScan(api);
+    await settle();
+    await advance(1400);
+    expect(cam.capture).toHaveBeenCalledWith(expect.any(Function));
+    expect(vi.mocked(api.scan).mock.calls[0][1]).toBe(corrected);
+  });
+
+  it.each(['back', 'page'] as const)('the %s still is cropped to the card guide before it is read', async (side) => {
+    const api = apiWith();
+    renderScan(api, { side });
+    await settle();
+    await advance(1400);
+    expect(cam.capture).toHaveBeenCalledWith(expect.any(Function));
+    expect(textReadable).toHaveBeenCalledWith(BLOB, side);
+  });
+
   it('shows "Reading the text…" while the read is pending', async () => {
     const api = apiWith({ timeoutSeconds: 30 });
     let finish: (ok: boolean) => void = () => {};
@@ -183,6 +204,35 @@ describe('ScanPage', () => {
     await advance(1400);
     expect(api.scan).toHaveBeenCalledTimes(1);
     expect(api.reports[0]).toMatchObject({ action: 'SUCCESS', captureMode: 'AUTO' });
+  });
+
+  it('falls back to server OCR if the browser reader never settles', async () => {
+    const api = apiWith({ timeoutSeconds: 25 });
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    vi.mocked(textReadable).mockImplementationOnce(() => new Promise(() => {}));
+    renderScan(api);
+    await settle();
+    await advance(12_000);
+    expect(api.scan).toHaveBeenCalledTimes(1);
+    expect(api.reports[0]).toMatchObject({ action: 'SUCCESS', captureMode: 'AUTO' });
+  });
+
+  it('can upload a clear photo while camera OCR is pending', async () => {
+    const api = apiWith({ timeoutSeconds: 25 });
+    let finish: (ok: boolean) => void = () => {};
+    vi.mocked(textReadable).mockImplementationOnce(() => new Promise((r) => { finish = r; }));
+    const { container } = renderScan(api);
+    await settle();
+    await advance(1400);
+    const input = container.querySelector('input[type=file]');
+    expect(input).not.toBeNull();
+    const file = new File(['specimen'], 'front.png', { type: 'image/png' });
+    fireEvent.change(input!, { target: { files: [file] } });
+    await settle();
+    await act(async () => { finish(true); });
+    expect(api.scan).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(api.scan).mock.calls[0][1]).toBe(file);
+    expect(api.reports[0]).toMatchObject({ action: 'SUCCESS', captureMode: 'UPLOAD' });
   });
 
   it('denied camera shows upload fallback', async () => {

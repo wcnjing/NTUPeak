@@ -9,7 +9,7 @@
 import { mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { createWorker, OEM, PSM, type Worker, type Page, type Line } from 'tesseract.js';
-import { normalizeMrzLines, parseTd1, parseTd3 } from '@ntupeak/shared';
+import { normalizeMrzLines, parseTd1, parseTd3, readFrontText } from '@ntupeak/shared';
 import type { DocumentType, FieldMap, FieldName, ReadField, Side } from '@ntupeak/shared';
 
 type WorkerKey = 'eng' | 'khm+eng';
@@ -195,20 +195,29 @@ export function parsePrintedDate(text: string): string | null {
   return `${m[3]}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 }
 
-function idFront(lines: OcrLine[]): FieldMap {
-  const name = latinName(after(lines, (l) => label(l.text) === 'NAME'));
+/**
+ * ID-card front fields from OCR lines: the labelled layout first ("NAME" → next line), then, for
+ * anything the labels didn't give, the shared label-free reader — the same one the phone's
+ * auto-capture check uses, so a still the phone accepts is one the server can read.
+ */
+export function frontFields(lines: readonly OcrLine[], today: Date): FieldMap {
+  const ls = [...lines];
+  const name = latinName(after(ls, (l) => label(l.text) === 'NAME'));
 
-  const khLine = after(lines, (l) => l.text.includes('ឈ្មោះ'));
+  const khLine = after(ls, (l) => l.text.includes('ឈ្មោះ'));
   const khMatch = khLine && !khLine.text.includes('ឈ្មោះ') ? KHMER_RUN.exec(khLine.text) : null;
   const khmer = khMatch && KHMER.test(khMatch[0]) ? khMatch[0].replace(/\s+/g, ' ').trim() : null;
 
-  const dobLine = after(lines, (l) => label(l.text).startsWith('DATE OF BIRTH'));
+  const dobLine = after(ls, (l) => label(l.text).startsWith('DATE OF BIRTH'));
   const dob = dobLine ? parsePrintedDate(dobLine.text) : null;
 
+  const free = readFrontText(lines, today);
   return {
-    printedName: viz(name?.value ?? null, name?.confidence ?? 0),
-    printedNameKhmer: viz(khmer, khLine?.confidence ?? 0),
-    printedDateOfBirth: viz(dob, dobLine?.confidence ?? 0),
+    printedName: name ? viz(name.value, name.confidence) : viz(free.name?.value ?? null, free.name?.confidence ?? 0),
+    printedNameKhmer: khmer ? viz(khmer, khLine?.confidence ?? 0)
+      : viz(free.khmerName?.value ?? null, free.khmerName?.confidence ?? 0),
+    printedDateOfBirth: dob ? viz(dob, dobLine?.confidence ?? 0)
+      : viz(free.dateOfBirth?.value ?? null, free.dateOfBirth?.confidence ?? 0),
   };
 }
 
@@ -232,7 +241,7 @@ export async function ocrDocumentSide(
 ): Promise<{ fields: FieldMap; rawText: string }> {
   if (documentType === 'ID_CARD' && side === 'front') {
     const page = await recognize('khm+eng', image);
-    return { fields: idFront(linesOf(page)), rawText: page.text };
+    return { fields: frontFields(linesOf(page), today), rawText: page.text };
   }
   if (documentType === 'ID_CARD' && side === 'back') {
     const mrz = await readMrz(image, 'TD1', today);

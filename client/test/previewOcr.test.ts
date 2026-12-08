@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { frontReadable, hasPrintedDate, isLatinName, mrzFromLines, mrzReadable } from '../src/scan/previewOcr.ts';
+import { frontReadable, mrzFromLines, mrzReadable } from '../src/scan/previewOcr.ts';
 
 const today = new Date('2026-12-08');
 
@@ -54,28 +54,9 @@ describe('auto-capture text gate', () => {
       { text: 'DATE OF BIRTH SEX', confidence: 0.9 },
       { text: '14 MAR 1999 M', confidence: 0.8 },
     ];
-    expect(frontReadable(lines)).toBe(true);
-    expect(frontReadable(lines.filter((l) => l.text !== 'SOK DARA'))).toBe(false); // no name
-    expect(frontReadable(lines.filter((l) => !l.text.startsWith('14')))).toBe(false); // no date
-    expect(frontReadable(lines.map((l) => ({ ...l, confidence: 0.4 })))).toBe(false); // too unsure
-  });
-
-  it('printed dates: DD MON YYYY or DD.MM.YYYY, real calendar dates only', () => {
-    expect(hasPrintedDate('14 MAR 1999')).toBe(true);
-    expect(hasPrintedDate('born 14.03.1999')).toBe(true);
-    expect(hasPrintedDate('14/03/1999')).toBe(true);
-    expect(hasPrintedDate('31 FEB 1999')).toBe(false);
-    expect(hasPrintedDate('14 XYZ 1999')).toBe(false);
-    expect(hasPrintedDate('14.13.1999')).toBe(false);
-    expect(hasPrintedDate('UT1000001')).toBe(false);
-  });
-
-  it('a name is 2+ capitalised words that are not label words', () => {
-    expect(isLatinName('SOK DARA')).toBe(true);
-    expect(isLatinName("O'NEIL MARY-ANN")).toBe(true);
-    expect(isLatinName('DARA')).toBe(false);
-    expect(isLatinName('DATE OF BIRTH')).toBe(false);
-    expect(isLatinName('TEST NATIONAL IDENTITY CARD')).toBe(false);
-    expect(isLatinName('Sok Dara')).toBe(false);
+    expect(frontReadable(lines, today)).toBe(true);
+    expect(frontReadable(lines.filter((l) => l.text !== 'SOK DARA'), today)).toBe(false); // no name
+    expect(frontReadable(lines.filter((l) => !l.text.startsWith('14')), today)).toBe(false); // no date
+    expect(frontReadable(lines.map((l) => ({ ...l, confidence: 0.4 })), today)).toBe(false); // too unsure
   });
 });

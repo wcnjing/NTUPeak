@@ -5,7 +5,7 @@
 // 2. previewOcr(): MRZ preview of a captured side (built, not wired in — Ruling 7).
 // tesseract.js is loaded with a dynamic import so it stays out of the main bundle; its worker, core and
 // language data come from the library's default CDN on first use (warmTextReader() starts that early).
-import { normalizeMrzLines, parseTd1, parseTd3, type FieldMap, type Side } from '@ntupeak/shared';
+import { normalizeMrzLines, parseTd1, parseTd3, readFrontText, type FieldMap, type Side } from '@ntupeak/shared';
 import type { Line, Page, Worker } from 'tesseract.js';
 
 export interface OcrLine { text: string; confidence: number }
@@ -107,40 +107,10 @@ export function mrzReadable(lines: readonly OcrLine[], side: Side, today: Date):
   return MRZ_CHECKED.every((n) => f[n]?.checkDigitValid === true) && !!f.fullName?.value;
 }
 
-const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
-const MIN_LINE_CONFIDENCE = 0.6;
-/** Words that make a capitalised line a label or header, not a name. */
-const NOT_NAME = new Set([
-  'NAME', 'DATE', 'OF', 'BIRTH', 'SEX', 'EXPIRY', 'ID', 'NO', 'TEST', 'NATIONAL', 'IDENTITY', 'CARD', 'SPECIMEN',
-  'DOCUMENT', 'NOT', 'VALID', 'FOR', 'IDENTIFICATION', 'KINGDOM', 'CAMBODIA', 'ADDRESS', 'ISSUED', 'BY', 'KHMER',
-]);
-
-/** A real calendar date printed as `DD MON YYYY` or `DD.MM.YYYY` (also `-` or `/`). */
-export function hasPrintedDate(text: string): boolean {
-  const u = text.toUpperCase();
-  let m = /\b(\d{1,2})\s+([A-Z]{3})\s+(\d{4})\b/.exec(u);
-  let day: number, month: number, year: number;
-  if (m) { day = Number(m[1]); month = MONTHS.indexOf(m[2]) + 1; year = Number(m[3]); }
-  else {
-    m = /\b(\d{1,2})[./-](\d{1,2})[./-](\d{4})\b/.exec(u);
-    if (!m) return false;
-    day = Number(m[1]); month = Number(m[2]); year = Number(m[3]);
-  }
-  if (month < 1 || month > 12 || year < 1900 || year > 2100) return false;
-  const d = new Date(Date.UTC(year, month - 1, day));
-  return d.getUTCMonth() === month - 1 && d.getUTCDate() === day;
-}
-
-/** Two or more capitalised Latin words, none of them a label word (e.g. "SOK DARA"). */
-export function isLatinName(text: string): boolean {
-  const words = text.trim().split(/\s+/);
-  return words.length >= 2 && words.every((w) => /^[A-Z][A-Z'-]+$/.test(w) && !NOT_NAME.has(w));
-}
-
-/** ID-card front: a Latin name line and a printed date, each read with reasonable confidence. */
-export function frontReadable(lines: readonly OcrLine[]): boolean {
-  const sure = lines.filter((l) => l.confidence >= MIN_LINE_CONFIDENCE);
-  return sure.some((l) => isLatinName(l.text)) && sure.some((l) => hasPrintedDate(l.text));
+/** ID-card front: the shared label-free reader (same as the server) finds a Latin name and a birth date. */
+export function frontReadable(lines: readonly OcrLine[], today: Date): boolean {
+  const r = readFrontText(lines, today);
+  return r.name !== null && r.dateOfBirth !== null;
 }
 
 /** Starts loading the OCR engine for a side, so the first read doesn't wait for the download. */
@@ -148,12 +118,48 @@ export function warmTextReader(side: Side): void {
   getWorker(side === 'front' ? 'latin' : 'mrz').catch(() => {});
 }
 
+/** Retry a tilted card at either angle inside the padded document crop. */
+async function straightenedFront(image: Blob, worker: Worker): Promise<Blob | false> {
+  if (typeof createImageBitmap !== 'function') return false;
+  const bitmap = await createImageBitmap(image);
+  try {
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return false;
+    for (const angle of [-Math.PI / 18, Math.PI / 18]) {
+      canvas.width = bitmap.width;
+      canvas.height = bitmap.height;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.fillStyle = '#c8c8c8';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.translate(canvas.width / 2, canvas.height / 2);
+      ctx.rotate(angle);
+      ctx.drawImage(bitmap, -bitmap.width / 2, -bitmap.height / 2);
+      const frame = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const pixels = frame.data;
+      for (let i = 0; i < pixels.length; i += 4) {
+        const gray = 0.299 * pixels[i] + 0.587 * pixels[i + 1] + 0.114 * pixels[i + 2];
+        pixels[i] = pixels[i + 1] = pixels[i + 2] = gray;
+      }
+      ctx.putImageData(frame, 0, 0);
+      const still = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.95));
+      if (!still) continue;
+      const sparseText = { rectangle: undefined, tessedit_pageseg_mode: '11' };
+      const { data } = await worker.recognize(still, sparseText, { blocks: true, text: true });
+      if (frontReadable(linesOf(data), new Date())) return still;
+    }
+    return false;
+  } finally {
+    bitmap.close();
+  }
+}
+
 /** Can the text on this still be read? Rejects if the OCR engine can't load (callers decide what that means). */
-export async function textReadable(image: Blob, side: Side, today = new Date()): Promise<boolean> {
+export async function textReadable(image: Blob, side: Side, today = new Date()): Promise<boolean | Blob> {
   if (side === 'front') {
     const w = await getWorker('latin');
     const { data } = await w.recognize(image, {}, { blocks: true, text: true });
-    return frontReadable(linesOf(data));
+    return frontReadable(linesOf(data), today) || straightenedFront(image, w);
   }
   const w = await getWorker('mrz');
   const rectangle = await mrzRectangle(image);

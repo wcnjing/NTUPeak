@@ -83,6 +83,7 @@ export const en = {
   'scan.manual': 'Take photo yourself',
   'scan.cameraDeniedTitle': "We can't use the camera",
   'scan.cameraDenied': 'Allow camera access in your browser settings, or take a photo of your card instead.',
+  'scan.choosePhoto': 'Choose a photo',
   'scan.upload': 'Take a photo / choose a photo',
   'scan.sendFailed': "We couldn't send the photo. Check your connection and try again.",
   'scan.sendAgain': 'Send again',
