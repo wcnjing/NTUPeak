@@ -38,3 +38,8 @@ export function loadScanResults(appId: string): ScanResults {
 export function saveScanResults(appId: string, sides: ScanResults): void {
   try { sessionStorage.setItem(KEY, JSON.stringify({ appId, sides })); } catch { /* storage blocked: results live in memory only */ }
 }
+
+/** Removes every saved scan result (after submit: extracted identity values must not linger in the browser). */
+export function clearScanResults(): void {
+  try { sessionStorage.removeItem(KEY); } catch { /* storage blocked */ }
+}

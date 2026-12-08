@@ -27,3 +27,15 @@ export const IconLock = () => <Icon><rect x="5" y="11" width="14" height="10" rx
 export const IconMessage = () => <Icon><path d="M4 5h16v11H9l-5 4z" /></Icon>;
 export const IconHand = () => <Icon><path d="M7 11V6a1.5 1.5 0 0 1 3 0v5M10 10V4.5a1.5 1.5 0 0 1 3 0V10M13 10V5.5a1.5 1.5 0 0 1 3 0V12M16 9.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L4 14a1.5 1.5 0 0 1 2.5-1.7L7 13" /></Icon>;
 export const IconFrame = () => <Icon><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16" /></Icon>;
+export const IconBriefcase = () => <Icon><rect x="3.5" y="7.5" width="17" height="12" rx="2.5" /><path d="M9 7.5V6a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 6v1.5M3.5 13h17" /></Icon>;
+export const IconBook = () => <Icon><path d="M12 6.5C10 5 7 4.5 4.5 5v13c2.5-.5 5.5 0 7.5 1.5 2-1.5 5-2 7.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5v13" /></Icon>;
+export const IconLeaf = () => <Icon><path d="M5 19c0-8 5-13 14-14 0 9-5 14-13 14M5 19l7-7" /></Icon>;
+export const IconShop = () => <Icon><path d="M4 9.5l1.5-5h13l1.5 5M4 9.5c0 1.4 1.1 2.5 2.5 2.5S9 10.9 9 9.5c0 1.4 1.1 2.5 3 2.5s3-1.1 3-2.500c0 1.4 1.1 2.5 2.5 2.5S20 10.9 20 9.500M5.5 12v7.500h13V12M10 19.500v-4h4v4" /></Icon>;
+export const IconPerson = () => <Icon><circle cx="12" cy="8" r="3.5" /><path d="M5 20c.8-3.6 3.5-5.5 7-5.500s6.2 1.9 7 5.5" /></Icon>;
+export const IconDots = () => <Icon><circle cx="6" cy="12" r="1.2" /><circle cx="12" cy="12" r="1.2" /><circle cx="18" cy="12" r="1.2" /></Icon>;
+export const IconWallet = () => <Icon><path d="M4 7.500A2.5 2.5 0 0 1 6.5 5H18v3M4 7.500V17a2 2 0 0 0 2 2h12.500a1.5 1.5 0 0 0 1.5-1.500v-8A1.5 1.5 0 0 0 18.5 8H6.500A2.5 2.5 0 0 1 4 7.500zM16 13.500h.5" /></Icon>;
+export const IconCoins = () => <Icon><ellipse cx="12" cy="7" rx="7" ry="3" /><path d="M5 7v5c0 1.7 3.1 3 7 3s7-1.3 7-3V7M5 12v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5" /></Icon>;
+export const IconSwap = () => <Icon><path d="M4 8h14l-3-3M20 16H6l3 3" /></Icon>;
+export const IconHome = () => <Icon><path d="M4 11l8-6.500L20 11M6 9.500V19h12V9.500M10 19v-5h4v5" /></Icon>;
+export const IconRefresh = () => <Icon><path d="M19.5 12a7.5 7.5 0 1 1-2.3-5.400M19.5 4.500v4h-4" /></Icon>;
+export const IconClose = () => <Icon><circle cx="12" cy="12" r="9" /><path d="M9 9l6 6M15 9l-6 6" /></Icon>;

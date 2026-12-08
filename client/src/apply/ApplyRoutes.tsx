@@ -3,12 +3,17 @@ import { Navigate, Route, Routes } from 'react-router';
 import { loadSession } from '../api/session.ts';
 import { ApplyPlaceholder } from '../pages/ApplyPlaceholder.tsx';
 import { ConfirmStep } from './pages/ConfirmStep.tsx';
+import { Address } from './pages/Address.tsx';
 import { Consent } from './pages/Consent.tsx';
 import { DocType } from './pages/DocType.tsx';
 import { Otp } from './pages/Otp.tsx';
 import { Phone } from './pages/Phone.tsx';
 import { Prepare } from './pages/Prepare.tsx';
 import { ScanStep } from './pages/ScanStep.tsx';
+import { Work } from './pages/Work.tsx';
+import { Selfie } from './pages/Selfie.tsx';
+import { Status } from './pages/Status.tsx';
+import { Submit } from './pages/Submit.tsx';
 import { Welcome } from './pages/Welcome.tsx';
 import { ScanResultsProvider } from './ScanResultsContext.tsx';
 import { isStepId, pathOf, STEP_PATH, type StepId } from './steps.ts';
@@ -22,7 +27,7 @@ const PAGES: Partial<Record<StepId, () => ReactElement>> = {
   scanFront: () => <ScanStep step="scanFront" side="front" />,
   scanBack: () => <ScanStep step="scanBack" side="back" />,
   scanPage: () => <ScanStep step="scanPage" side="page" />,
-  confirm: ConfirmStep,
+  confirm: ConfirmStep, selfie: Selfie, address: Address, work: Work, submit: Submit, status: Status,
 };
 
 /** Sends a returning customer to their saved step; unknown/stale steps (or no session) start at welcome. */
@@ -52,6 +57,8 @@ export function ApplyRoutes() {
             />
           );
         })}
+        {/* Anyone with a reference code can look up their status, with or without a session. */}
+        <Route path="status/:reference" element={<Status />} />
         <Route path="*" element={<Resume />} />
       </Routes>
     </ScanResultsProvider>

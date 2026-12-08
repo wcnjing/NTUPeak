@@ -1,5 +1,5 @@
 import type {
-  AppStatus, DocumentType, QualityMetrics, ScanResponse, ScanSessionReport, ScannerSettingsResponse, Side,
+  AppStatus, DocumentType, OCCUPATIONS, PURPOSES, QualityMetrics, ScanResponse, ScanSessionReport, ScannerSettingsResponse, Side,
 } from '@ntupeak/shared';
 import type { StepId } from '../apply/steps.ts';
 
@@ -10,7 +10,11 @@ export class ApiError extends Error {
   }
 }
 
-export interface Details { address: string; occupation: string; purpose: string; }
+export interface Details {
+  address: string;
+  occupation: (typeof OCCUPATIONS)[number];
+  purpose: (typeof PURPOSES)[number];
+}
 
 /** Every server call the customer app makes. Methods after `create` use the stored id/token. */
 export interface ApplyApi {
