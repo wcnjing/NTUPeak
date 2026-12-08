@@ -36,6 +36,13 @@ export function Submit() {
   // Only a list we can link to counts as "steps missing"; anything else is the generic error with retry.
   const missing = links.length > 0;
 
+  /** Submitted (now or earlier): extracted values, photos and typed details must not linger in the browser. */
+  const dropLocalData = () => {
+    clearScanResults();
+    store.releaseImages();
+    clearDraft();
+  };
+
   const send = () => {
     void run(async () => {
       let result;
@@ -44,14 +51,13 @@ export function Submit() {
       } catch (e) {
         // Already submitted (e.g. back button after a successful send): the application is no longer a draft.
         if (e instanceof ApiError && e.status === 409 && !e.body.missing && e.body.error === ALREADY_SUBMITTED) {
+          dropLocalData();
           navigate(pathOf('status'), { replace: true });
           return;
         }
         throw e;
       }
-      clearScanResults();
-      store.releaseImages();
-      clearDraft();
+      dropLocalData();
       navigate(pathOf('status'), { state: { result } });
     });
   };

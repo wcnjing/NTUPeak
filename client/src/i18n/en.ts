@@ -193,6 +193,8 @@ export const en = {
   'status.rejected.expired': 'Your document has expired. Please visit a branch with a valid one.',
   'status.rejected.other': "We couldn't open your account online. Please visit any Phillip Bank branch for help.",
   'status.checkFailed': "We couldn't check the status. Try again in a moment.",
+  'status.startNew': 'Start a new application',
+  'session.expired': 'Your application session expired. Please start again.',
   'error.generic': 'Something went wrong. Please try again.',
   'welcome.reference': 'Your reference: {reference}',
   'placeholder.apply': 'Step: {step}',

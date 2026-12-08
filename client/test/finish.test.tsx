@@ -6,7 +6,7 @@ import { loadSession, saveSession, type Session } from '../src/api/session.ts';
 import { ApiError } from '../src/api/types.ts';
 import { ApiProvider } from '../src/apply/ApiContext.tsx';
 import { ApplyRoutes } from '../src/apply/ApplyRoutes.tsx';
-import { setDraftAddress } from '../src/apply/detailsDraft.ts';
+import { getDraft, setDraftAddress } from '../src/apply/detailsDraft.ts';
 import { saveScanResults } from '../src/apply/scanResults.ts';
 import { t } from '../src/i18n/t.ts';
 import { useCamera, type Camera, type CameraState } from '../src/scan/useCamera.ts';
@@ -242,5 +242,18 @@ describe('submit conflicts without a usable missing list', () => {
     await flush();
     expect(await screen.findByText(t('status.inReview'))).toBeTruthy();
     expect(screen.getByText('ACC-1')).toBeTruthy();
+  });
+  it('already submitted also drops stored scan results and typed details', async () => {
+    sessionStorage.setItem('ntupeak.scans', '{"appId":"app-1","sides":{}}');
+    setDraftAddress('12 Street 51');
+    const api = createMockApi();
+    api.submit = vi.fn().mockRejectedValue(new ApiError(409, { error: 'application is no longer editable' }));
+    renderApply('/apply/submit', api);
+    fireEvent.click(screen.getByRole('button', { name: t('submit.send') }));
+    await flush();
+    expect(await screen.findByText(t('status.inReview'))).toBeTruthy();
+    expect(sessionStorage.getItem('ntupeak.scans')).toBeNull();
+    expect(getDraft()).toEqual({});
+    expect(loadSession()?.reference).toBe('ACC-1');
   });
 });

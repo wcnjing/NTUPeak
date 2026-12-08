@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState, type ReactElement } from 'react';
-import { useLocation, useParams } from 'react-router';
+import { useLocation, useNavigate, useParams } from 'react-router';
 import type { AppStatus } from '@ntupeak/shared';
 import { loadSession } from '../../api/session.ts';
 import { t, type MessageKey } from '../../i18n/t.ts';
 import { Button } from '../../ui/Button.tsx';
-import { IconCheck, IconClock, IconClose, IconRefresh, IconWarn } from '../../ui/icons.tsx';
+import { IconCheck, IconClock, IconClose, IconRefresh } from '../../ui/icons.tsx';
 import { InlineError } from '../../ui/InlineError.tsx';
 import { useApi } from '../ApiContext.tsx';
+import { resetJourney } from '../resetJourney.ts';
+import { useScanResults } from '../ScanResultsContext.tsx';
+import { pathOf } from '../steps.ts';
 import { useAction } from '../useAction.ts';
 import { useStepEntered } from '../useStepEntered.ts';
 
@@ -29,13 +32,22 @@ const keyOf = (k: string): MessageKey => (k in COPY ? (k as MessageKey) : 'statu
  */
 export function Status() {
   const api = useApi();
+  const navigate = useNavigate();
+  const store = useScanResults();
   const { reference: param } = useParams();
   const reference = param ?? loadSession()?.reference ?? '';
   const fromSubmit = (useLocation().state as { result?: Outcome } | null)?.result ?? null;
   const [outcome, setOutcome] = useState<Outcome | null>(fromSubmit);
   const { pending, error, run } = useAction();
   const loaded = useRef(false);
-  useStepEntered('status');
+  useStepEntered('status', param === undefined);
+
+  /** Forgets this application in the tab (session, scan results, photos, typed details) and starts over. */
+  const startNew = () => {
+    resetJourney();
+    store.releaseImages();
+    navigate(pathOf('welcome'));
+  };
 
   const check = () => {
     if (!reference) return;
@@ -69,6 +81,7 @@ export function Status() {
       </main>
       <div className="bt">
         <Button onClick={check} pending={pending} icon={<IconRefresh />}>{t('status.check')}</Button>
+        <Button variant="plain" onClick={startNew}>{t('status.startNew')}</Button>
       </div>
     </div>
   );
