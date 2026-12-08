@@ -84,3 +84,10 @@
 .console .timeline .payload { color: var(--muted); }
 .console .timeline .hash { margin-left: auto; color: var(--muted); }
 .console .decision-slot:empty { display: none; }
+.console .decision-panel .outcome-toggle { display: flex; gap: 16px; margin-bottom: 10px; }
+.console .decision-panel .field { display: block; margin-bottom: 10px; font-weight: 600; }
+.console .decision-panel .field select, .console .decision-panel .field textarea { display: block; width: 100%; max-width: 420px; margin-top: 4px; font: inherit; }
+.console .decided { margin: 8px 0; padding: 10px 12px; background: #e3f4ea; border-radius: 8px; font-weight: 600; }
+.console .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45); display: flex; align-items: center; justify-content: center; z-index: 60; }
+.console .modal { background: #fff; border-radius: 10px; padding: 20px 24px; min-width: 380px; max-width: 520px; }
+.console .modal .actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; }

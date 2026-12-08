@@ -3,8 +3,9 @@ import { useParams } from 'react-router';
 import type { ApplicationDetail, AuditEvent, FieldName, RuleResult, Side } from '@ntupeak/shared';
 import { REQUIRED_FIELDS } from '@ntupeak/shared';
 import { useConsoleApi } from '../ConsoleContext.tsx';
-import { RULE_LABELS } from '../labels.ts';
+import { REASON_LABELS, RULE_LABELS } from '../labels.ts';
 import { AttemptCard } from '../components/AttemptCard.tsx';
+import { DecisionPanel } from '../components/DecisionPanel.tsx';
 import { AuditTimeline } from '../components/AuditTimeline.tsx';
 import { ScanSessionList, SIDE_LABELS } from '../components/ScanSessionList.tsx';
 import { StaffImage } from '../components/StaffImage.tsx';
@@ -45,6 +46,7 @@ export function Detail() {
   const [failed, setFailed] = useState(false);
   const [events, setEvents] = useState<AuditEvent[] | null>(null);
   const [auditFailed, setAuditFailed] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
   const gen = useRef(0);
 
   /** Reloads detail and timeline. Exposed to the decision panel (Task C4) as `onDecided` so a decision refreshes both. */
@@ -57,7 +59,7 @@ export function Detail() {
   }, [api, id]);
 
   useEffect(() => {
-    setDetail(null); setEvents(null); setFailed(false); setAuditFailed(false);
+    setDetail(null); setEvents(null); setFailed(false); setAuditFailed(false); setNotice(null);
     void reload();
     return () => { gen.current++; };
   }, [reload]);
@@ -79,6 +81,7 @@ export function Detail() {
   const sides = SIDE_ORDER.filter((s) =>
     detail.attempts.some((a) => a.side === s) || detail.scanSessions.some((x) => x.side === s) || detail.handedOffSides.includes(s));
   const rd = detail.reviewerDecision;
+  const onDecided = async (msg?: string) => { if (msg) setNotice(msg); await reload(); };
 
   return (
     <div className="page detail">
@@ -88,6 +91,16 @@ export function Detail() {
         {detail.documentType === 'PASSPORT' ? 'Passport' : detail.documentType === 'ID_CARD' ? 'ID card' : '—'}
         {rd && <> · {rd.outcome === 'APPROVE' ? 'Approved' : 'Rejected'} by {rd.staffName}</>}
       </p>
+      {notice && <p className="error" role="alert">{notice}</p>}
+      {failed && (
+        <p className="error" role="alert">Could not refresh the application. <button className="link" onClick={() => void reload()}>Retry</button></p>
+      )}
+      {rd && (
+        <p className="decided" data-testid="decided-summary">
+          Decided by {rd.staffName} — {rd.outcome === 'APPROVE' ? 'Approved' : 'Rejected'}, {REASON_LABELS[rd.reasonCode as keyof typeof REASON_LABELS] ?? rd.reasonCode}
+          {rd.note ? ` (${rd.note})` : ''}
+        </p>
+      )}
       <div className="cols">
         <div className="col">
           <section>
@@ -155,7 +168,7 @@ export function Detail() {
 
           {detail.status === 'IN_REVIEW' && (
             <section className="decision-slot" data-testid="decision-slot">
-              {/* Task C4 mounts <DecisionPanel detail={detail} onDecided={reload} /> here. */}
+              <DecisionPanel applicationId={detail.id} onDecided={onDecided} />
             </section>
           )}
         </div>
