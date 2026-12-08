@@ -19,6 +19,7 @@ export interface ScanResponse {
   merged: FieldMap;
   lowConfidence: FieldName[];
   sideStatus: SideStatus;
+  rescanReason: RescanReason | null;
 }
 export type Outcome = 'APPROVE' | 'REVIEW' | 'REJECT';
 export type AppStatus = 'DRAFT' | 'SUBMITTED' | 'APPROVED' | 'IN_REVIEW' | 'REJECTED';
@@ -57,7 +58,7 @@ export type AuditEventType =
   | 'APPLICATION_CREATED' | 'STEP_ENTERED' | 'CONSENT_GIVEN' | 'DOCUMENT_TYPE_CHOSEN'
   | 'SCAN_ATTEMPT' | 'SCAN_CONFIRMED' | 'OCR_HANDED_OFF' | 'SELFIE_CAPTURED' | 'DETAILS_SAVED' | 'SUBMITTED'
   | 'RULES_EVALUATED' | 'APPLICATION_VIEWED' | 'REVIEWER_DECISION' | 'RULES_CONFIG_CHANGED'
-  | 'DATA_PURGED' | 'DEMO_OVERRIDE';
+  | 'DATA_PURGED' | 'DEMO_OVERRIDE' | 'SCAN_SESSION_ENDED' | 'SCANNER_CONFIG_CHANGED';
 export interface AuditEvent {
   id: number;
   ts: string;
@@ -78,7 +79,7 @@ export const ALL_EVENT_TYPES: AuditEventType[] = [
   'APPLICATION_CREATED', 'STEP_ENTERED', 'CONSENT_GIVEN', 'DOCUMENT_TYPE_CHOSEN',
   'SCAN_ATTEMPT', 'SCAN_CONFIRMED', 'OCR_HANDED_OFF', 'SELFIE_CAPTURED', 'DETAILS_SAVED', 'SUBMITTED',
   'RULES_EVALUATED', 'APPLICATION_VIEWED', 'REVIEWER_DECISION', 'RULES_CONFIG_CHANGED',
-  'DATA_PURGED', 'DEMO_OVERRIDE',
+  'DATA_PURGED', 'DEMO_OVERRIDE', 'SCAN_SESSION_ENDED', 'SCANNER_CONFIG_CHANGED',
 ];
 export interface QueueItem {
   id: string;
@@ -121,9 +122,60 @@ export interface ApplicationDetail {
   } | null;
   createdAt: string;
   submittedAt: string | null;
+  scanSessions: ScanSessionView[];
 }
 export interface WatchlistEntry { id: number; fullName: string; dateOfBirth: string | null; reason: string; }
 export const REJECT_REASONS = ['FRAUD_SUSPECTED', 'DOCUMENT_INVALID', 'IDENTITY_NOT_VERIFIED', 'WATCHLIST_CONFIRMED', 'OTHER'] as const;
 export const OCCUPATIONS = ['STUDENT', 'EMPLOYEE', 'SELF_EMPLOYED', 'BUSINESS_OWNER', 'FARMER', 'UNEMPLOYED', 'OTHER'] as const;
 export const PURPOSES = ['SAVINGS', 'SALARY', 'PAYMENTS', 'BUSINESS', 'REMITTANCE'] as const;
 export const APPROVE_REASONS = ['DOCUMENT_VERIFIED_MANUALLY', 'WATCHLIST_FALSE_POSITIVE', 'FACE_VERIFIED_MANUALLY', 'OTHER'] as const;
+
+export type ScanCheck = 'NOT_IN_FRAME' | 'TOO_DARK' | 'TOO_BRIGHT' | 'GLARE' | 'BLUR';
+export const SCAN_CHECK_PRIORITY: ScanCheck[] = ['NOT_IN_FRAME', 'TOO_DARK', 'TOO_BRIGHT', 'GLARE', 'BLUR'];
+export type TimeoutReason = ScanCheck | 'UNSTEADY';
+export const ALL_TIMEOUT_REASONS: TimeoutReason[] = [...SCAN_CHECK_PRIORITY, 'UNSTEADY'];
+export type ScanAction = 'SUCCESS' | 'TIMEOUT' | 'CANCELLED';
+export type CaptureMode = 'AUTO' | 'MANUAL' | 'UPLOAD';
+export type RescanReason = 'MRZ_NOT_FOUND' | 'CHECK_DIGIT_FAILED' | 'LOW_CONFIDENCE';
+
+export interface ScannerConfig {
+  version: number;
+  timeoutSeconds: number;                       // 5-120, default 25
+  timerStart: 'CAMERA_OPEN' | 'FIRST_DETECT';   // default FIRST_DETECT
+  manualCaptureAfterTimeouts: number | null;    // 1-5 or null (= never), default 2
+  showTimeoutReason: boolean;                   // default true
+}
+export const SCANNER_PRESETS: Record<'RECOMMENDED' | 'LEGACY_STYLE', Omit<ScannerConfig, 'version'>> = {
+  RECOMMENDED:  { timeoutSeconds: 25, timerStart: 'FIRST_DETECT', manualCaptureAfterTimeouts: 2,    showTimeoutReason: true },
+  LEGACY_STYLE: { timeoutSeconds: 15, timerStart: 'CAMERA_OPEN',  manualCaptureAfterTimeouts: null, showTimeoutReason: false },
+};
+export interface ScannerSettingsResponse { config: ScannerConfig; forcedFault: ScanCheck | null; }
+
+export interface ScanSessionReport {
+  side: Side;
+  action: ScanAction;
+  captureMode: CaptureMode | null;              // null unless SUCCESS
+  durationMs: number;                           // camera open -> end
+  detectedAfterMs: number | null;               // camera open -> first card-in-frame frame
+  framesAnalysed: number;
+  checkFailCounts: Record<ScanCheck, number>;   // frames whose first failing check was X
+  timeoutReason: TimeoutReason | null;          // set only when action = TIMEOUT
+  sessionNo: number;                            // 1-based per application+side, counted by client for display; server stores its own count
+  cameraResolution: string | null;              // e.g. "1920x1080"
+  forcedFault: ScanCheck | null;
+  configVersion: number;
+}
+export interface ScanSessionView extends ScanSessionReport { id: number; deviceClass: string; createdAt: string; }
+
+export interface DiagnosticsSummary {
+  sessions: number; successes: number; timeouts: number; cancels: number;
+  timeoutRate: number;                          // timeouts / (successes + timeouts); 0 when none
+  medianSecondsToCapture: number | null;        // over SUCCESS sessions
+  timeoutsByReason: Record<TimeoutReason, number>;
+  bySide: { side: Side; sessions: number; timeouts: number }[];
+  byDevice: { deviceClass: string; sessions: number; timeouts: number }[];
+  byConfigVersion: { configVersion: number; sessions: number; timeouts: number; timeoutRate: number }[];
+  captureModes: Record<CaptureMode, number>;
+  ocrHandOffs: number;                          // applications with ocr_unreadable = 1
+  forcedSessions: number;                       // sessions with forcedFault != null (shown separately)
+}

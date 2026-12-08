@@ -1,4 +1,5 @@
 import { DatabaseSync } from 'node:sqlite';
+import { SCANNER_PRESETS } from '@ntupeak/shared';
 
 export function openDb(path: string): DatabaseSync {
   const db = new DatabaseSync(path);
@@ -85,5 +86,36 @@ export function migrate(db: DatabaseSync): void {
       key TEXT PRIMARY KEY,
       value TEXT NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS scanner_configs (
+      version INTEGER PRIMARY KEY,
+      config_json TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      created_by TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS scan_sessions (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      application_id TEXT NOT NULL,
+      side TEXT NOT NULL,
+      action TEXT NOT NULL,
+      capture_mode TEXT,
+      duration_ms INTEGER NOT NULL,
+      detected_after_ms INTEGER,
+      frames_analysed INTEGER NOT NULL,
+      check_fail_counts_json TEXT NOT NULL,
+      timeout_reason TEXT,
+      session_no INTEGER NOT NULL,
+      camera_resolution TEXT,
+      forced_fault TEXT,
+      config_version INTEGER NOT NULL,
+      device_class TEXT NOT NULL,
+      created_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_scan_sessions_app ON scan_sessions(application_id);
   `);
+  const seeded = db.prepare('SELECT COUNT(*) AS n FROM scanner_configs').get() as { n: number };
+  if (seeded.n === 0) {
+    const v1 = { version: 1, ...SCANNER_PRESETS.RECOMMENDED };
+    db.prepare('INSERT INTO scanner_configs (version, config_json, created_at, created_by) VALUES (?,?,?,?)')
+      .run(1, JSON.stringify(v1), new Date().toISOString(), 'system');
+  }
 }
