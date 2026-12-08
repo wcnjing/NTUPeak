@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>eKYC Prototype Mockup</title>
+<style>
+:root{
+  --bg:#eef1f5; --ink:#17202a; --muted:#5d6b7a; --line:#d8dee6; --card:#fff;
+  --brand:#0b6e8a; --brand-ink:#fff; --ok:#1f8a4c; --warn:#b26a00; --warn-bg:#fff4e0;
+  --bad:#c0392b; --bad-bg:#fdecea; --chip:#eef3f7;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header.top{padding:24px 16px 8px;max-width:1280px;margin:0 auto}
+header.top h1{margin:0 0 4px;font-size:24px}
+header.top p{margin:0;color:var(--muted);max-width:820px}
+nav.tabs{display:flex;gap:8px;max-width:1280px;margin:16px auto 0;padding:0 16px;flex-wrap:wrap}
+nav.tabs button{border:1px solid var(--line);background:#fff;padding:10px 16px;border-radius:999px;font:inherit;cursor:pointer}
+nav.tabs button[aria-selected=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+section.panel{display:none;max-width:1280px;margin:0 auto;padding:16px}
+section.panel.on{display:block}
+.note{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px;color:var(--muted);margin-bottom:16px;font-size:14px}
+.note b{color:var(--ink)}
+
+/* phone frames */
+.row{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+.screen{width:300px}
+.screen > h3{font-size:14px;margin:0 0 4px}
+.screen > p.cap{font-size:13px;color:var(--muted);margin:0 0 10px;min-height:38px}
+.phone{width:300px;height:620px;border-radius:36px;background:#111;padding:10px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.phone .in{position:relative;width:100%;height:100%;border-radius:28px;overflow:hidden;background:#fff;display:flex;flex-direction:column}
+.cam{background:radial-gradient(circle at 30% 20%,#57606a,#20262d 70%)}
+.cam .in{background:radial-gradient(circle at 70% 15%,#6a7480 0,#2b323a 55%,#1b2025 100%)}
+.statusbar{height:26px;flex:none}
+.scanhead{color:#fff;text-align:center;padding:4px 16px 0}
+.scanhead .t{font-weight:700;font-size:18px}
+.scanhead .s{font-size:13px;opacity:.8}
+.guide{position:relative;margin:22px auto 0;width:250px;height:158px;border:3px solid #fff;border-radius:14px}
+.guide.pass{border-color:#3ddc84}
+.guide.warn{border-color:#ffb020}
+.idcard{position:absolute;inset:8px;border-radius:9px;background:linear-gradient(135deg,#dfe9ef,#c4d6df);overflow:hidden}
+.idcard .ph{position:absolute;left:10px;top:24px;width:46px;height:58px;background:#9fb3bf;border-radius:4px}
+.idcard .ln{position:absolute;left:66px;height:6px;background:#8aa0ad;border-radius:3px}
+.idcard .spec{position:absolute;right:-20px;top:10px;transform:rotate(18deg);font-size:10px;font-weight:800;color:#c0392b;opacity:.6;letter-spacing:1px}
+.idcard .mrz{position:absolute;left:8px;right:8px;bottom:8px;font:600 8px/1.25 ui-monospace,Menlo,monospace;color:#33444f;letter-spacing:.5px}
+.glare{position:absolute;right:30px;top:20px;width:90px;height:60px;border-radius:50%;background:radial-gradient(#fff 0,#fff 30%,rgba(255,255,255,0) 70%)}
+.coach{margin:18px 16px 0;background:#fff;border-radius:14px;padding:12px 14px;display:flex;gap:12px;align-items:center}
+.coach .ic{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--warn-bg);color:var(--warn)}
+.coach .tx{font-size:16px;font-weight:600;line-height:1.3}
+.timer{margin:14px 16px 0;color:#fff;font-size:12px}
+.timer .bar{height:6px;border-radius:3px;background:rgba(255,255,255,.25);margin-top:4px;overflow:hidden}
+.timer .bar i{display:block;height:100%;background:#ffb020}
+.bottom{margin-top:auto;padding:14px 16px 18px}
+.btn{display:block;width:100%;min-height:52px;border-radius:14px;border:0;font:700 17px/1 system-ui,sans-serif;background:var(--brand);color:var(--brand-ink);margin-top:10px}
+.btn.ghost{background:transparent;color:var(--brand);border:2px solid var(--brand)}
+.btn.ghost.dark{color:#fff;border-color:rgba(255,255,255,.7)}
+.attempts{color:#fff;text-align:center;font-size:13px;opacity:.85}
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.55)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:22px 22px 0 0;padding:20px 18px 18px}
+.sheet .big{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;margin:0 auto 10px}
+.sheet h4{margin:0 0 6px;text-align:center;font-size:20px}
+.sheet p{margin:0;text-align:center;color:var(--muted);font-size:15px}
+.sheet .tip{display:flex;gap:10px;align-items:center;background:var(--chip);border-radius:12px;padding:10px 12px;margin-top:12px;font-size:14px}
+.legacy{position:absolute;left:24px;right:24px;top:40%;background:#fff;border-radius:14px;padding:18px;text-align:center}
+.legacy h4{margin:0 0 6px}
+.legacy p{margin:0;color:var(--muted);font-size:14px}
+.legacy .ok{margin-top:14px;border-top:1px solid var(--line);padding-top:12px;color:#0a64d8;font-weight:600}
+.app{padding:0 18px;display:flex;flex-direction:column;height:100%}
+.progress{display:flex;gap:4px;margin:8px 0 6px}
+.progress i{flex:1;height:5px;border-radius:3px;background:var(--line)}
+.progress i.on{background:var(--brand)}
+.stepl{font-size:12px;color:var(--muted)}
+.app h2{font-size:21px;margin:8px 0 10px;line-height:1.25}
+.thumbs{display:flex;gap:8px;margin-bottom:10px}
+.thumb{flex:1;height:64px;border-radius:8px;background:linear-gradient(135deg,#dfe9ef,#c4d6df);position:relative;font-size:10px;color:var(--muted);display:flex;align-items:flex-end;padding:4px 6px}
+.field{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.field .k{color:var(--muted);font-size:13px}
+.field .v{font-weight:600;text-align:right}
+.field.low{background:var(--warn-bg);margin:0 -8px;padding:9px 8px;border-radius:8px;border-bottom:0}
+.field.low .v small{display:block;color:var(--warn);font-weight:600;font-size:12px}
+.banner{display:flex;gap:10px;align-items:flex-start;background:var(--warn-bg);border-radius:12px;padding:12px;font-size:15px;margin-bottom:10px}
+.banner.bad{background:var(--bad-bg)}
+.lock{font-size:12px;color:var(--muted);display:flex;gap:6px;align-items:center;margin-top:8px}
+.selfie .in{background:#fff}
+.oval{position:absolute;left:50%;top:120px;transform:translateX(-50%);width:190px;height:250px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#8c7b70,#4a403a 75%);border:4px solid #3ddc84;box-shadow:0 0 0 999px #fff}
+.face{position:absolute;left:50%;top:70px;transform:translateX(-50%);width:92px;height:120px;border-radius:46% 46% 42% 42%;background:#c9a58c}
+.flash{position:absolute;left:50%;transform:translateX(-50%);top:396px;z-index:3;display:flex;align-items:center;gap:6px;background:#17202a;color:#fff;border-radius:999px;padding:8px 12px;font-size:13px;font-weight:600}
+.selfie .scanhead{position:relative;z-index:2;color:var(--ink)}
+.selfie .bottom{position:relative;z-index:2}
+.flashtip{position:absolute;left:16px;right:16px;top:440px;z-index:2;text-align:center;font-size:13px;color:var(--muted)}
+
+/* desktop */
+.desk{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 6px 24px rgba(0,0,0,.08);margin-bottom:28px}
+.desk .bar{display:flex;align-items:center;gap:8px;background:#f6f8fa;border-bottom:1px solid var(--line);padding:8px 12px;font-size:12px;color:var(--muted)}
+.desk .bar i{width:10px;height:10px;border-radius:50%;background:#d0d6dd;display:inline-block}
+.console{display:grid;grid-template-columns:200px 1fr;min-height:560px}
+.side{background:#17202a;color:#c9d3dd;padding:16px 0;font-size:14px}
+.side .brand{color:#fff;font-weight:700;padding:0 16px 14px}
+.side a{display:block;padding:8px 16px;color:inherit;text-decoration:none}
+.side a.on{background:#24303c;color:#fff;border-left:3px solid #5cc8e6}
+.side .who{margin-top:20px;padding:8px 16px;font-size:12px;opacity:.8}
+.main{padding:20px 24px}
+.main h2{margin:0 0 4px;font-size:22px}
+.main .sub{color:var(--muted);font-size:14px;margin:0 0 16px}
+.tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:18px}
+.tile{border:1px solid var(--line);border-radius:12px;padding:12px}
+.tile .n{font-size:26px;font-weight:700}
+.tile .l{font-size:12px;color:var(--muted)}
+.tile.hl{border-color:var(--bad);background:var(--bad-bg)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.box{border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.box h3{margin:0 0 10px;font-size:15px}
+.bl{display:grid;grid-template-columns:150px 1fr 70px;gap:8px;align-items:center;font-size:13px;margin:7px 0}
+.bl .b{height:14px;border-radius:4px;background:var(--chip);overflow:hidden}
+.bl .b i{display:block;height:100%;background:var(--brand)}
+.bl .b i.bad{background:var(--bad)}
+.bl .b i.good{background:var(--ok)}
+.bl .v{text-align:right;font-variant-numeric:tabular-nums}
+.bl .fix{grid-column:1/-1;color:var(--muted);font-size:12px;margin:-4px 0 4px}
+.foot{font-size:12px;color:var(--muted);margin-top:12px}
+.toggle{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.sw{width:34px;height:20px;border-radius:10px;background:var(--line);position:relative}
+.sw::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff}
+.sw.on{background:var(--brand)}
+.sw.on::after{left:16px}
+.form{display:grid;grid-template-columns:260px 1fr;gap:14px 20px;align-items:start;max-width:820px}
+.form label{font-weight:600;font-size:14px}
+.form .hint{font-size:12px;color:var(--muted);font-weight:400;display:block}
+.form .rg{font-size:11px;color:var(--brand);font-family:ui-monospace,Menlo,monospace}
+.input{border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:120px;font:inherit}
+.radio{display:flex;gap:16px;font-size:14px}
+.presets{display:flex;gap:10px;margin:0 0 18px}
+.pbtn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 14px;font:inherit;font-size:14px}
+.pbtn.on{border-color:var(--brand);box-shadow:0 0 0 2px rgba(11,110,138,.2)}
+.dbtn{background:var(--brand);color:#fff;border:0;border-radius:8px;padding:10px 16px;font:600 14px system-ui}
+.chipx{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:var(--chip);margin-right:4px}
+.chipx.to{background:var(--bad-bg);color:var(--bad)}
+.chipx.ok{background:#e6f5ec;color:var(--ok)}
+.chipx.demo{background:#efe8ff;color:#6a3fc8}
+table.s{width:100%;border-collapse:collapse;font-size:13px}
+table.s th,table.s td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}
+table.s th{color:var(--muted);font-weight:600}
+.demo-wrap{max-width:720px}
+.demo-wrap .box{margin-bottom:14px;background:#fff}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg span{padding:8px 12px;font-size:14px;border-right:1px solid var(--line)}
+.seg span:last-child{border-right:0}
+.seg span.on{background:var(--ink);color:#fff}
+.status-line{margin-top:10px;padding:10px 12px;border-radius:10px;background:#efe8ff;color:#4a2a99;font-size:14px}
+ol.script{margin:0;padding-left:20px;font-size:14px}
+ol.script li{margin:6px 0}
+/* ---- seamless live coaching ---- */
+.lv .in{background:radial-gradient(circle at 70% 15%,#6a7480 0,#2b323a 55%,#1b2025 100%)}
+.lv .scanhead .s{min-height:18px}
+.frame{position:relative;margin:64px auto 0;width:250px;height:158px;--gc:#fff}
+.frame .idcard{inset:10px;transition:transform .5s ease,opacity .4s}
+.lv[data-state=looking] .frame .idcard{transform:translate(70px,60px) rotate(-8deg);opacity:.85}
+.frame .c{position:absolute;width:30px;height:30px;border:0 solid var(--gc);transition:border-color .3s}
+.frame .tl{left:0;top:0;border-top-width:4px;border-left-width:4px;border-top-left-radius:14px}
+.frame .tr{right:0;top:0;border-top-width:4px;border-right-width:4px;border-top-right-radius:14px}
+.frame .bl2{left:0;bottom:0;border-bottom-width:4px;border-left-width:4px;border-bottom-left-radius:14px}
+.frame .br{right:0;bottom:0;border-bottom-width:4px;border-right-width:4px;border-bottom-right-radius:14px}
+.frame svg.trace{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.frame svg.trace rect{fill:none;stroke:#3ddc84;stroke-width:4;stroke-dasharray:100;stroke-dashoffset:100;opacity:0}
+.lv[data-state=hold] .frame svg.trace rect{opacity:1;animation:trace 1s linear forwards}
+.lv[data-state=done] .frame svg.trace rect{opacity:1;stroke-dashoffset:0}
+@keyframes trace{to{stroke-dashoffset:0}}
+.lv[data-state=glare] .frame{--gc:#ffb020}
+.lv[data-state=hold] .frame,.lv[data-state=done] .frame{--gc:#3ddc84}
+.frame .glare{opacity:0;transition:opacity .4s}
+.lv[data-state=glare] .frame .glare{opacity:1}
+.pill{position:absolute;left:50%;top:-14px;transform:translate(-50%,-100%);display:flex;align-items:center;gap:8px;white-space:nowrap;
+  background:rgba(16,20,24,.62);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;border-radius:999px;padding:7px 14px 7px 8px;font-weight:600;font-size:15px;transition:opacity .2s ease}
+.pill .dot{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.14);transition:background .3s}
+.lv[data-state=glare] .pill .dot{background:#ffb020;color:#1b2025}
+.lv[data-state=hold] .pill .dot,.lv[data-state=done] .pill .dot{background:#3ddc84;color:#0d2a18}
+.pill.fade{opacity:0}
+.sub2{color:rgba(255,255,255,.7);text-align:center;font-size:13px;margin-top:18px}
+.endbar{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.12)}
+.endbar i{display:block;height:100%;width:0;background:rgba(255,255,255,.55)}
+.lv.late .endbar i{width:35%}
+.shot{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.lv[data-state=done] .shot{animation:shot .45s ease-out}
+@keyframes shot{0%{opacity:.85}100%{opacity:0}}
+.mini{width:186px;height:384px;overflow:hidden}
+.mini .phone{transform:scale(.62);transform-origin:top left}
+.minirow{display:flex;gap:18px;flex-wrap:wrap}
+.mini-cap{width:186px;font-size:13px;color:var(--muted);margin-top:6px}
+.mini-cap b{color:var(--ink);display:block}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:20px}
+.rules .box{background:#fff}
+.rules .box h3{font-size:14px;margin:0 0 4px}
+.rules .box p{margin:0;font-size:13px;color:var(--muted)}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;font-size:13px}
+.cmp div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+@media (prefers-reduced-motion:reduce){.frame .idcard,.pill,.frame .c{transition:none}.lv[data-state=hold] .frame svg.trace rect{animation:none;stroke-dashoffset:0}.lv[data-state=done] .shot{animation:none}}
+@media (max-width:900px){.console{grid-template-columns:1fr}.side{display:none}.tiles{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}.form{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>eKYC prototype: mockup of the timeout fix</h1>
+  <p>Static mockup to agree on before coding. Fake data, generic styling, no real bank branding. The real build follows the revised spec (§1a, §7.1b–d, §9).</p>
+</header>
+<nav class="tabs" role="tablist">
+  <button role="tab" aria-selected="true" data-p="p0">Phone: live coaching (new)</button>
+  <button role="tab" aria-selected="false" data-p="p1">Phone: scanning &amp; timeouts</button>
+  <button role="tab" aria-selected="false" data-p="p2">Phone: confirm &amp; selfie</button>
+  <button role="tab" aria-selected="false" data-p="p3">Console: scan diagnostics</button>
+  <button role="tab" aria-selected="false" data-p="p4">Console: scanner settings &amp; detail</button>
+  <button role="tab" aria-selected="false" data-p="p5">Demo panel</button>
+</nav>
+
+<!-- ================= PHONE 0: seamless coaching ================= -->
+<section class="panel on" id="p0">
+  <div class="note"><b>Seamless coaching.</b> Instead of a white card popping up under the camera, the guidance lives <b>on the frame itself</b>: the corners change colour, a small see-through label sits on top of the frame, and a green line traces around the card while it holds still, then the photo is taken. The left phone plays the sequence.</div>
+  <div class="row">
+    <div class="screen">
+      <h3>Animated: one scan from start to finish</h3>
+      <p class="cap" id="livecap">Looking for the card…</p>
+      <div class="live" data-state="looking" data-anim="1"></div>
+    </div>
+    <div style="flex:1;min-width:300px">
+      <h3 style="font-size:14px;margin:0 0 4px">The four states</h3>
+      <p class="cap" style="font-size:13px;color:var(--muted);margin:0 0 10px">Colour + one short phrase. Nothing covers the camera view.</p>
+      <div class="minirow">
+        <div><div class="mini"><div class="live" data-state="looking"></div></div><div class="mini-cap"><b>Looking</b>White corners. "Place your card in the frame"</div></div>
+        <div><div class="mini"><div class="live" data-state="glare"></div></div><div class="mini-cap"><b>Needs a change</b>Amber corners. "Tilt to reduce glare"</div></div>
+        <div><div class="mini"><div class="live" data-state="hold"></div></div><div class="mini-cap"><b>Good: hold still</b>Green corners; a line traces round the card for 1 s</div></div>
+        <div><div class="mini"><div class="live" data-state="done"></div></div><div class="mini-cap"><b>Captured</b>Soft flash, "Got it", short vibration (Android)</div></div>
+      </div>
+      <div class="cmp">
+        <div><b>Before (first mockup)</b><br>White message card below the frame; text swaps instantly; "Time left 14 s" always visible.</div>
+        <div><b>Now</b><br>Label on the frame; fades between messages; no countdown until the last 10 s, and then only a thin line.</div>
+      </div>
+    </div>
+  </div>
+  <div class="rules">
+    <div class="box"><h3>No flicker</h3><p>A problem must last 0.6 s before its message shows, and a message stays at least 1.2 s. Messages fade over 0.2 s.</p></div>
+    <div class="box"><h3>Short phrases</h3><p>4–5 words, verb first: "Tilt to reduce glare", "Move somewhere brighter", "Hold still". The full explanation is kept for the timeout sheet.</p></div>
+    <div class="box"><h3>Colour is never alone</h3><p>Every state also has an icon and words, for colour-blind users and bright sunlight.</p></div>
+    <div class="box"><h3>Calm timer</h3><p>No seconds counter. A thin line appears at the bottom only in the last 10 s.</p></div>
+    <div class="box"><h3>Feel the capture</h3><p>Soft white flash and "Got it" on capture; a 50 ms vibration where supported (Android; iPhone browsers don't allow it).</p></div>
+    <div class="box"><h3>Reduced motion</h3><p>If the phone asks for less motion, no tracing or flash animation; colours and words still change.</p></div>
+  </div>
+</section>
+
+<!-- ================= PHONE 1 ================= -->
+<section class="panel" id="p1">
+  <div class="note"><b>Before vs after.</b> Screen 3 is today's experience (Legacy-style settings). Screens 1, 2 and 4 are the fix (Recommended settings).</div>
+  <div class="row">
+
+    <div class="screen">
+      <h3>1 · Scanning with live coaching</h3>
+      <p class="cap">Guidance sits on the frame (see the "live coaching" tab). The timer only starts once the card is in the frame.</p>
+      <div class="live" data-state="glare"></div>
+    </div>
+
+    <div class="screen">
+      <h3>2 · Timeout, with the reason</h3>
+      <p class="cap">Most common failure in the session → one clear fix. No attempt used.</p>
+      <div class="phone cam"><div class="in">
+        <div class="statusbar"></div>
+        <div class="scanhead"><div class="t">Back of your ID card</div></div>
+        <div class="guide"><div class="idcard"><div class="ph"></div><div class="glare"></div></div></div>
+        <div class="dim"></div>
+        <div class="sheet">
+          <div class="big" style="background:var(--warn-bg);color:var(--warn)"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></div>
+          <h4>Too much glare</h4>
+          <p>Light is reflecting off the card, so we couldn't read it.</p>
+          <div class="tip"><span>💡</span><span>Tilt the card a little, or move away from the ceiling light.</span></div>
+          <button class="btn">Try again</button>
+        </div>
+      </div></div>
+    </div>
+
+    <div class="screen">
+      <h3>3 · Today (Legacy-style)</h3>
+      <p class="cap">Bare message, no reason, no other way forward. Users retry blindly or give up.</p>
+      <div class="phone cam"><div class="in">
+        <div class="statusbar"></div>
+        <div class="scanhead"><div class="t">Scan your ID card</div></div>
+        <div class="guide"><div class="idcard"><div class="ph"></div><div class="glare"></div></div></div>
+        <div class="dim"></div>
+        <div class="legacy"><h4>Scan timed out</h4><p>Please try again.</p><div class="ok">OK</div></div>
+      </div></div>
+    </div>
+
+    <div class="screen">
+      <h3>4 · After 2 timeouts: manual photo</h3>
+      <p class="cap">"Take photo yourself" appears. Still read by the server, still confirm-or-rescan only.</p>
+      <div class="phone cam"><div class="in">
+        <div class="statusbar"></div>
+        <div class="scanhead"><div class="t">Back of your ID card</div></div>
+        <div class="guide"><div class="idcard"><div class="ph"></div></div></div>
+        <div class="dim"></div>
+        <div class="sheet">
+          <div class="big" style="background:var(--warn-bg);color:var(--warn)"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></div>
+          <h4>Still too much glare</h4>
+          <p>You can try again, or take the photo yourself when the card looks clear.</p>
+          <button class="btn">📷&nbsp; Take photo yourself</button>
+          <button class="btn ghost">Try automatic scan again</button>
+        </div>
+      </div></div>
+    </div>
+
+  </div>
+  <div class="note" style="margin-top:20px"><b>Other timeout reasons</b> use the same sheet with their own icon and sentence: <i>Too dark</i> "Move somewhere brighter." · <i>Blurry</i> "Hold your phone still, about a hand's length away." · <i>Card not found</i> "Place the card inside the frame." · <i>Never steady</i> "Almost! Hold your phone still for a second."</div>
+</section>
+
+<!-- ================= PHONE 2 ================= -->
+<section class="panel" id="p2">
+  <div class="row">
+
+    <div class="screen">
+      <h3>5 · Confirm what we read</h3>
+      <p class="cap">No text boxes. Unclear fields are highlighted; the only fix is to scan again.</p>
+      <div class="phone"><div class="in"><div class="app">
+        <div class="statusbar"></div>
+        <div class="progress"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div>
+        <div class="stepl">Step 4 of 6</div>
+        <h2>Is this correct?</h2>
+        <div class="thumbs"><div class="thumb">Front ✓</div><div class="thumb">Back ✓</div></div>
+        <div class="field"><span class="k">Name</span><span class="v">CHAN SOKHA</span></div>
+        <div class="field"><span class="k">Date of birth</span><span class="v">14 Mar 1999</span></div>
+        <div class="field low"><span class="k">ID number</span><span class="v">UT1000O01<small>⚠ Please check this</small></span></div>
+        <div class="field"><span class="k">Expiry</span><span class="v">1 Jan 2034</span></div>
+        <div class="lock">🔒 To change details, scan the card again.</div>
+        <div class="bottom" style="padding:10px 0 18px">
+          <button class="btn">Yes, this is correct</button>
+          <button class="btn ghost">Scan again</button>
+        </div>
+      </div></div></div>
+    </div>
+
+    <div class="screen">
+      <h3>6 · Rescan with a reason</h3>
+      <p class="cap">When the server can't read the photo, it says why (here: no MRZ lines found).</p>
+      <div class="phone"><div class="in"><div class="app">
+        <div class="statusbar"></div>
+        <div class="progress"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div>
+        <div class="stepl">Step 4 of 6 · Attempt 1 of 3</div>
+        <h2>Let's try that again</h2>
+        <div class="thumbs"><div class="thumb" style="flex:none;width:100%;height:120px">Your photo</div></div>
+        <div class="banner"><span>↩︎</span><span>We couldn't find the <b>3 lines of letters</b>. Make sure the <b>back</b> of the card is showing and the lines are inside the frame.</span></div>
+        <div class="bottom" style="padding:10px 0 18px"><button class="btn">Scan again</button></div>
+      </div></div></div>
+    </div>
+
+    <div class="screen">
+      <h3>7 · Selfie with front flash</h3>
+      <p class="cap">Light button turns the screen around the oval white to light the face.</p>
+      <div class="phone selfie"><div class="in">
+        <div class="statusbar"></div>
+        <div class="scanhead"><div class="t">Take a selfie</div><div class="s">Fit your face in the oval</div></div>
+        <div class="flash" aria-pressed="true">💡 Light on</div>
+        <div class="oval"><div class="face"></div></div>
+        <div class="flashtip">Tip: turn your screen brightness up</div>
+        <div class="bottom"><button class="btn">Take selfie</button></div>
+      </div></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ================= CONSOLE DIAGNOSTICS ================= -->
+<section class="panel" id="p3">
+  <div class="note"><b>The page the bank doesn't have today.</b> Built only from scan-session reports: no images, names or ID numbers.</div>
+  <div class="desk">
+    <div class="bar"><i></i><i></i><i></i>&nbsp; /console/diagnostics</div>
+    <div class="console">
+      <div class="side">
+        <div class="brand">Reviewer console</div>
+        <a href="#">Review queue</a><a href="#">All applications</a><a href="#" class="on">Scan diagnostics</a><a href="#">Scanner settings</a><a href="#">Rules</a><a href="#">Watchlist</a><a href="#">Privacy</a>
+        <div class="who">Signed in as Admin User (Admin)<br>Audit chain verified ✓ (412 events)</div>
+      </div>
+      <div class="main">
+        <h2>Scan diagnostics</h2>
+        <p class="sub">Why document scans succeed or time out · last 7 days · <span class="toggle"><span class="sw"></span> Include demo (forced) sessions</span></p>
+        <div class="tiles">
+          <div class="tile"><div class="n">186</div><div class="l">Scan sessions</div></div>
+          <div class="tile"><div class="n">71%</div><div class="l">Success rate</div></div>
+          <div class="tile hl"><div class="n">28%</div><div class="l">Timeout rate</div></div>
+          <div class="tile"><div class="n">9.4 s</div><div class="l">Median time to capture</div></div>
+          <div class="tile"><div class="n">6</div><div class="l">Sent to a human (OCR hand-off)</div></div>
+        </div>
+        <div class="box" style="margin-bottom:16px">
+          <h3>Before / after: timeout rate by scanner settings</h3>
+          <div class="bl"><span>v1 · Legacy-style</span><span class="b"><i class="bad" style="width:58%"></i></span><span class="v">58% of 72</span></div>
+          <div class="bl"><span>v2 · Recommended</span><span class="b"><i class="good" style="width:8%"></i></span><span class="v">8% of 114</span></div>
+        </div>
+        <div class="grid2">
+          <div class="box">
+            <h3>Why scans time out</h3>
+            <div class="bl"><span>Glare</span><span class="b"><i style="width:100%"></i></span><span class="v">22</span><span class="fix">Fix: coach to tilt the card; glare check before capture</span></div>
+            <div class="bl"><span>Card not found</span><span class="b"><i style="width:57%"></i></span><span class="v">12</span><span class="fix">Fix: start the timer when the card is first seen</span></div>
+            <div class="bl"><span>Never steady</span><span class="b"><i style="width:38%"></i></span><span class="v">8</span><span class="fix">Fix: "hold still" hint; manual photo after 2 timeouts</span></div>
+            <div class="bl"><span>Too dark</span><span class="b"><i style="width:24%"></i></span><span class="v">5</span></div>
+            <div class="bl"><span>Blurry</span><span class="b"><i style="width:19%"></i></span><span class="v">4</span></div>
+          </div>
+          <div class="box">
+            <h3>Where</h3>
+            <div class="bl"><span>Back (MRZ side)</span><span class="b"><i class="bad" style="width:34%"></i></span><span class="v">34%</span></div>
+            <div class="bl"><span>Front</span><span class="b"><i class="bad" style="width:19%"></i></span><span class="v">19%</span></div>
+            <div style="height:8px"></div>
+            <div class="bl"><span>Android · Chrome</span><span class="b"><i class="bad" style="width:31%"></i></span><span class="v">31%</span></div>
+            <div class="bl"><span>iOS · Safari</span><span class="b"><i class="bad" style="width:18%"></i></span><span class="v">18%</span></div>
+            <div class="bl"><span>Android · In-app</span><span class="b"><i class="bad" style="width:44%"></i></span><span class="v">44%</span></div>
+            <h3 style="margin-top:14px">How the photo was finally taken</h3>
+            <span class="chipx">Auto 118</span><span class="chipx">Manual 11</span><span class="chipx">Upload 3</span>
+          </div>
+        </div>
+        <p class="foot">Built from scan-session reports. No images, names or ID numbers are used. 9 demo (forced) sessions hidden.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CONSOLE SETTINGS + DETAIL ================= -->
+<section class="panel" id="p4">
+  <div class="desk">
+    <div class="bar"><i></i><i></i><i></i>&nbsp; /console/scanner (Admin only)</div>
+    <div class="console">
+      <div class="side">
+        <div class="brand">Reviewer console</div>
+        <a href="#">Review queue</a><a href="#">All applications</a><a href="#">Scan diagnostics</a><a href="#" class="on">Scanner settings</a><a href="#">Rules</a><a href="#">Watchlist</a><a href="#">Privacy</a>
+        <div class="who">Signed in as Admin User (Admin)</div>
+      </div>
+      <div class="main">
+        <h2>Scanner settings</h2>
+        <p class="sub">Current version: 2 · every change is versioned and recorded in the audit trail</p>
+        <div class="presets"><button class="pbtn on">✓ Recommended</button><button class="pbtn">Legacy-style (illustrative)</button></div>
+        <div class="form">
+          <label>Time allowed to scan<span class="hint">Seconds before the scan gives up</span><span class="rg">Regula: processParams.timeout</span></label>
+          <div><input class="input" value="25"> seconds</div>
+          <label>Start the timer<span class="hint">Starting late gives slow users a fair chance</span><span class="rg">Regula: timeoutFromFirstDetect</span></label>
+          <div class="radio"><span>◉ When the card is first seen</span><span>○ When the camera opens</span></div>
+          <label>Offer "Take photo yourself"<span class="hint">After this many timeouts on one side</span></label>
+          <div><select class="input" style="width:190px"><option>After 2 timeouts</option></select></div>
+          <label>Tell the user why it timed out<span class="hint">Uses the partial results from the scanner</span><span class="rg">Regula: results on timeout</span></label>
+          <div><span class="sw on" style="display:inline-block"></span></div>
+          <div></div><div><button class="dbtn">Review changes &amp; save</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="desk">
+    <div class="bar"><i></i><i></i><i></i>&nbsp; /console/applications/PB-7KQ2MX (part of the detail page)</div>
+    <div class="main">
+      <h2 style="font-size:18px">Scan sessions</h2>
+      <p class="sub">Back of ID card: 2 timeouts (glare, glare), then manual photo after 61 s</p>
+      <table class="s">
+        <tr><th>#</th><th>Side</th><th>Outcome</th><th>Reason</th><th>How</th><th>Duration</th><th>Device</th><th>Settings</th></tr>
+        <tr><td>1</td><td>Front</td><td><span class="chipx ok">Success</span></td><td>—</td><td>Auto</td><td>7 s</td><td>Android · Chrome</td><td>v2</td></tr>
+        <tr><td>2</td><td>Back</td><td><span class="chipx to">Timeout</span></td><td>Glare</td><td>—</td><td>25 s</td><td>Android · Chrome</td><td>v2</td></tr>
+        <tr><td>3</td><td>Back</td><td><span class="chipx to">Timeout</span></td><td>Glare</td><td>—</td><td>25 s</td><td>Android · Chrome</td><td>v2</td></tr>
+        <tr><td>4</td><td>Back</td><td><span class="chipx ok">Success</span></td><td>—</td><td>Manual</td><td>11 s</td><td>Android · Chrome</td><td>v2</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DEMO PANEL ================= -->
+<section class="panel" id="p5">
+  <div class="demo-wrap">
+    <div class="note"><b>Presenter only</b> (/demo). Never changes what was read from a card. Every action is recorded in the audit trail as a demo override.</div>
+    <div class="box">
+      <h3>Force scan timeouts</h3>
+      <p class="sub" style="margin:0 0 10px;color:var(--muted);font-size:14px">So the demo works whatever the room lighting.</p>
+      <div class="seg"><span class="on">Glare</span><span>Too dark</span><span>Blurry</span><span>Card not found</span></div>
+      &nbsp; for the next <input class="input" style="width:60px" value="2"> scans &nbsp; <button class="dbtn">Apply</button>
+      <div class="status-line">Next 2 scans will time out with: <b>Glare</b> · <u>Clear</u></div>
+    </div>
+    <div class="box">
+      <h3>Demo script</h3>
+      <ol class="script">
+        <li><b>Today:</b> apply <i>Legacy-style</i> settings, force Glare ×2, scan card 01 → "Scan timed out", no way forward.</li>
+        <li><b>The fix:</b> apply <i>Recommended</i>, force Glare ×2 → "Too much glare, tilt the card" → "Take photo yourself" → confirm → done.</li>
+        <li><b>The evidence:</b> open Scan diagnostics → timeout rate v1 vs v2, reasons.</li>
+      </ol>
+    </div>
+    <div class="box">
+      <h3>Next face match · Watchlist · Reset</h3>
+      <div class="seg"><span class="on">Good</span><span>Low</span><span>Very low</span></div>
+      &nbsp; <button class="pbtn">Reset demo data…</button>
+    </div>
+  </div>
+</section>
+
+<script>
+const CARD = '<div class="idcard"><div class="ph"></div><div class="ln" style="top:28px;width:120px"></div><div class="ln" style="top:42px;width:90px"></div><div class="ln" style="top:56px;width:105px"></div><div class="spec">SPECIMEN</div><div class="mrz">IDUTOUT1000001&lt;8&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;<br>9903142M3401017UTO&lt;&lt;&lt;&lt;&lt;&lt;&lt;<br>CHAN&lt;&lt;SOKHA&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div></div>';
+const ICON = {
+  looking:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/></svg>',
+  glare:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>',
+  hold:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M7 11V6a1.5 1.5 0 0 1 3 0v5M10 10V4.5a1.5 1.5 0 0 1 3 0V10M13 10V5.5a1.5 1.5 0 0 1 3 0V12M16 9.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L4 14a1.5 1.5 0 0 1 2.5-1.7L7 13"/></svg>',
+  done:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
+};
+const TEXT = {looking:'Place your card in the frame', glare:'Tilt to reduce glare', hold:'Hold still…', done:'Got it'};
+const SUB = {looking:'Attempt 1 of 3', glare:'Attempt 1 of 3', hold:'Attempt 1 of 3', done:'Attempt 1 of 3'};
+const CAP = {looking:'Looking for the card… (timer not started yet)', glare:'Card found, but glare: amber corners + short tip', hold:'All checks pass: green line traces round for 1 s', done:'Captured: soft flash, "Got it", vibration'};
+function phoneHTML(){return '<div class="phone lv"><div class="in"><div class="statusbar"></div>'+
+  '<div class="scanhead"><div class="t">Back of your ID card</div><div class="s"></div></div>'+
+  '<div class="frame">'+CARD+'<div class="glare"></div><span class="c tl"></span><span class="c tr"></span><span class="c bl2"></span><span class="c br"></span>'+
+  '<svg class="trace" viewBox="0 0 250 158" preserveAspectRatio="none"><rect x="2" y="2" width="246" height="154" rx="14" pathLength="100"/></svg>'+
+  '<div class="pill"><span class="dot"></span><span class="tx"></span></div></div>'+
+  '<div class="sub2">We\'ll take the photo automatically</div><div class="shot"></div><div class="endbar"><i></i></div></div></div>';}
+function setState(host, st, fade){
+  const ph = host.querySelector('.lv'); const pill = ph.querySelector('.pill');
+  const apply = ()=>{ph.dataset.state=st; pill.querySelector('.dot').innerHTML=ICON[st]; pill.querySelector('.tx').textContent=TEXT[st]; ph.querySelector('.s').textContent=SUB[st]; pill.classList.remove('fade');};
+  if(fade){pill.classList.add('fade'); setTimeout(apply,200);} else apply();
+  if(host.dataset.anim){const c=document.getElementById('livecap'); if(c) c.textContent=CAP[st];}
+}
+document.querySelectorAll('.live').forEach(h=>{h.innerHTML=phoneHTML(); setState(h,h.dataset.state,false);});
+const anim = document.querySelector('.live[data-anim]');
+if(anim){const seq=[['looking',2200],['glare',2600],['hold',1300],['done',1800]]; let i=0;
+  (function step(){const [s,ms]=seq[i]; setState(anim,s,true); i=(i+1)%seq.length; setTimeout(step,ms);})();}
+document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('nav.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  document.querySelectorAll('section.panel').forEach(p=>p.classList.toggle('on',p.id===b.dataset.p));
+}));
+</script>
+</body>
+</html>

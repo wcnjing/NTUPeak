@@ -54,7 +54,7 @@ client/src/apply/session.ts                  sessionStorage resume
 client/src/apply/StepLayout.tsx              progress, icon, title, body, primary button
 client/src/apply/steps.ts                    ordered step list + routes
 client/src/apply/pages/*.tsx                 one file per screen
-client/src/scan/thresholds.ts, quality.ts, coaching.ts, autoCapture.ts, scanSession.ts
+client/src/scan/thresholds.ts, quality.ts, coaching.ts, coachingDisplay.ts, autoCapture.ts, scanSession.ts
 client/src/scan/useCamera.ts, ScanPage.tsx, TimeoutSheet.tsx, ConfirmPage.tsx, previewOcr.ts
 client/src/icons/*.svg
 client/test/**
@@ -142,14 +142,15 @@ Screens (copy keys in `en.ts`):
 ### Task B4: Camera scan screen with timeout handling
 
 **Files:**
-- Create: `client/src/scan/useCamera.ts`, `client/src/scan/ScanPage.tsx`, `client/src/scan/TimeoutSheet.tsx`
+- Create: `client/src/scan/useCamera.ts`, `client/src/scan/ScanPage.tsx`, `client/src/scan/CoachPill.tsx`, `client/src/scan/coachingDisplay.ts`, `client/src/scan/TimeoutSheet.tsx`
 - Test: `client/test/scanPage.test.tsx`
 
 **Interfaces:**
 - Consumes: `measureQuality`, `firstFailingCheck`, `coachingFor`, `createScanSession`, `ApplyApi.scan/scannerSettings/reportScanSession`.
 - Produces:
   - `useCamera(facing: 'environment' | 'user'): { videoRef; state: 'starting'|'ready'|'denied'|'unavailable'; resolution: string | null; grabFrame(): ImageData | null; capture(): Promise<Blob> }` — requests `{ width: { ideal: 1920 }, height: { ideal: 1080 } }`; `resolution` = `${videoWidth}x${videoHeight}` once playing; stops tracks on unmount.
-  - `<ScanPage side={Side} onResult={(r: ScanResponse) => void} />`: full-screen video, card-shaped guide box (ID-1 ratio 85.6:54 for ID, 125:88 for passport), side title ("Front of your ID card" / "Back of your ID card" / "Passport photo page"), one coaching banner with icon, green border when passing, attempts left ("Attempt 2 of 3") from the last `ScanResponse`, and a slim countdown bar that appears only once the timer has started.
+  - `<ScanPage side={Side} onResult={(r: ScanResponse) => void} />`: full-screen video, card-shaped guide (corner brackets; ID-1 ratio 85.6:54 for ID, 125:88 for passport), side title ("Front of your ID card" / "Back of your ID card" / "Passport photo page"), attempts left ("Attempt 2 of 3") from the last `ScanResponse`. Coaching presentation follows spec §7.1 "Presentation" and the mockup's "live coaching" tab: corner colour by state (looking / adjust / good), translucent `CoachPill` above the frame (icon + short phrase), green trace round the frame during the hold, flash + "Got it" + `navigator.vibrate?.(50)` on capture, thin bottom line only in the last 10 s.
+  - `createCoachingDisplay({showAfterMs = 600, minShowMs = 1200})` in `scan/coachingDisplay.ts` (pure): `update(key: CoachingKey | null, nowMs): CoachingKey | null` — returns the message to display, applying the persist and minimum-show rules (a `null`/passing frame also obeys `minShowMs` before clearing). Tests: `ignores a problem shorter than 0.6 s`; `keeps a message at least 1.2 s`; `switches to a new persistent problem after min show`.
   - `<TimeoutSheet reason={TimeoutReason | null} onRetry={() => void} manualAvailable={boolean} onManual={() => void} />` — `reason` null = legacy wording ("Scan timed out. Try again."); otherwise icon + `t('timeout.<reason>')`, e.g. GLARE "Too much glare. Tilt the card a little or move away from the light.", TOO_DARK "It's too dark. Move somewhere brighter.", BLUR "The picture is blurry. Hold your phone still, about a hand's length away.", NOT_IN_FRAME "We couldn't find the card. Place it inside the frame.", UNSTEADY "Almost! Hold your phone still for a second."
   - Session flow: on mount fetch settings (fallback per Review Focus 8) → when camera `ready`, `createScanSession({openedAtMs: now, sessionNo: timeoutsOnThisSide + 1, ...})` → analysis loop (`requestAnimationFrame` throttled to 200 ms) calls `onFrame(firstFailingCheck(measureQuality(frame, guide)))`:
     - `CAPTURE` → `finish('SUCCESS','AUTO')`, report, upload (existing path).

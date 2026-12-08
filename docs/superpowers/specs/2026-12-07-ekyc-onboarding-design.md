@@ -113,7 +113,9 @@ On each camera frame (throttled, e.g. ~5 fps) compute:
 - **Blur** — variance of Laplacian below a threshold.
 - **Card not in frame** — no strong rectangular edge content inside the guide box (simple heuristic is fine).
 
-Show one message at a time, icon first (sun, tilt, shaking hand, frame), highest-priority problem first. When all checks pass for ~1 second, **auto-capture**. A manual "Take photo yourself" button appears after N timeouts (§7.1b); if the camera is unavailable or denied, a photo-upload fallback is shown straight away.
+Show one message at a time, icon first (sun, tilt, shaking hand, frame), highest-priority problem first.
+
+**Presentation (seamless, revision 2026-12-08; see `docs/mockups/timeout-flow.html`, "live coaching" tab):** nothing covers the camera view. Guidance lives on the frame: corner brackets coloured white (looking), amber (needs a change), green (good); a small translucent label pinned above the frame with an icon and a 3–5-word phrase ("Tilt to reduce glare", "Move somewhere brighter", "Hold still…"); while all checks pass, a green line traces round the frame over the 1-second hold, then a soft white flash, "Got it", and a 50 ms vibration where supported. A problem must persist 0.6 s before its message shows; a message stays at least 1.2 s; messages crossfade over 0.2 s. Colour never carries meaning alone. No seconds counter: a thin line at the bottom appears only in the last 10 s of the timer. `prefers-reduced-motion` turns off the trace and flash animations. When all checks pass for ~1 second, **auto-capture**. A manual "Take photo yourself" button appears after N timeouts (§7.1b); if the camera is unavailable or denied, a photo-upload fallback is shown straight away.
 
 ### 7.1b Scan sessions and timeouts (revision 2026-12-08)
 
