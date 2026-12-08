@@ -221,3 +221,26 @@ describe('status', () => {
     expect(api.status).toHaveBeenCalledTimes(2);
   });
 });
+
+describe('submit conflicts without a usable missing list', () => {
+  it('empty missing list shows the generic error with retry, not a dead end', async () => {
+    const api = createMockApi();
+    api.submit = vi.fn().mockRejectedValue(new ApiError(409, { error: 'incomplete', missing: [] }));
+    renderApply('/apply/submit', api);
+    fireEvent.click(screen.getByRole('button', { name: t('submit.send') }));
+    await flush();
+    expect(screen.getByRole('alert').textContent).toContain(t('error.generic'));
+    expect(screen.queryByText(t('submit.missingTitle'))).toBeNull();
+    expect((screen.getByRole('button', { name: t('submit.send') }) as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it('already submitted goes to the status page', async () => {
+    const api = createMockApi();
+    api.submit = vi.fn().mockRejectedValue(new ApiError(409, { error: 'application is no longer editable' }));
+    renderApply('/apply/submit', api);
+    fireEvent.click(screen.getByRole('button', { name: t('submit.send') }));
+    await flush();
+    expect(await screen.findByText(t('status.inReview'))).toBeTruthy();
+    expect(screen.getByText('ACC-1')).toBeTruthy();
+  });
+});

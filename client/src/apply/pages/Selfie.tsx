@@ -64,24 +64,17 @@ export function Selfie() {
 
   const noCamera = camera.state === 'denied' || camera.state === 'unavailable';
 
-  if (shot) {
-    return (
-      <div className="selfie" data-flash="off" data-mode="preview">
+  return (
+    <div className="selfie" data-flash={shot ? 'off' : flash ? 'on' : 'off'} data-mode={shot ? 'preview' : undefined}>
+      {shot && (
         <main className="selfie-stage">
           <h1 className="lt">{t('selfie.previewTitle')}</h1>
           <img className="selfie-img" src={shot.url} alt={t('selfie.previewAlt')} />
           {error != null && <InlineError>{t('selfie.sendFailed')}</InlineError>}
         </main>
-        <div className="bt">
-          <Button onClick={use} pending={pending}>{t('selfie.use')}</Button>
-          <Button variant="plain" onClick={() => setShot(null)} disabled={pending}>{t('selfie.retake')}</Button>
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className="selfie" data-flash={flash ? 'on' : 'off'}>
+      )}
+      {/* The live view stays mounted (hidden) during the preview: useCamera attaches its stream to this one <video> only once. */}
+      <div className="selfie-live" hidden={!!shot}>
       <nav className="selfie-nav">
         <button type="button" className="nb-btn" onClick={() => navigate(-1)}>{t('scan.cancel')}</button>
         <h1 className="mid">{t('selfie.title')}<small>{t('selfie.subtitle')}</small></h1>
@@ -110,6 +103,13 @@ export function Selfie() {
           {tip === 'showing' && <p className="flashtip">{t('selfie.brightnessTip')}</p>}
         </main>
       )}
+      </div>
+      {shot ? (
+        <div className="bt">
+          <Button onClick={use} pending={pending}>{t('selfie.use')}</Button>
+          <Button variant="plain" onClick={() => setShot(null)} disabled={pending}>{t('selfie.retake')}</Button>
+        </div>
+      ) : (
       <div className="bt">
         {noCamera ? (
           <label className="btn">
@@ -120,6 +120,7 @@ export function Selfie() {
           <Button onClick={() => void take()} disabled={camera.state !== 'ready'} icon={<IconCamera />}>{t('selfie.take')}</Button>
         )}
       </div>
+      )}
     </div>
   );
 }

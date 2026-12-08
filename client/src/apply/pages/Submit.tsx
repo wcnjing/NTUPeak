@@ -16,6 +16,9 @@ import { StepLayout } from '../StepLayout.tsx';
 import { pathOf } from '../steps.ts';
 import { useAction } from '../useAction.ts';
 
+/** The server's 409 text for a non-draft application (server/src/applications/service.ts requireDraft). */
+const ALREADY_SUBMITTED = 'application is no longer editable';
+
 /**
  * Read-only summary of what will be sent, and the Submit button (single-flight). On success the stored scan
  * results, photos and typed details are dropped (the reference stays in the session for the status page).
@@ -28,12 +31,24 @@ export function Submit() {
   const { pending, error, run } = useAction();
   const docType = loadSession()?.docType;
   const draft = getDraft();
-  const missing = error instanceof ApiError && error.status === 409 ? (error.body.missing ?? []) : null;
-  const links = (missing ?? []).flatMap((name) => { const l = missingLink(name); return l ? [{ name, ...l }] : []; });
+  const names = error instanceof ApiError && error.status === 409 ? (error.body.missing ?? []) : [];
+  const links = names.flatMap((name) => { const l = missingLink(name); return l ? [{ name, ...l }] : []; });
+  // Only a list we can link to counts as "steps missing"; anything else is the generic error with retry.
+  const missing = links.length > 0;
 
   const send = () => {
     void run(async () => {
-      const result = await api.submit();
+      let result;
+      try {
+        result = await api.submit();
+      } catch (e) {
+        // Already submitted (e.g. back button after a successful send): the application is no longer a draft.
+        if (e instanceof ApiError && e.status === 409 && !e.body.missing && e.body.error === ALREADY_SUBMITTED) {
+          navigate(pathOf('status'), { replace: true });
+          return;
+        }
+        throw e;
+      }
       clearScanResults();
       store.releaseImages();
       clearDraft();
