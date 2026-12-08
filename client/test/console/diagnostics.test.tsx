@@ -1,7 +1,7 @@
 import { StrictMode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { MemoryRouter, Route, Routes } from 'react-router';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 import type { DiagnosticsSummary, Staff } from '@ntupeak/shared';
 import { ConsoleApiError, type ConsoleApi } from '../../src/console/consoleApi.ts';
 import { createMockConsoleApi, MOCK_DIAGNOSTICS, MOCK_SCANNER_CONFIGS, MOCK_STAFF } from '../../src/console/mockConsoleApi.ts';
@@ -13,11 +13,14 @@ import { BarList } from '../../src/console/components/BarList.tsx';
 afterEach(() => { cleanup(); sessionStorage.clear(); vi.restoreAllMocks(); });
 beforeEach(() => { saveStaff(MOCK_STAFF[0] as Staff); });
 
-function renderConsole(api: ConsoleApi) {
+function LocationProbe() { const l = useLocation(); return <output data-testid="loc">{l.pathname + l.search}</output>; }
+
+function renderConsole(api: ConsoleApi, path = '/console/diagnostics') {
   render(
-    <MemoryRouter initialEntries={['/console/diagnostics']}>
+    <MemoryRouter initialEntries={[path]}>
       <ConsoleProvider api={api}>
         <Routes><Route path="/console/*" element={<ConsoleRoutes />} /></Routes>
+        <LocationProbe />
       </ConsoleProvider>
     </MemoryRouter>,
   );
@@ -63,9 +66,9 @@ describe('scan diagnostics', () => {
     expect(await screen.findByText('v1 (Legacy-style)')).toBeTruthy();
     expect(screen.getByText('v2 (Recommended)')).toBeTruthy();
     const v1 = screen.getByText('v1 (Legacy-style)').closest('tr') as HTMLElement;
-    expect(v1.textContent).toMatch(/58%.*timeouts of 72 sessions/);
+    expect(v1.textContent).toMatch(/64%.*42 of 66 finished scans/);
     const v2 = screen.getByText('v2 (Recommended)').closest('tr') as HTMLElement;
-    expect(v2.textContent).toMatch(/9%.*timeouts of 114 sessions/);
+    expect(v2.textContent).toMatch(/10%.*10 of 104 finished scans/);
   });
 
   it('falls back to v{n} when configs fail, and names custom configs', async () => {
@@ -118,13 +121,15 @@ describe('scan diagnostics', () => {
   });
 
   it('side and device rates, top 8 devices', async () => {
-    const many = { ...MOCK_DIAGNOSTICS, byDevice: Array.from({ length: 10 }, (_, i) => ({ deviceClass: `Dev ${i}`, sessions: 100 - i, timeouts: 10 })) };
+    const many = { ...MOCK_DIAGNOSTICS, byDevice: Array.from({ length: 10 }, (_, i) => ({ deviceClass: `Dev ${i}`, sessions: 100 - i, timeouts: 10, successes: 90 - i, timeoutRate: 10 / (100 - i) })) };
     renderConsole(createMockConsoleApi({ diagnostics: async () => many }));
     await screen.findByText('Dev 0');
     expect(screen.getByText('Dev 7')).toBeTruthy();
     expect(screen.queryByText('Dev 8')).toBeNull();
     expect(screen.getByText('Back (MRZ side)')).toBeTruthy();
-    expect((screen.getByText('Back (MRZ side)').closest('tr') as HTMLElement).textContent).toMatch(/34%.*of 100 sessions/);
+    // Same definition as the tiles: timeouts / (successes + timeouts), cancels left out.
+    expect((screen.getByText('Back (MRZ side)').closest('tr') as HTMLElement).textContent).toMatch(/37%.*34 of 92 finished scans/);
+    expect(screen.getByText(/cancelled scans are not counted/)).toBeTruthy();
   });
 
   it('capture modes are listed', async () => {
@@ -141,6 +146,19 @@ describe('scan diagnostics', () => {
     fireEvent.click(screen.getByLabelText('Include demo (forced) sessions'));
     await waitFor(() => expect(diagnostics).toHaveBeenLastCalledWith({ includeForced: true }));
     expect(await screen.findByText(/9 demo \(forced\) sessions included/)).toBeTruthy();
+    expect(screen.getByTestId('loc').textContent).toBe('/console/diagnostics?includeForced=1');
+    fireEvent.click(screen.getByLabelText('Include demo (forced) sessions'));
+    await waitFor(() => expect(diagnostics).toHaveBeenLastCalledWith({ includeForced: false }));
+    expect(screen.getByTestId('loc').textContent).toBe('/console/diagnostics');
+  });
+
+  it('?includeForced=1 opens with demo sessions included', async () => {
+    const diagnostics = vi.fn(async () => MOCK_DIAGNOSTICS);
+    renderConsole(createMockConsoleApi({ diagnostics }), '/console/diagnostics?includeForced=1');
+    expect(await screen.findByText(/9 demo \(forced\) sessions included/)).toBeTruthy();
+    expect(diagnostics).toHaveBeenCalledWith({ includeForced: true });
+    expect(diagnostics).not.toHaveBeenCalledWith({ includeForced: false });
+    expect((screen.getByLabelText('Include demo (forced) sessions') as HTMLInputElement).checked).toBe(true);
   });
 
   it('error shows retry', async () => {

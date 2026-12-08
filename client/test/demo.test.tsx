@@ -68,7 +68,8 @@ describe('demo panel', () => {
     const api = renderPanel(makeApi());
     const links = screen.getAllByRole('link').map((a) => a.getAttribute('href'));
     expect(links).toContain('/console/scanner');
-    expect(links).toContain('/console/diagnostics');
+    expect(links).toContain('/console/diagnostics?includeForced=1'); // storyline sessions are all forced
+    expect(screen.getByText(/demo \(forced\) sessions are included/)).toBeTruthy();
     fireEvent.click(screen.getAllByRole('button', { name: 'Inject glare x2' })[0]!);
     await waitFor(() => expect(api.setScannerFault).toHaveBeenCalledWith('GLARE', 2));
   });

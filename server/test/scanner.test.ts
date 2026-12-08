@@ -120,11 +120,11 @@ describe('diagnostics', () => {
     expect(d.medianSecondsToCapture).toBe(7);
     expect(d.timeoutsByReason).toEqual({ NOT_IN_FRAME: 0, TOO_DARK: 0, TOO_BRIGHT: 0, GLARE: 3, BLUR: 1, UNSTEADY: 1 });
     expect(d.byConfigVersion).toEqual([
-      { configVersion: 1, sessions: 5, timeouts: 4, timeoutRate: 0.8 },
-      { configVersion: 2, sessions: 5, timeouts: 1, timeoutRate: 0.2 },
+      { configVersion: 1, sessions: 5, timeouts: 4, successes: 1, timeoutRate: 0.8 },
+      { configVersion: 2, sessions: 5, timeouts: 1, successes: 4, timeoutRate: 0.2 },
     ]);
     expect(d.captureModes).toEqual({ AUTO: 5, MANUAL: 0, UPLOAD: 0 });
-    expect(d.bySide).toEqual([{ side: 'front', sessions: 10, timeouts: 5 }]);
+    expect(d.bySide).toEqual([{ side: 'front', sessions: 10, timeouts: 5, successes: 5, timeoutRate: 0.5 }]);
     expect(summarize([view({ durationMs: 1000 }), view({ durationMs: 2000 })], 0).medianSecondsToCapture).toBe(1.5);
     expect(summarize([], 0)).toMatchObject({ timeoutRate: 0, medianSecondsToCapture: null });
   });
@@ -133,7 +133,35 @@ describe('diagnostics', () => {
     const rows = Array.from({ length: 10 }, (_, i) => view({ deviceClass: `D${i}` }));
     const d = summarize(rows, 0);
     expect(d.byDevice).toHaveLength(9);
-    expect(d.byDevice[8]).toEqual({ deviceClass: 'Other', sessions: 2, timeouts: 0 });
+    expect(d.byDevice[8]).toEqual({ deviceClass: 'Other', sessions: 2, timeouts: 0, successes: 2, timeoutRate: 0 });
+  });
+
+  it('summarize: side and device rates use the same definition as the totals (cancels excluded)', () => {
+    const rows = [
+      view({ side: 'back', action: 'TIMEOUT', captureMode: null, timeoutReason: 'GLARE' }),
+      view({ side: 'back' }),
+      view({ side: 'back', action: 'CANCELLED', captureMode: null }),
+      view({ side: 'back', action: 'CANCELLED', captureMode: null }),
+    ];
+    const d = summarize(rows, 0);
+    expect(d.timeoutRate).toBe(0.5);
+    expect(d.bySide).toEqual([{ side: 'back', sessions: 4, timeouts: 1, successes: 1, timeoutRate: 0.5 }]);
+    expect(d.byDevice).toEqual([{ deviceClass: 'Android · Chrome', sessions: 4, timeouts: 1, successes: 1, timeoutRate: 0.5 }]);
+  });
+
+  it('summarize: median seconds to capture ignores sessions that analysed no frames', () => {
+    // Manual photo from the timeout sheet / upload: a session that ends at once (framesAnalysed 0).
+    const rows = [
+      view({ durationMs: 8000, framesAnalysed: 40 }),
+      view({ durationMs: 10000, framesAnalysed: 50 }),
+      view({ durationMs: 0, framesAnalysed: 0, captureMode: 'MANUAL' }),
+      view({ durationMs: 0, framesAnalysed: 0, captureMode: 'UPLOAD', cameraResolution: null }),
+      view({ durationMs: 0, framesAnalysed: 0, captureMode: 'UPLOAD', cameraResolution: null }),
+    ];
+    const d = summarize(rows, 0);
+    expect(d.medianSecondsToCapture).toBe(9);
+    expect(d.successes).toBe(5); // still counted as successes
+    expect(summarize([view({ durationMs: 0, framesAnalysed: 0, captureMode: 'UPLOAD' })], 0).medianSecondsToCapture).toBeNull();
   });
 
   it('forced sessions excluded by default but counted', () => {

@@ -1,6 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite';
 import { ALL_TIMEOUT_REASONS } from '@ntupeak/shared';
-import type { CaptureMode, DiagnosticsSummary, ScanSessionView, Side, TimeoutReason } from '@ntupeak/shared';
+import type { CaptureMode, DiagnosticsRateRow, DiagnosticsSummary, ScanSessionView, Side, TimeoutReason } from '@ntupeak/shared';
 import { toSessionView } from './sessions.js';
 import type { SessionRow } from './sessions.js';
 
@@ -12,6 +12,12 @@ function median(xs: number[]): number | null {
   const mid = s.length >> 1;
   const m = s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
   return Math.round(m * 10) / 10;
+}
+
+/** The one timeout-rate definition: timeouts / (successes + timeouts); cancels are left out; 0 when none. */
+function rateRow(g: { sessions: number; timeouts: number; successes: number }): DiagnosticsRateRow {
+  const decided = g.timeouts + g.successes;
+  return { sessions: g.sessions, timeouts: g.timeouts, successes: g.successes, timeoutRate: decided ? g.timeouts / decided : 0 };
 }
 
 export function summarize(rows: ScanSessionView[], ocrHandOffs: number): DiagnosticsSummary {
@@ -34,32 +40,29 @@ export function summarize(rows: ScanSessionView[], ocrHandOffs: number): Diagnos
     return m;
   };
 
-  const bySide = [...group((r) => r.side)].map(([side, g]) => ({ side: side as Side, sessions: g.sessions, timeouts: g.timeouts }));
+  const bySide = [...group((r) => r.side)].map(([side, g]) => ({ side: side as Side, ...rateRow(g) }));
   const devices = [...group((r) => r.deviceClass)]
-    .map(([deviceClass, g]) => ({ deviceClass, sessions: g.sessions, timeouts: g.timeouts }))
+    .map(([deviceClass, g]) => ({ deviceClass, ...rateRow(g) }))
     .sort((a, b) => b.sessions - a.sessions || a.deviceClass.localeCompare(b.deviceClass));
   const byDevice = devices.slice(0, TOP_DEVICES);
   if (devices.length > TOP_DEVICES) {
     const rest = devices.slice(TOP_DEVICES);
-    byDevice.push({
-      deviceClass: 'Other',
-      sessions: rest.reduce((n, d) => n + d.sessions, 0),
-      timeouts: rest.reduce((n, d) => n + d.timeouts, 0),
-    });
+    const sum = (k: 'sessions' | 'timeouts' | 'successes') => rest.reduce((n, d) => n + d[k], 0);
+    byDevice.push({ deviceClass: 'Other', ...rateRow({ sessions: sum('sessions'), timeouts: sum('timeouts'), successes: sum('successes') }) });
   }
   const byConfigVersion = [...group((r) => r.configVersion)]
-    .map(([configVersion, g]) => {
-      const decided = g.timeouts + g.successes;
-      return { configVersion, sessions: g.sessions, timeouts: g.timeouts, timeoutRate: decided ? g.timeouts / decided : 0 };
-    })
+    .map(([configVersion, g]) => ({ configVersion, ...rateRow(g) }))
     .sort((a, b) => a.configVersion - b.configVersion);
 
   const decided = successes.length + timeouts.length;
+  // Sessions that analysed no frames (upload, or a manual photo from the timeout sheet / camera-denied
+  // fallback, which opens and ends a session at once) say nothing about time to capture: left out.
+  const timed = successes.filter((r) => r.framesAnalysed > 0);
   return {
     sessions: rows.length, successes: successes.length, timeouts: timeouts.length,
     cancels: rows.length - decided,
-    timeoutRate: decided ? timeouts.length / decided : 0,
-    medianSecondsToCapture: median(successes.map((r) => r.durationMs / 1000)),
+    timeoutRate: rateRow({ sessions: rows.length, timeouts: timeouts.length, successes: successes.length }).timeoutRate,
+    medianSecondsToCapture: median(timed.map((r) => r.durationMs / 1000)),
     timeoutsByReason, bySide, byDevice, byConfigVersion, captureModes, ocrHandOffs,
     forcedSessions: rows.filter((r) => r.forcedFault !== null).length,
   };

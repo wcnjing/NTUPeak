@@ -78,7 +78,7 @@ Expected:
 
 - Legacy-style + GLARE x2: two bare "Scan timed out" screens, no manual photo option.
 - Recommended + GLARE x2: two "Too much glare" sheets, then "Take photo yourself", which leads to the confirm screen.
-- Console diagnostics (or the curl above) shows both config versions.
+- Console diagnostics shows both config versions. These runs are forced, so open `/console/diagnostics?includeForced=1` (or tick "Include demo (forced) sessions"; the /demo script links there) or use the curl above.
 - Scanner settings and forced faults are fetched again for every scan attempt, so a change applies from the phone's next attempt (Try again or a new scan) without reloading the page.
 
 ### 3. Device checks flagged by earlier tasks

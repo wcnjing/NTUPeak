@@ -167,14 +167,19 @@ export interface ScanSessionReport {
 }
 export interface ScanSessionView extends ScanSessionReport { id: number; deviceClass: string; createdAt: string; }
 
+/** One breakdown row of the scan diagnostics. */
+export interface DiagnosticsRateRow { sessions: number; timeouts: number; successes: number; timeoutRate: number }
+
 export interface DiagnosticsSummary {
   sessions: number; successes: number; timeouts: number; cancels: number;
-  timeoutRate: number;                          // timeouts / (successes + timeouts); 0 when none
-  medianSecondsToCapture: number | null;        // over SUCCESS sessions
+  // Every timeoutRate here (totals and each breakdown row) is timeouts / (successes + timeouts); 0 when none.
+  // Cancelled sessions count in `sessions` but not in any rate.
+  timeoutRate: number;
+  medianSecondsToCapture: number | null;        // over SUCCESS sessions that analysed at least one frame
   timeoutsByReason: Record<TimeoutReason, number>;
-  bySide: { side: Side; sessions: number; timeouts: number }[];
-  byDevice: { deviceClass: string; sessions: number; timeouts: number }[];
-  byConfigVersion: { configVersion: number; sessions: number; timeouts: number; timeoutRate: number }[];
+  bySide: ({ side: Side } & DiagnosticsRateRow)[];
+  byDevice: ({ deviceClass: string } & DiagnosticsRateRow)[];
+  byConfigVersion: ({ configVersion: number } & DiagnosticsRateRow)[];
   captureModes: Record<CaptureMode, number>;
   ocrHandOffs: number;                          // applications with ocr_unreadable = 1
   forcedSessions: number;                       // sessions with forcedFault != null (shown separately)

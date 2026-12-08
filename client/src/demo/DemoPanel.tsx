@@ -74,7 +74,8 @@ export function DemoPanel({ api }: { api?: DemoApi }) {
               <button disabled={busy} onClick={() => void force('GLARE', 2)}>Inject glare x2</button>
             </li>
             <li>
-              Open <Link to={consolePaths.diagnostics}>Scan diagnostics</Link> to see timeout rate and reasons per config version.
+              Open <Link to={`${consolePaths.diagnostics}?includeForced=1`}>Scan diagnostics</Link> to see timeout rate and reasons per config version.
+              The storyline&rsquo;s scans are all forced, so with this link demo (forced) sessions are included (the page hides them by default).
             </li>
           </ol>
         </section>

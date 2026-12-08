@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { SCANNER_PRESETS, type DiagnosticsSummary, type ScannerConfig, type Side, type TimeoutReason } from '@ntupeak/shared';
+import { useSearchParams } from 'react-router';
+import {
+  SCANNER_PRESETS, type DiagnosticsRateRow, type DiagnosticsSummary, type ScannerConfig, type Side, type TimeoutReason,
+} from '@ntupeak/shared';
 import { useConsoleApi } from '../ConsoleContext.tsx';
 import { BarList } from '../components/BarList.tsx';
 import { CAPTURE_MODE_LABELS, TIMEOUT_REASON_LABELS } from '../labels.ts';
@@ -30,7 +33,14 @@ function presetName(c: ScannerConfig): string {
 
 export function Diagnostics() {
   const api = useConsoleApi();
-  const [includeForced, setIncludeForced] = useState(false);
+  // The URL is the source of truth (`?includeForced=1`), so the demo script can link straight to it.
+  const [params, setParams] = useSearchParams();
+  const includeForced = params.get('includeForced') === '1';
+  const setIncludeForced = (on: boolean) => setParams((p) => {
+    const next = new URLSearchParams(p);
+    if (on) next.set('includeForced', '1'); else next.delete('includeForced');
+    return next;
+  }, { replace: true });
   const [data, setData] = useState<DiagnosticsSummary | null>(null);
   const [failed, setFailed] = useState(false);
   const [configs, setConfigs] = useState<ScannerConfig[] | null>(null); // null until loaded (or if the request failed)
@@ -81,14 +91,17 @@ export function Diagnostics() {
 }
 
 function Body({ d, includeForced, versionName }: { d: DiagnosticsSummary; includeForced: boolean; versionName: (n: number) => string }) {
-  // Server rate = timeouts / (successes + timeouts); cancels are not in the denominator.
+  // One definition everywhere (server-computed): timeout rate = timeouts / (successes + timeouts);
+  // cancelled sessions are not in the denominator, for the tiles and every breakdown row alike.
   const decided = d.successes + d.timeouts;
   const rate = (n: number) => `${Math.round(n * 100)}%`;
   const reasons = (Object.keys(REASON_FIXES) as TimeoutReason[]).map((r) => ({
     label: TIMEOUT_REASON_LABELS[r], value: d.timeoutsByReason[r] ?? 0, note: `Fix: ${REASON_FIXES[r]}`,
   }));
-  const rateRow = (label: string, sessions: number, timeouts: number) =>
-    ({ label, value: sessions > 0 ? timeouts / sessions : 0, note: `of ${sessions} session${sessions === 1 ? '' : 's'}` });
+  const rateRow = (label: string, g: DiagnosticsRateRow) => {
+    const n = g.timeouts + g.successes;
+    return { label, value: g.timeoutRate, note: `${g.timeouts} of ${n} finished scan${n === 1 ? '' : 's'}` };
+  };
   const devices = d.byDevice.filter((x) => x.deviceClass !== 'Other').slice(0, TOP_DEVICES);
   const other = d.byDevice.find((x) => x.deviceClass === 'Other');
   return (
@@ -100,6 +113,7 @@ function Body({ d, includeForced, versionName }: { d: DiagnosticsSummary; includ
         <Tile n={d.medianSecondsToCapture == null ? '—' : String(d.medianSecondsToCapture)} l="Median seconds to capture" />
         <Tile n={String(d.ocrHandOffs)} l="OCR hand-offs" />
       </div>
+      <p className="hint">Timeout rate = timeouts ÷ (successes + timeouts); cancelled scans are not counted.</p>
       {d.sessions === 0 ? (
         <p className="empty">No scan sessions yet. Run a scan in the customer app and its report will appear here.</p>
       ) : (
@@ -107,7 +121,7 @@ function Body({ d, includeForced, versionName }: { d: DiagnosticsSummary; includ
           <section className="box">
             <h3>Before / after: timeout rate by scanner settings</h3>
             <BarList caption="Timeout rate by scanner settings version" keepOrder tone="bad" format={rate}
-              rows={d.byConfigVersion.map((v) => ({ label: versionName(v.configVersion), value: v.timeoutRate, note: `timeouts of ${v.sessions} session${v.sessions === 1 ? '' : 's'}` }))} />
+              rows={d.byConfigVersion.map((v) => rateRow(versionName(v.configVersion), v))} />
             {d.byConfigVersion.length === 1 && <p className="hint">Change the scanner settings and run more scans to compare before and after.</p>}
           </section>
           <section className="box">
@@ -118,12 +132,12 @@ function Body({ d, includeForced, versionName }: { d: DiagnosticsSummary; includ
             <section className="box">
               <h3>Timeout rate by side</h3>
               <BarList caption="Timeout rate by card side" tone="bad" format={rate}
-                rows={d.bySide.map((s) => rateRow(SIDE_LABELS[s.side], s.sessions, s.timeouts))} />
+                rows={d.bySide.map((s) => rateRow(SIDE_LABELS[s.side], s))} />
             </section>
             <section className="box">
               <h3>Timeout rate by device</h3>
               <BarList caption="Timeout rate by device class" tone="bad" format={rate}
-                rows={[...devices, ...(other ? [other] : [])].map((x) => rateRow(x.deviceClass, x.sessions, x.timeouts))} />
+                rows={[...devices, ...(other ? [other] : [])].map((x) => rateRow(x.deviceClass, x))} />
             </section>
           </div>
           <section className="box">
