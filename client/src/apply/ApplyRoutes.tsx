@@ -1,7 +1,6 @@
 import type { ReactElement } from 'react';
 import { Navigate, Route, Routes } from 'react-router';
 import { loadSession } from '../api/session.ts';
-import { ApplyPlaceholder } from '../pages/ApplyPlaceholder.tsx';
 import { ConfirmStep } from './pages/ConfirmStep.tsx';
 import { Address } from './pages/Address.tsx';
 import { Consent } from './pages/Consent.tsx';
@@ -21,8 +20,8 @@ import { isStepId, pathOf, STEP_PATH, type StepId } from './steps.ts';
 /** Steps reachable without an application (it is created when the code is verified). */
 const OPEN_STEPS: ReadonlySet<StepId> = new Set(['welcome', 'phone', 'otp']);
 
-/** Built steps; the rest show a placeholder until their task lands. */
-const PAGES: Partial<Record<StepId, () => ReactElement>> = {
+/** The page for each step. */
+const PAGES: Record<StepId, () => ReactElement> = {
   welcome: Welcome, phone: Phone, otp: Otp, consent: Consent, docType: DocType, prepare: Prepare,
   scanFront: () => <ScanStep step="scanFront" side="front" />,
   scanBack: () => <ScanStep step="scanBack" side="back" />,
@@ -48,7 +47,7 @@ export function ApplyRoutes() {
       <Routes>
         {steps.map((step) => {
           const Page = PAGES[step];
-          const page = Page ? <Page /> : <ApplyPlaceholder step={step} />;
+          const page = <Page />;
           return (
             <Route
               key={step}

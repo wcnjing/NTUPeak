@@ -25,6 +25,10 @@ npm run build && npm start
 npx cloudflared tunnel --url http://localhost:3001   # in a second terminal; open the printed https URL on the phone
 ```
 
+### Before exposing via a public tunnel
+
+The demo routes (`/api/demo/*`: forced scanner faults, face-match band, watchlist edits, **reset all data**) and the console staff picker are unauthenticated, and the demo routes are on by default. Anyone with the tunnel URL can use them. To turn the demo routes off, start the server with `DEMO=off` (`DEMO=off npm start`); the /demo panel then reports that demo controls are disabled. Only tunnel mock data, and stop the tunnel when you are done.
+
 ## Demo credentials
 
 - One-time code: `123456` (any Cambodian number, `+855…`).

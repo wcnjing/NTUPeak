@@ -11,9 +11,9 @@ import { Rules } from './pages/Rules.tsx';
 import { Scanner } from './pages/Scanner.tsx';
 import { Watchlist } from './pages/Watchlist.tsx';
 import { Privacy } from './pages/Privacy.tsx';
-import { Placeholder } from './pages/Placeholder.tsx';
+import { NotFound } from './pages/NotFound.tsx';
 
-/** Everything under /console/*. Pages that later tasks build are placeholders for now. */
+/** Everything under /console/*. */
 export function ConsoleRoutes() {
   return (
     <div className="console">
@@ -29,7 +29,7 @@ export function ConsoleRoutes() {
           <Route path="privacy" element={<Privacy />} />
           <Route path="scanner" element={<RequireStaff role="ADMIN"><Scanner /></RequireStaff>} />
           <Route path="rules" element={<RequireStaff role="ADMIN"><Rules /></RequireStaff>} />
-          <Route path="*" element={<Placeholder title="Not found" />} />
+          <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>
     </div>

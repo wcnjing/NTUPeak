@@ -38,6 +38,13 @@ describe('login', () => {
     expect(await screen.findByText(/Signed in as Admin User/)).toBeTruthy();
   });
 
+  it('unknown console page says not found', async () => {
+    saveStaff(REVIEWER);
+    renderConsole('/console/no-such-page');
+    expect(await screen.findByRole('heading', { name: 'Not found' })).toBeTruthy();
+    expect(screen.queryByText(/coming soon/i)).toBeNull();
+  });
+
   it('no staff redirects to login', async () => {
     renderConsole('/console/queue');
     expect(await screen.findByText(/Dara Reviewer/)).toBeTruthy();
