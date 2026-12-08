@@ -34,6 +34,7 @@
 3. **Impossible MRZ dates** (`991340`, `000000`) — field becomes `value: null, confidence: 0`, not a crash or a bogus date. → Task A2 test `invalid date yields null field`.
 4. **Wrong or missing app token / staff id** — `401`, and another applicant's application is never readable. → Task A8 test `token from another application is rejected`; Task A9 test `requires staff header`.
 5. **Oversized or non-image upload** — `413` / `415`, no attempt consumed. → Task A8 test `rejects non-image upload without consuming attempt`.
+6. **Garbage or hostile scan-session reports** (negative numbers, huge durations, unknown reason, extra keys with names in them) — `400`, nothing stored; stored rows never contain the raw user agent. → Task A7a tests `session report validation…`, Task A8 test `invalid session report is 400`.
 
 ---
 
@@ -55,6 +56,7 @@ server/src/rules/engine.ts       evaluate (pure)
 server/src/rules/configStore.ts  getActiveConfig, saveConfig
 server/src/watchlist.ts          matchWatchlist, seedWatchlist
 server/src/ocr/ocrSide.ts        ocrDocumentSide
+server/src/scanner/*.ts          scanner config, scan-session reports, diagnostics, deviceClass (A7a)
 server/src/applications/repo.ts  application + attempt persistence
 server/src/applications/service.ts  recordScan, buildRulesInput, submit
 server/src/routes/apply.ts       customer API
@@ -135,6 +137,67 @@ export const APPROVE_REASONS = ['DOCUMENT_VERIFIED_MANUALLY','WATCHLIST_FALSE_PO
 ```
 
 Actor strings: `customer:<applicationId>`, `system`, `staff:<staffId>`, `demo`.
+
+### Shared type additions (revision 2026-12-08 — timeout focus, spec §1a, §7.1b–d)
+
+A1–A5 are already merged with the types above. Task **A7a** adds the following to `shared/src/types.ts` in one commit (and appends the two new event types to `AuditEventType` and `ALL_EVENT_TYPES`):
+
+```ts
+export type ScanCheck = 'NOT_IN_FRAME' | 'TOO_DARK' | 'TOO_BRIGHT' | 'GLARE' | 'BLUR';
+export const SCAN_CHECK_PRIORITY: ScanCheck[] = ['NOT_IN_FRAME', 'TOO_DARK', 'TOO_BRIGHT', 'GLARE', 'BLUR'];
+export type TimeoutReason = ScanCheck | 'UNSTEADY';
+export const ALL_TIMEOUT_REASONS: TimeoutReason[] = [...SCAN_CHECK_PRIORITY, 'UNSTEADY'];
+export type ScanAction = 'SUCCESS' | 'TIMEOUT' | 'CANCELLED';
+export type CaptureMode = 'AUTO' | 'MANUAL' | 'UPLOAD';
+export type RescanReason = 'MRZ_NOT_FOUND' | 'CHECK_DIGIT_FAILED' | 'LOW_CONFIDENCE';
+
+export interface ScannerConfig {
+  version: number;
+  timeoutSeconds: number;                       // 5–120, default 25
+  timerStart: 'CAMERA_OPEN' | 'FIRST_DETECT';   // default FIRST_DETECT
+  manualCaptureAfterTimeouts: number | null;    // 1–5 or null (= never), default 2
+  showTimeoutReason: boolean;                   // default true
+}
+export const SCANNER_PRESETS: Record<'RECOMMENDED' | 'LEGACY_STYLE', Omit<ScannerConfig, 'version'>> = {
+  RECOMMENDED:  { timeoutSeconds: 25, timerStart: 'FIRST_DETECT', manualCaptureAfterTimeouts: 2,    showTimeoutReason: true },
+  LEGACY_STYLE: { timeoutSeconds: 15, timerStart: 'CAMERA_OPEN',  manualCaptureAfterTimeouts: null, showTimeoutReason: false },
+};
+export interface ScannerSettingsResponse { config: ScannerConfig; forcedFault: ScanCheck | null; }
+
+export interface ScanSessionReport {
+  side: Side;
+  action: ScanAction;
+  captureMode: CaptureMode | null;              // null unless SUCCESS
+  durationMs: number;                           // camera open → end
+  detectedAfterMs: number | null;               // camera open → first card-in-frame frame
+  framesAnalysed: number;
+  checkFailCounts: Record<ScanCheck, number>;   // frames whose first failing check was X
+  timeoutReason: TimeoutReason | null;          // set only when action = TIMEOUT
+  sessionNo: number;                            // 1-based per application+side, counted by client for display; server stores its own count
+  cameraResolution: string | null;              // e.g. "1920x1080"
+  forcedFault: ScanCheck | null;
+  configVersion: number;
+}
+export interface ScanSessionView extends ScanSessionReport { id: number; deviceClass: string; createdAt: string; }
+
+export interface DiagnosticsSummary {
+  sessions: number; successes: number; timeouts: number; cancels: number;
+  timeoutRate: number;                          // timeouts / (successes + timeouts); 0 when none
+  medianSecondsToCapture: number | null;        // over SUCCESS sessions
+  timeoutsByReason: Record<TimeoutReason, number>;
+  bySide: { side: Side; sessions: number; timeouts: number }[];
+  byDevice: { deviceClass: string; sessions: number; timeouts: number }[];
+  byConfigVersion: { configVersion: number; sessions: number; timeouts: number; timeoutRate: number }[];
+  captureModes: Record<CaptureMode, number>;
+  ocrHandOffs: number;                          // applications with ocr_unreadable = 1
+  forcedSessions: number;                       // sessions with forcedFault ≠ null (shown separately)
+}
+```
+
+Changes to existing types (same commit):
+- `ScanResponse` gains `rescanReason: RescanReason | null` (null when `sideStatus` is `OK`).
+- `ApplicationDetail` gains `scanSessions: ScanSessionView[]`.
+- `AuditEventType` / `ALL_EVENT_TYPES` gain `'SCAN_SESSION_ENDED'` and `'SCANNER_CONFIG_CHANGED'`.
 
 ---
 
@@ -340,6 +403,7 @@ Rule definitions (each only when `config.enabled[id]`); "trusted(f)" = field pre
   - `recordScan(db, deps: { ocr: typeof ocrDocumentSide; today: Date }, appId: string, side: Side, image: { bytes: Uint8Array; mime: string }, quality: QualityMetrics): Promise<ScanResponse>`
     - Rejects with `ConflictError` if status ≠ DRAFT, side not valid for document type, or that side already has 3 attempts.
     - Stores image + attempt; merges that side's attempts; `sideStatus` = `OK` if no low-confidence required fields *for that side*, else `HANDED_OFF` when attemptNo = 3, else `NEEDS_RESCAN`. Required fields per side: ID front → `printedName`, `printedDateOfBirth`; ID back and passport page → `REQUIRED_FIELDS`.
+    - `rescanReason` (pure helper `rescanReasonFor(side, merged, lowConfidence)`, revision 2026-12-08): `null` when OK; for back/page, `MRZ_NOT_FOUND` if every MRZ-sourced required field is null, else `CHECK_DIGIT_FAILED` if any required field has `checkDigitValid === false`, else `LOW_CONFIDENCE`; for front, `LOW_CONFIDENCE`. Also returned with `HANDED_OFF` (for the reviewer); the client ignores it there.
     - Audits `SCAN_ATTEMPT` `{side, attemptNo, imageSha256, quality, confidences: {field: number}}`; on HANDED_OFF also `OCR_HANDED_OFF` and sets `ocr_unreadable = 1`.
   - `confirmSide(db, appId, side)` — allowed when the side is `OK` or `HANDED_OFF`; audits `SCAN_CONFIRMED`.
   - `mockFaceScore(db): number` — reads `demo_state.faceBand` (`good`→0.90–0.99, `low`→0.60–0.80, `veryLow`→0.20–0.45; default good), then clears it (applies to the next submission only).
@@ -355,8 +419,48 @@ Rule definitions (each only when `config.enabled[id]`); "trusted(f)" = field pre
   - `demo face band applies to next submission only`
   - `duplicate document number routes to review`
   - `audit payloads for scan contain no field values` (assert payload JSON does not contain `'UT1000001'`)
+  - `rescan reason: no MRZ found` / `rescan reason: bad check digit` / `ok side has null rescan reason`
 - [ ] **Step 2: Run** → FAIL. **Step 3: Implement.** **Step 4: Run** → PASS.
 - [ ] **Step 5: Commit** `feat(server): application scan, handoff and submit flow`
+
+> **Order:** do A7a before A7 — A7 uses `rescanReason` from the updated shared types.
+
+### Task A7a: Scanner config, scan-session reports, diagnostics (revision 2026-12-08)
+
+**Files:**
+- Modify: `shared/src/types.ts` (additions listed under "Shared type additions"), `server/src/db.ts` (migration)
+- Create: `server/src/scanner/configStore.ts`, `server/src/scanner/sessions.ts`, `server/src/scanner/diagnostics.ts`, `server/src/scanner/deviceClass.ts`
+- Test: `server/test/scanner.test.ts`, `shared/test/types.test.ts` (extend if present)
+
+**Interfaces:**
+- DB migration (additive, `IF NOT EXISTS`):
+  - `scanner_configs (version INTEGER PRIMARY KEY, config_json TEXT NOT NULL, created_at TEXT NOT NULL, created_by TEXT NOT NULL)` — seeded with version 1 = `SCANNER_PRESETS.RECOMMENDED` when empty.
+  - `scan_sessions (id INTEGER PRIMARY KEY AUTOINCREMENT, application_id TEXT NOT NULL, side TEXT NOT NULL, action TEXT NOT NULL, capture_mode TEXT, duration_ms INTEGER NOT NULL, detected_after_ms INTEGER, frames_analysed INTEGER NOT NULL, check_fail_counts_json TEXT NOT NULL, timeout_reason TEXT, session_no INTEGER NOT NULL, camera_resolution TEXT, forced_fault TEXT, config_version INTEGER NOT NULL, device_class TEXT NOT NULL, created_at TEXT NOT NULL)`.
+  - `demo_state` gains keys `forcedFault` (a `ScanCheck`) and `forcedFaultRemaining` (integer) — stored as rows in the existing key/value table.
+- `configStore.ts`: `getScannerConfig(db): ScannerConfig`; `saveScannerConfig(db, next: Omit<ScannerConfig,'version'>, staffId, now?): ScannerConfig` — validates (`timeoutSeconds` integer 5–120; `timerStart` enum; `manualCaptureAfterTimeouts` null or integer 1–5; `showTimeoutReason` boolean) else throws `ValidationError`; inserts version+1; audits `SCANNER_CONFIG_CHANGED {fromVersion, toVersion, before, after}` (config values only — not personal).
+- `deviceClass.ts`: `deviceClassFrom(userAgent: string | undefined): string` → `"<OS> · <Browser>"` with OS ∈ Android/iOS/Windows/macOS/Linux/Other and Browser ∈ Chrome/Safari/Firefox/Samsung Internet/Edge/In-app/Other (in-app = UA contains `FBAN`, `FBAV`, `Instagram`, `Line/` or `; wv)`). Never stores the raw UA.
+- `sessions.ts`:
+  - `parseSessionReport(body: unknown): ScanSessionReport` — zod; all numbers non-negative integers; `checkFailCounts` has exactly the 5 `ScanCheck` keys; `timeoutReason` required iff `action = TIMEOUT`; `captureMode` required iff `action = SUCCESS`; `durationMs ≤ 600000`.
+  - `recordScanSession(db, appId, report, deviceClass, now?): { id: number }` — 409 `ConflictError` if application not DRAFT or side invalid for its document type; inserts row; if `report.forcedFault` matches the stored `forcedFault` and remaining > 0, decrements remaining (clears both at 0); audits `SCAN_SESSION_ENDED {side, action, captureMode, durationMs, timeoutReason, sessionNo, configVersion, deviceClass, forcedFault}`.
+  - `getScannerSettings(db): ScannerSettingsResponse` — current config + `forcedFault` if remaining > 0 else null.
+  - `setForcedFault(db, fault: ScanCheck | null, count: number)` — count 1–10; null clears. (Audited by the demo route.)
+  - `listSessions(db, appId): ScanSessionView[]` — oldest first.
+- `diagnostics.ts`: `summarize(rows: ScanSessionView[], ocrHandOffs: number): DiagnosticsSummary` (pure) and `getDiagnostics(db, opts: { includeForced: boolean; fromIso?: string; toIso?: string }): DiagnosticsSummary`. Excludes forced sessions unless `includeForced`, but always fills `forcedSessions`. `byDevice` sorted by sessions desc, top 8 then `"Other"`. Median: middle value (mean of the two middles for even counts) of `durationMs/1000` rounded to 1 decimal.
+
+- [ ] **Step 1: Write failing tests**:
+  - `default scanner config is RECOMMENDED version 1`
+  - `saving scanner config bumps version and audits before/after`
+  - `invalid scanner config rejected` (timeoutSeconds 3, manualCaptureAfterTimeouts 0)
+  - `deviceClass maps Android Chrome, iPhone Safari, Facebook in-app`
+  - `session report validation: TIMEOUT without reason rejected; SUCCESS without captureMode rejected`
+  - `recording a session audits SCAN_SESSION_ENDED without personal data`
+  - `forced fault decrements and clears`
+  - `session after submit is a conflict`
+  - `summarize: timeout rate, reasons, by config version, median` (hand-built rows: v1 → 4 timeouts / 1 success; v2 → 1 timeout / 4 successes)
+  - `forced sessions excluded by default but counted`
+  - `audit chain verifies after config change and sessions`
+- [ ] **Step 2: Run** `npm test -w server -- scanner` → FAIL. **Step 3: Implement.** **Step 4: Run** → PASS; also `npm test -w shared` still PASS.
+- [ ] **Step 5: Commit** `feat(server): scanner settings, scan-session reports and diagnostics`
 
 ### Task A8: Customer API
 
@@ -381,12 +485,14 @@ Rule definitions (each only when `config.enabled[id]`); "trusted(f)" = field pre
 | `POST /api/applications/:id/events` | `{type:'STEP_ENTERED', step: string}` | `204` |
 | `POST /api/applications/:id/submit` | — | `{status, customerMessageKey}` |
 | `GET /api/status/:reference` | — | `{status, customerMessageKey, updatedAt}` |
+| `GET /api/applications/:id/scanner-settings` | — | `ScannerSettingsResponse` (revision 2026-12-08) |
+| `POST /api/applications/:id/scan-sessions` | `ScanSessionReport` | `201 {id}`; `400` invalid report; `409` after submit. Server derives `deviceClass` from `User-Agent`. |
 
 `customerMessageKey`: `status.approved`, `status.inReview`, `status.rejected.underAge`, `status.rejected.expired`, `status.rejected.other` — never reveal watchlist or fraud reasons to the customer. Errors: `{error: string, missing?: string[]}`. `reference` format `PB-` + 6 uppercase alphanumerics.
 
 `main.ts`: `PORT` (default 3001), `DB_PATH` (default `./data/ekyc.sqlite`), seed staff (`rev1` Reviewer "Dara Reviewer", `rev2` Reviewer "Sophea Reviewer", `adm1` Admin "Admin User") and watchlist from `test-documents/out/watchlist-seed.json` if empty; serve `client/dist` statically when present.
 
-- [ ] **Step 1: Write failing tests**: happy path end-to-end with fake OCR (create → consent → type → scans front/back → confirm → selfie → details → submit → `APPROVED`); `wrong otp is 400`; `token from another application is rejected` (401); `rejects changes after submit` (scan, selfie, details, submit again → 409); `rejects non-image upload without consuming attempt` (415, then a valid upload returns `attemptNo: 1`); `rejects >8MB upload` (413); `status endpoint hides watchlist reason` (watchlist case → `status.inReview`).
+- [ ] **Step 1: Write failing tests**: happy path end-to-end with fake OCR (create → consent → type → scans front/back → confirm → selfie → details → submit → `APPROVED`); `wrong otp is 400`; `token from another application is rejected` (401); `rejects changes after submit` (scan, selfie, details, submit again → 409); `rejects non-image upload without consuming attempt` (415, then a valid upload returns `attemptNo: 1`); `rejects >8MB upload` (413); `status endpoint hides watchlist reason` (watchlist case → `status.inReview`); `scanner settings returned with token`; `scan session posted and device class derived from user agent`; `invalid session report is 400`; `scan response carries rescanReason`.
 - [ ] **Step 2: Run** → FAIL. **Step 3: Implement.** **Step 4: Run** → PASS.
 - [ ] **Step 5: Commit** `feat(server): customer API`
 
@@ -412,11 +518,15 @@ Rule definitions (each only when `config.enabled[id]`); "trusted(f)" = field pre
 | `GET /api/console/watchlist` | `WatchlistEntry[]` |
 | `GET /api/console/audit/verify` | `verifyChain` result |
 | `GET /api/console/funnel` | `[{step, entered}]` counts of distinct applications per `STEP_ENTERED` step (for Plan C stretch) |
+| `GET /api/console/scanner-config` / `PUT` (A) | `ScannerConfig` / new `ScannerConfig` (body without `version`); `400` on validation error (revision 2026-12-08) |
+| `GET /api/console/diagnostics?includeForced=true&from=&to=` | `DiagnosticsSummary` |
 | `GET /api/console/retention` / `POST /api/console/purge` (A) | `{rejectedImageRetentionDays: 30}` / `{purgedApplications, purgedImages}`: delete images + personal columns (name fields, phone, address, OCR values) of REJECTED applications older than N days; audits `DATA_PURGED` with counts and IDs only |
 
-Demo routes (no auth; disabled when `DEMO=off`): `POST /api/demo/face-band {band}`, `POST /api/demo/watchlist {fullName, dateOfBirth}`, `DELETE /api/demo/watchlist/:id`, `POST /api/demo/reset` (wipe applications/attempts/images, keep audit chain, re-seed watchlist). Each audits `DEMO_OVERRIDE {action, ...non-personal}`.
+`ApplicationDetail.scanSessions` is filled from `listSessions`. Purge keeps `scan_sessions` rows: they hold no personal data and feed diagnostics.
 
-- [ ] **Step 1: Write failing tests**: `requires staff header`; `queue lists only IN_REVIEW oldest first with masked doc number`; `viewing detail is audited`; `reviewer decision requires valid reason and is audited without note text`; `decision on approved application is 409`; `reviewer cannot change rules (403)`; `admin rule change bumps version`; `audit verify ok after full flow`; `purge removes old rejected images and keeps chain valid`; `demo face-band audited as DEMO_OVERRIDE`; `demo disabled returns 404`.
+Demo routes (no auth; disabled when `DEMO=off`): `POST /api/demo/scanner-fault {fault: ScanCheck | null, count: 1–10}` (revision 2026-12-08), `POST /api/demo/face-band {band}`, `POST /api/demo/watchlist {fullName, dateOfBirth}`, `DELETE /api/demo/watchlist/:id`, `POST /api/demo/reset` (wipe applications/attempts/images, keep audit chain, re-seed watchlist). Each audits `DEMO_OVERRIDE {action, ...non-personal}`.
+
+- [ ] **Step 1: Write failing tests**: `requires staff header`; `queue lists only IN_REVIEW oldest first with masked doc number`; `viewing detail is audited`; `reviewer decision requires valid reason and is audited without note text`; `decision on approved application is 409`; `reviewer cannot change rules (403)`; `admin rule change bumps version`; `audit verify ok after full flow`; `purge removes old rejected images and keeps chain valid`; `demo face-band audited as DEMO_OVERRIDE`; `demo disabled returns 404`; `reviewer cannot change scanner config (403)`; `admin scanner config change bumps version`; `diagnostics excludes forced sessions unless asked`; `demo scanner-fault shows in scanner settings and is audited`; `detail includes scan sessions`.
 - [ ] **Step 2: Run** → FAIL. **Step 3: Implement.** **Step 4: Run** → PASS.
 - [ ] **Step 5: Run whole suite** `npm test` → all PASS.
 - [ ] **Step 6: Commit** `feat(server): reviewer console API, demo controls, retention purge`
