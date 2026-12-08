@@ -2,6 +2,7 @@ import type { ReactElement } from 'react';
 import { Navigate, Route, Routes } from 'react-router';
 import { loadSession } from '../api/session.ts';
 import { ApplyPlaceholder } from '../pages/ApplyPlaceholder.tsx';
+import { ConfirmStep } from './pages/ConfirmStep.tsx';
 import { Consent } from './pages/Consent.tsx';
 import { DocType } from './pages/DocType.tsx';
 import { Otp } from './pages/Otp.tsx';
@@ -9,6 +10,7 @@ import { Phone } from './pages/Phone.tsx';
 import { Prepare } from './pages/Prepare.tsx';
 import { ScanStep } from './pages/ScanStep.tsx';
 import { Welcome } from './pages/Welcome.tsx';
+import { ScanResultsProvider } from './ScanResultsContext.tsx';
 import { isStepId, pathOf, STEP_PATH, type StepId } from './steps.ts';
 
 /** Steps reachable without an application (it is created when the code is verified). */
@@ -20,6 +22,7 @@ const PAGES: Partial<Record<StepId, () => ReactElement>> = {
   scanFront: () => <ScanStep step="scanFront" side="front" />,
   scanBack: () => <ScanStep step="scanBack" side="back" />,
   scanPage: () => <ScanStep step="scanPage" side="page" />,
+  confirm: ConfirmStep,
 };
 
 /** Sends a returning customer to their saved step; unknown/stale steps (or no session) start at welcome. */
@@ -36,19 +39,21 @@ function RequireSession({ children }: { children: ReactElement }) {
 export function ApplyRoutes() {
   const steps = Object.keys(STEP_PATH) as StepId[];
   return (
-    <Routes>
-      {steps.map((step) => {
-        const Page = PAGES[step];
-        const page = Page ? <Page /> : <ApplyPlaceholder step={step} />;
-        return (
-          <Route
-            key={step}
-            path={STEP_PATH[step].replace(/^\/apply\//, '')}
-            element={OPEN_STEPS.has(step) ? page : <RequireSession>{page}</RequireSession>}
-          />
-        );
-      })}
-      <Route path="*" element={<Resume />} />
-    </Routes>
+    <ScanResultsProvider>
+      <Routes>
+        {steps.map((step) => {
+          const Page = PAGES[step];
+          const page = Page ? <Page /> : <ApplyPlaceholder step={step} />;
+          return (
+            <Route
+              key={step}
+              path={STEP_PATH[step].replace(/^\/apply\//, '')}
+              element={OPEN_STEPS.has(step) ? page : <RequireSession>{page}</RequireSession>}
+            />
+          );
+        })}
+        <Route path="*" element={<Resume />} />
+      </Routes>
+    </ScanResultsProvider>
   );
 }

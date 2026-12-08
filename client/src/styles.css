@@ -159,3 +159,21 @@ svg.ic { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wid
 }
 
 @media (prefers-reduced-motion: reduce) { .sw2, .sw2::after { transition: none; } }
+
+/* ===== confirm what we read (mockup "4 · Confirm"): read-only label/value rows ===== */
+.photos .shot-img { display: block; width: 100%; max-height: 220px; object-fit: contain; border-radius: 7px; background: #111; }
+.grp .r.kv { min-height: 52px; }
+.r .k { flex: 1; color: var(--label2); }
+.r .val { text-align: right; min-width: 0; overflow-wrap: anywhere; }
+.r .v1 { font-weight: 500; }
+.r.r-small { min-height: 44px; font-size: .85rem; }
+.r.low .v1 { color: #ffc266; }
+.r.low .chk-note { display: flex; justify-content: flex-end; align-items: center; gap: 4px; color: var(--orange); font-size: .75rem; font-weight: 600; }
+.r.low .chk-note svg.ic { width: 14px; height: 14px; }
+.r.preview .v1 { color: var(--label2); font-weight: 400; }
+section > .hdr { margin-top: 8px; }
+section > .btn-plain { width: auto; margin: -8px 16px 8px; }
+.checking { display: flex; align-items: center; gap: 10px; margin: 0 16px 12px; color: var(--label2); }
+.spinner { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--sep); border-top-color: var(--tint); animation: spin .9s linear infinite; flex: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2.5s; } }

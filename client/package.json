@@ -13,7 +13,8 @@
     "@ntupeak/shared": "*",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
-    "react-router": "^8.5.3"
+    "react-router": "^8.5.3",
+    "tesseract.js": "^7.0.0"
   },
   "devDependencies": {
     "@testing-library/react": "^16.3.3",

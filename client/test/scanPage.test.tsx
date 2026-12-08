@@ -9,6 +9,7 @@ import { createMockApi, type MockApi } from '../src/api/mock.ts';
 import { ApiProvider } from '../src/apply/ApiContext.tsx';
 import { ApplyRoutes } from '../src/apply/ApplyRoutes.tsx';
 import { saveSession, loadSession } from '../src/api/session.ts';
+import { loadScanResults } from '../src/apply/scanResults.ts';
 import { t } from '../src/i18n/t.ts';
 import { ScanPage } from '../src/scan/ScanPage.tsx';
 import { useCamera, type Camera, type CameraState } from '../src/scan/useCamera.ts';
@@ -391,10 +392,12 @@ describe('ScanPage', () => {
     expect(warn).toHaveBeenCalled();
   });
 
-  it('scan step routes the result to confirm with side, response and image', async () => {
+  it('scan step stores the result and shows a rescan on the confirm step', async () => {
     setCamera('denied');
     saveSession({ id: 'app-1', token: 'tok', reference: 'ACC-1', step: 'prepare', docType: 'ID_CARD' });
     const api = apiWith();
+    const rescan: ScanResponse = { ...RESPONSE, sideStatus: 'NEEDS_RESCAN', lowConfidence: ['documentNumber'], rescanReason: 'MRZ_NOT_FOUND' };
+    vi.mocked(api.scan).mockResolvedValue(rescan);
     const createObjectURL = vi.fn(() => 'blob:card');
     const original = URL.createObjectURL;
     URL.createObjectURL = createObjectURL; // jsdom has no object URLs
@@ -415,8 +418,9 @@ describe('ScanPage', () => {
     const file = new File(['png'], 'card.png', { type: 'image/png' });
     fireEvent.change(container.querySelector('input[type=file]')!, { target: { files: [file] } });
     await settle();
-    expect(JSON.parse(screen.getByTestId('state').textContent!)).toEqual({ side: 'back', response: RESPONSE, imageUrl: 'blob:card' });
+    expect(JSON.parse(screen.getByTestId('state').textContent!)).toEqual({ side: 'back' }); // no blob URL in history
     expect(createObjectURL).toHaveBeenCalledWith(file);
+    expect(loadScanResults('app-1')).toEqual({ back: { response: rescan, confirmed: false } });
     URL.createObjectURL = original;
   });
 });
