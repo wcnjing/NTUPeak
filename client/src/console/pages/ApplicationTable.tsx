@@ -15,26 +15,28 @@ export function useList(load: () => Promise<QueueItem[]>, refreshMs?: number) {
   const [items, setItems] = useState<QueueItem[] | null>(null);
   const [failed, setFailed] = useState(false);
   const inFlight = useRef(false);
+  const gen = useRef(0); // bumped on every filter change/unmount; settles from older generations are ignored entirely
   const loadRef = useRef(load);
   loadRef.current = load;
 
   const run = useCallback(() => {
     if (inFlight.current) return;
     inFlight.current = true;
-    const mine = loadRef.current;
-    mine().then(
-      (r) => { if (loadRef.current === mine) { setItems(r); setFailed(false); } },
-      () => { if (loadRef.current === mine) setFailed(true); },
-    ).finally(() => { inFlight.current = false; });
+    const mine = gen.current;
+    loadRef.current().then(
+      (r) => { if (gen.current === mine) { setItems(r); setFailed(false); inFlight.current = false; } },
+      () => { if (gen.current === mine) { setFailed(true); inFlight.current = false; } },
+    );
   }, []);
 
-  // Filter changed: drop the stale result and fetch now (a late result for the old filter is ignored in run).
+  // Filter changed: drop the stale result and fetch now (a late settle from the old filter is ignored via gen, including its in-flight flag).
   useEffect(() => {
+    gen.current++;
     setItems(null); setFailed(false);
     inFlight.current = false;
     run();
     const t = refreshMs ? setInterval(run, refreshMs) : undefined;
-    return () => { if (t) clearInterval(t); inFlight.current = false; };
+    return () => { if (t) clearInterval(t); gen.current++; inFlight.current = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [load, refreshMs, run]);
 

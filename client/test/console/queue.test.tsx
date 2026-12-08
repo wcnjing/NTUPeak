@@ -85,6 +85,38 @@ describe('review queue', () => {
   });
 });
 
+describe('stale requests', () => {
+  const row = (ref: string) => ({ id: ref, reference: ref, status: 'IN_REVIEW' as const, documentType: null, maskedDocumentNumber: null, submittedAt: null, firedRuleIds: [] });
+
+  it('late result for an old filter is ignored', async () => {
+    const pending: Array<(v: ReturnType<typeof row>[]) => void> = [];
+    const queue = vi.fn(() => new Promise<ReturnType<typeof row>[]>((r) => { pending.push(r); }));
+    renderConsole('/console/queue', createMockConsoleApi({ queue }));
+    await waitFor(() => expect(queue).toHaveBeenCalledTimes(1));
+    fireEvent.change(screen.getByLabelText('Filter by rule'), { target: { value: 'WATCHLIST_HIT' } });
+    await waitFor(() => expect(queue).toHaveBeenCalledTimes(2));
+    await act(async () => { pending[1]?.([row('ACC-B')]); });
+    expect(await screen.findByText('ACC-B')).toBeTruthy();
+    await act(async () => { pending[0]?.([row('ACC-A')]); });
+    expect(screen.queryByText('ACC-A')).toBeNull();
+    expect(screen.getByText('ACC-B')).toBeTruthy();
+  });
+
+  it('stale settle does not reopen the in-flight guard', async () => {
+    vi.useFakeTimers();
+    const pending: Array<(v: ReturnType<typeof row>[]) => void> = [];
+    const queue = vi.fn(() => new Promise<ReturnType<typeof row>[]>((r) => { pending.push(r); }));
+    renderConsole('/console/queue', createMockConsoleApi({ queue }));
+    await act(async () => { await vi.advanceTimersByTimeAsync(0); });
+    fireEvent.change(screen.getByLabelText('Filter by rule'), { target: { value: 'WATCHLIST_HIT' } });
+    await act(async () => { await vi.advanceTimersByTimeAsync(0); });
+    expect(queue).toHaveBeenCalledTimes(2);
+    await act(async () => { pending[0]?.([]); await vi.advanceTimersByTimeAsync(0); }); // old one settles; new still pending
+    await act(async () => { await vi.advanceTimersByTimeAsync(15000); });
+    expect(queue).toHaveBeenCalledTimes(2);
+  });
+});
+
 describe('all applications', () => {
   it('status filter calls api and rows show status badge', async () => {
     const applications = vi.fn(createMockConsoleApi().applications);
