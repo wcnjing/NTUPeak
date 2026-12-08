@@ -8,6 +8,12 @@
     "start": "tsx src/index.ts",
     "test": "vitest run --passWithNoTests"
   },
-  "dependencies": { "@ntupeak/shared": "*" },
-  "devDependencies": { "tsx": "^4.19.0", "vitest": "^5.1.2" }
+  "dependencies": {
+    "@ntupeak/shared": "*",
+    "tesseract.js": "^7.0.0"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.0",
+    "vitest": "^5.1.2"
+  }
 }
