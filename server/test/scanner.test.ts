@@ -4,7 +4,7 @@ import type { ScanSessionReport, ScanSessionView } from '@ntupeak/shared';
 import { SCANNER_PRESETS } from '@ntupeak/shared';
 import { openDb, migrate } from '../src/db.js';
 import { listEvents, verifyChain } from '../src/audit.js';
-import { ConflictError, ValidationError } from '../src/errors.js';
+import { ConflictError, NotFoundError, ValidationError } from '../src/errors.js';
 import { getScannerConfig, saveScannerConfig } from '../src/scanner/configStore.js';
 import { deviceClassFrom } from '../src/scanner/deviceClass.js';
 import {
@@ -103,9 +103,9 @@ describe('session reports', () => {
   it('session after submit is a conflict', () => {
     expect(() => recordScanSession(db, 'app2', report(), 'x')).toThrow(ConflictError);
     expect(() => recordScanSession(db, 'app3', report(), 'x')).toThrow(ConflictError);
+    expect(() => recordScanSession(db, 'nope', report(), 'x')).toThrow(NotFoundError);
     expect(() => recordScanSession(db, 'app1', report({ side: 'page' }), 'x')).toThrow(ConflictError);
     expect(() => recordScanSession(db, 'app4', report({ side: 'front' }), 'x')).toThrow(ConflictError);
-    expect(() => recordScanSession(db, 'nope', report(), 'x')).toThrow(ConflictError);
     expect(() => recordScanSession(db, 'app4', report({ side: 'page' }), 'x')).not.toThrow();
   });
 });

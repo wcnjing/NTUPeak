@@ -1,5 +1,5 @@
 // Application flow: official scans (max 3 per side, then hand-off), side confirmation, submission.
-import { randomUUID } from 'node:crypto';
+import { randomBytes, randomInt, randomUUID } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
 import { REQUIRED_FIELDS, lowConfidenceFields, mergeAttempts } from '@ntupeak/shared';
 import type {
@@ -7,7 +7,7 @@ import type {
   ScanResponse, Side, SideStatus,
 } from '@ntupeak/shared';
 import { appendEvent, sha256 } from '../audit.js';
-import { ConflictError } from '../errors.js';
+import { ConflictError, NotFoundError } from '../errors.js';
 import { evaluate } from '../rules/engine.js';
 import { getActiveConfig } from '../rules/configStore.js';
 import { matchWatchlist } from '../watchlist.js';
@@ -67,7 +67,7 @@ export function sideState(db: DatabaseSync, appId: string, side: Side, threshold
 
 function requireDraft(db: DatabaseSync, appId: string): repo.ApplicationRow {
   const app = repo.getApplication(db, appId);
-  if (!app) throw new ConflictError('application not found');
+  if (!app) throw new NotFoundError('application not found');
   if (app.status !== 'DRAFT') throw new ConflictError('application is no longer editable');
   return app;
 }
@@ -159,7 +159,7 @@ function mergedFor(db: DatabaseSync, appId: string): FieldMap {
 /** `overrides.faceScore` replaces the stored score (submit evaluates before anything is written). */
 export function buildRulesInput(db: DatabaseSync, appId: string, overrides: { faceScore?: number } = {}): RulesInput {
   const app = repo.getApplication(db, appId);
-  if (!app) throw new ConflictError('application not found');
+  if (!app) throw new NotFoundError('application not found');
   const config = getActiveConfig(db);
   const merged = mergedFor(db, appId);
 
@@ -232,4 +232,112 @@ export async function submit(
     payload: { outcome: decision.outcome, configVersion: decision.configVersion, firedRuleIds: decision.firedRules.map((r) => r.ruleId) },
   });
   return { status, decision };
+}
+
+// ---- customer journey steps (before scanning, and after) ----
+
+const REFERENCE_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+const newReference = () =>
+  'PB-' + Array.from({ length: 6 }, () => REFERENCE_ALPHABET[randomInt(REFERENCE_ALPHABET.length)]).join('');
+
+/** New DRAFT application. The phone is stored on the application only, never audited. */
+export function createApplication(
+  db: DatabaseSync, phone: string, now?: () => string,
+): { id: string; reference: string; token: string } {
+  const id = randomUUID();
+  const token = randomBytes(32).toString('hex');
+  const createdAt = nowIso({ now });
+  for (let tries = 0; ; tries++) {
+    const reference = newReference();
+    try {
+      repo.insertApplication(db, { id, reference, token, phone, createdAt });
+    } catch (err) {
+      // Reference collision (UNIQUE); retry a few times with a fresh one.
+      if (tries < 5 && repo.getApplicationByReference(db, reference)) continue;
+      throw err;
+    }
+    appendEvent(db, { actor: customer(id), applicationId: id, type: 'APPLICATION_CREATED', payload: {} }, now);
+    return { id, reference, token };
+  }
+}
+
+/** Repeat consents are no-ops. */
+export function giveConsent(db: DatabaseSync, appId: string, now?: () => string): void {
+  requireDraft(db, appId);
+  if (!repo.setConsent(db, appId, nowIso({ now }))) return;
+  appendEvent(db, { actor: customer(appId), applicationId: appId, type: 'CONSENT_GIVEN', payload: {} }, now);
+}
+
+/** The document type is fixed once any scan exists. */
+export function chooseDocumentType(db: DatabaseSync, appId: string, documentType: DocumentType): void {
+  requireDraft(db, appId);
+  if (repo.countAllAttempts(db, appId) > 0) throw new ConflictError('document type cannot change after scanning');
+  repo.setDocumentType(db, appId, documentType);
+  appendEvent(db, { actor: customer(appId), applicationId: appId, type: 'DOCUMENT_TYPE_CHOSEN', payload: { documentType } });
+}
+
+/** Stores the selfie, replacing any earlier one. */
+export function saveSelfie(
+  db: DatabaseSync, appId: string, image: { bytes: Uint8Array; mime: string }, now?: () => string,
+): void {
+  requireDraft(db, appId);
+  const imageSha256 = sha256(image.bytes);
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    repo.deleteSelfies(db, appId);
+    repo.insertImage(db, {
+      id: randomUUID(), applicationId: appId, kind: 'SELFIE', side: null, mime: image.mime, bytes: image.bytes,
+      sha256: imageSha256, createdAt: nowIso({ now }),
+    });
+    db.exec('COMMIT');
+  } catch (err) {
+    db.exec('ROLLBACK');
+    throw err;
+  }
+  appendEvent(db, { actor: customer(appId), applicationId: appId, type: 'SELFIE_CAPTURED', payload: { imageSha256 } }, now);
+}
+
+/** Address, occupation and purpose; values are already validated by the caller. Nothing of them is audited. */
+export function saveDetails(
+  db: DatabaseSync, appId: string, d: { address: string; occupation: string; purpose: string },
+): void {
+  requireDraft(db, appId);
+  repo.setDetails(db, appId, d);
+  appendEvent(db, { actor: customer(appId), applicationId: appId, type: 'DETAILS_SAVED', payload: {} });
+}
+
+/** Funnel tracking; allowed in any status (the status screen is a step too). */
+export function recordStepEntered(db: DatabaseSync, appId: string, step: string): void {
+  if (!repo.getApplication(db, appId)) throw new NotFoundError('application not found');
+  appendEvent(db, { actor: customer(appId), applicationId: appId, type: 'STEP_ENTERED', payload: { step } });
+}
+
+export type CustomerMessageKey =
+  | 'status.approved' | 'status.inReview' | 'status.rejected.underAge' | 'status.rejected.expired' | 'status.rejected.other';
+
+/**
+ * What the customer is told. Only the rules engine's own age/expiry rejections get a specific key;
+ * everything else (watchlist, fraud, reviewer rejections) stays generic.
+ */
+export function customerMessageKey(status: AppStatus, decision: Decision | null): CustomerMessageKey {
+  if (status === 'APPROVED') return 'status.approved';
+  if (status !== 'REJECTED') return 'status.inReview';
+  const rejectedBy = (id: string) => decision?.firedRules.some((r) => r.ruleId === id && r.outcome === 'REJECT') ?? false;
+  if (decision?.outcome === 'REJECT') {
+    if (rejectedBy('UNDER_AGE')) return 'status.rejected.underAge';
+    if (rejectedBy('DOC_EXPIRED')) return 'status.rejected.expired';
+  }
+  return 'status.rejected.other';
+}
+
+export function statusByReference(
+  db: DatabaseSync, reference: string,
+): { status: AppStatus; customerMessageKey: CustomerMessageKey; updatedAt: string } {
+  const app = repo.getApplicationByReference(db, reference);
+  if (!app) throw new NotFoundError('application not found');
+  return {
+    status: app.status,
+    customerMessageKey: customerMessageKey(app.status, app.decision ? (JSON.parse(app.decision) as Decision) : null),
+    updatedAt: app.reviewer_decided_at ?? app.submitted_at ?? app.created_at,
+  };
 }

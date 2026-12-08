@@ -16,6 +16,7 @@ export interface ApplicationRow {
   consent_at: string | null;
   created_at: string;
   submitted_at: string | null;
+  reviewer_decided_at: string | null;
 }
 
 export interface AttemptRow {
@@ -103,4 +104,46 @@ export function markSubmitted(db: DatabaseSync, applicationId: string, faceScore
 
 export function storeDecision(db: DatabaseSync, applicationId: string, status: AppStatus, decisionJson: string): void {
   db.prepare('UPDATE applications SET status = ?, decision = ? WHERE id = ?').run(status, decisionJson, applicationId);
+}
+
+// ---- customer journey steps ----
+
+export function insertApplication(
+  db: DatabaseSync, a: { id: string; reference: string; token: string; phone: string; createdAt: string },
+): void {
+  db.prepare('INSERT INTO applications (id, reference, token, phone, created_at) VALUES (?,?,?,?,?)')
+    .run(a.id, a.reference, a.token, a.phone, a.createdAt);
+}
+
+export function getApplicationByReference(db: DatabaseSync, reference: string): ApplicationRow | undefined {
+  return db.prepare('SELECT * FROM applications WHERE reference = ?').get(reference) as ApplicationRow | undefined;
+}
+
+export function getToken(db: DatabaseSync, id: string): string | undefined {
+  const r = db.prepare('SELECT token FROM applications WHERE id = ?').get(id) as { token: string } | undefined;
+  return r?.token;
+}
+
+/** Returns false if consent was already recorded. */
+export function setConsent(db: DatabaseSync, id: string, at: string): boolean {
+  const info = db.prepare('UPDATE applications SET consent_at = ? WHERE id = ? AND consent_at IS NULL').run(at, id);
+  return Number(info.changes) > 0;
+}
+
+export function setDocumentType(db: DatabaseSync, id: string, documentType: DocumentType): void {
+  db.prepare('UPDATE applications SET document_type = ? WHERE id = ?').run(documentType, id);
+}
+
+export function countAllAttempts(db: DatabaseSync, applicationId: string): number {
+  const r = db.prepare('SELECT COUNT(*) AS n FROM scan_attempts WHERE application_id = ?').get(applicationId) as { n: number };
+  return r.n;
+}
+
+export function deleteSelfies(db: DatabaseSync, applicationId: string): void {
+  db.prepare("DELETE FROM images WHERE application_id = ? AND kind = 'SELFIE'").run(applicationId);
+}
+
+export function setDetails(db: DatabaseSync, id: string, d: { address: string; occupation: string; purpose: string }): void {
+  db.prepare('UPDATE applications SET address = ?, occupation = ?, purpose = ? WHERE id = ?')
+    .run(d.address, d.occupation, d.purpose, id);
 }

@@ -4,7 +4,7 @@ import type {
   CaptureMode, ScanAction, ScanCheck, ScanSessionReport, ScanSessionView, ScannerSettingsResponse, Side, TimeoutReason,
 } from '@ntupeak/shared';
 import { appendEvent } from '../audit.js';
-import { ConflictError, ValidationError } from '../errors.js';
+import { ConflictError, NotFoundError, ValidationError } from '../errors.js';
 import { getScannerConfig } from './configStore.js';
 
 const SIDES: Side[] = ['front', 'back', 'page'];
@@ -102,7 +102,7 @@ export function recordScanSession(
 ): { id: number } {
   const app = db.prepare('SELECT status, document_type FROM applications WHERE id = ?').get(appId) as
     { status: string; document_type: string | null } | undefined;
-  if (!app) throw new ConflictError('application not found');
+  if (!app) throw new NotFoundError('application not found');
   if (app.status !== 'DRAFT') throw new ConflictError('application is no longer a draft');
   if (app.document_type === null) throw new ConflictError('document type not chosen');
   const valid: Side[] = app.document_type === 'PASSPORT' ? ['page'] : ['front', 'back'];

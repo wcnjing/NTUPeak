@@ -3,7 +3,7 @@ import type { DatabaseSync } from 'node:sqlite';
 import type { DocumentType, FieldMap, QualityMetrics, ReadField } from '@ntupeak/shared';
 import { openDb, migrate } from '../src/db.js';
 import { listEvents, verifyChain } from '../src/audit.js';
-import { ConflictError } from '../src/errors.js';
+import { ConflictError, NotFoundError } from '../src/errors.js';
 import { saveConfig, getActiveConfig } from '../src/rules/configStore.js';
 import {
   requiredSides, recordScan, confirmSide, buildRulesInput, submit, rescanReasonFor, type ServiceDeps,
@@ -105,14 +105,16 @@ describe('recordScan', () => {
     expect(n.n).toBe(3);
   });
 
-  it('other conflicts: not DRAFT, wrong side for document type, no document type, unknown app', async () => {
+  it('other conflicts: not DRAFT, wrong side for document type, no document type; unknown app is not found', async () => {
     const submitted = createApp('ID_CARD', 'SUBMITTED');
     await expect(recordScan(db, deps([goodFront()]), submitted, 'front', img(), quality)).rejects.toBeInstanceOf(ConflictError);
     const passport = createApp('PASSPORT');
     await expect(recordScan(db, deps([goodFront()]), passport, 'front', img(), quality)).rejects.toBeInstanceOf(ConflictError);
     const noType = createApp(null);
     await expect(recordScan(db, deps([goodFront()]), noType, 'page', img(), quality)).rejects.toBeInstanceOf(ConflictError);
-    await expect(recordScan(db, deps([goodFront()]), 'nope', 'front', img(), quality)).rejects.toBeInstanceOf(ConflictError);
+    await expect(recordScan(db, deps([goodFront()]), 'nope', 'front', img(), quality)).rejects.toBeInstanceOf(NotFoundError);
+    expect(() => confirmSide(db, 'nope', 'front')).toThrow(NotFoundError);
+    await expect(submit(db, deps([]), 'nope')).rejects.toBeInstanceOf(NotFoundError);
   });
 
   it('rescan keeps best value per field', async () => {
