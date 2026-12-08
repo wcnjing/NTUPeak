@@ -1,0 +1,106 @@
+import { describe, expect, it } from 'vitest';
+import type { ScanCheck, ScannerConfig } from '@ntupeak/shared';
+import { createScanSession, timeoutReasonFrom } from '../src/scan/scanSession';
+
+const cfg = (over: Partial<ScannerConfig> = {}): ScannerConfig => ({
+  version: 3, timeoutSeconds: 10, timerStart: 'FIRST_DETECT', manualCaptureAfterTimeouts: 2, showTimeoutReason: true, ...over,
+});
+const mk = (c: ScannerConfig, forcedFault: ScanCheck | null = null) =>
+  createScanSession({ side: 'front', config: c, forcedFault, sessionNo: 2, openedAtMs: 1000 });
+
+describe('scanSession', () => {
+  it('FIRST_DETECT timer does not run while card not in frame', () => {
+    const s = mk(cfg());
+    for (let t = 1000; t <= 60000; t += 200) expect(s.onFrame('NOT_IN_FRAME', t)).toBe('WAIT');
+    expect(s.onFrame('BLUR', 61000)).toBe('WAIT'); // timer starts here
+    expect(s.onFrame('BLUR', 70999)).toBe('WAIT');
+    expect(s.onFrame('BLUR', 71000)).toBe('TIMEOUT');
+  });
+
+  it('CAMERA_OPEN timer times out with card never shown → NOT_IN_FRAME', () => {
+    const s = mk(cfg({ timerStart: 'CAMERA_OPEN' }));
+    expect(s.onFrame('NOT_IN_FRAME', 5000)).toBe('WAIT');
+    expect(s.onFrame('NOT_IN_FRAME', 11000)).toBe('TIMEOUT');
+    const r = s.finish('TIMEOUT', null, 11000, '1280x720');
+    expect(r.timeoutReason).toBe('NOT_IN_FRAME');
+    expect(r.detectedAfterMs).toBeNull();
+    expect(r.durationMs).toBe(10000);
+    expect(r.checkFailCounts.NOT_IN_FRAME).toBe(2);
+    expect(r.configVersion).toBe(3);
+    expect(r.sessionNo).toBe(2);
+    expect(r.cameraResolution).toBe('1280x720');
+  });
+
+  it('glare-dominated session times out with GLARE', () => {
+    const s = mk(cfg({ timerStart: 'CAMERA_OPEN' }));
+    s.onFrame('NOT_IN_FRAME', 1000);
+    for (let t = 2000; t < 8000; t += 500) s.onFrame('GLARE', t);
+    s.onFrame('BLUR', 8500);
+    expect(s.onFrame('GLARE', 11000)).toBe('TIMEOUT');
+    const r = s.finish('TIMEOUT', null, 11000, null);
+    expect(r.timeoutReason).toBe('GLARE');
+    expect(r.detectedAfterMs).toBe(1000);
+    expect(r.captureMode).toBeNull();
+  });
+
+  it('mostly passing but never steady → UNSTEADY', () => {
+    const s = mk(cfg({ timerStart: 'CAMERA_OPEN' }));
+    let out = 'WAIT';
+    for (let i = 0; i < 20 && out === 'WAIT'; i++) {
+      // pass frames are broken up every 600 ms so auto-capture never completes
+      out = s.onFrame(i % 2 === 1 ? 'BLUR' : null, 1000 + i * 600);
+    }
+    expect(out).toBe('TIMEOUT');
+    expect(s.finish('TIMEOUT', null, 12000, null).timeoutReason).toBe('UNSTEADY');
+  });
+
+  it('tie broken by priority', () => {
+    expect(timeoutReasonFrom({ NOT_IN_FRAME: 0, TOO_DARK: 0, TOO_BRIGHT: 3, GLARE: 3, BLUR: 3 }, 0, 9)).toBe('TOO_BRIGHT');
+    expect(timeoutReasonFrom({ NOT_IN_FRAME: 0, TOO_DARK: 0, TOO_BRIGHT: 0, GLARE: 0, BLUR: 0 }, 0, 0)).toBe('NOT_IN_FRAME');
+    expect(timeoutReasonFrom({ NOT_IN_FRAME: 0, TOO_DARK: 0, TOO_BRIGHT: 0, GLARE: 7, BLUR: 0 }, 3, 10)).toBe('UNSTEADY');
+    expect(timeoutReasonFrom({ NOT_IN_FRAME: 0, TOO_DARK: 0, TOO_BRIGHT: 0, GLARE: 7, BLUR: 0 }, 2, 9)).toBe('GLARE');
+  });
+
+  it('forced fault overrides passing frames', () => {
+    const s = mk(cfg({ timerStart: 'CAMERA_OPEN' }), 'TOO_DARK');
+    for (let t = 1000; t < 11000; t += 500) expect(s.onFrame(null, t)).toBe('WAIT');
+    expect(s.onFrame(null, 11000)).toBe('TIMEOUT');
+    const r = s.finish('TIMEOUT', null, 11000, null);
+    expect(r.timeoutReason).toBe('TOO_DARK');
+    expect(r.forcedFault).toBe('TOO_DARK');
+  });
+
+  it('capture on deadline frame wins over timeout', () => {
+    const s = mk(cfg({ timerStart: 'CAMERA_OPEN', timeoutSeconds: 5 }));
+    expect(s.onFrame(null, 5000)).toBe('WAIT'); // hold begins
+    expect(s.onFrame(null, 6000)).toBe('CAPTURE'); // deadline (1000+5000=6000) and hold complete same frame
+    const r = s.finish('SUCCESS', 'AUTO', 6000, null);
+    expect(r.action).toBe('SUCCESS');
+    expect(r.timeoutReason).toBeNull();
+    expect(r.captureMode).toBe('AUTO');
+  });
+
+  it('frames after end are ignored', () => {
+    const s = mk(cfg({ timerStart: 'CAMERA_OPEN' }));
+    expect(s.onFrame('BLUR', 20000)).toBe('TIMEOUT');
+    expect(s.ended).toBe(true);
+    expect(s.onFrame('BLUR', 21000)).toBe('WAIT');
+    expect(s.finish('TIMEOUT', null, 21000, null).checkFailCounts.BLUR).toBe(1);
+  });
+
+  it('finish twice throws', () => {
+    const s = mk(cfg());
+    s.finish('CANCELLED', null, 2000, null);
+    expect(() => s.finish('CANCELLED', null, 3000, null)).toThrow();
+  });
+
+  it('report has no timeoutReason on success', () => {
+    const s = mk(cfg());
+    s.onFrame(null, 1000);
+    const r = s.finish('SUCCESS', 'AUTO', 2000, '640x480');
+    expect(r.timeoutReason).toBeNull();
+    expect(r.captureMode).toBe('AUTO');
+    expect(r.detectedAfterMs).toBe(0);
+    expect(r.framesAnalysed).toBe(1);
+  });
+});
