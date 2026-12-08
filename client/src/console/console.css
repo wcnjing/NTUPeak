@@ -112,3 +112,17 @@
 .console table.barlist td.note { color: var(--muted); }
 .console .hint, .console .foot { color: var(--muted); font-size: 13px; }
 .console .toggle { cursor: pointer; }
+
+/* Admin settings */
+.console .settings .box { max-width: 760px; }
+.console .rule-list { list-style: none; margin: 0; padding: 0; }
+.console .rule-list li { padding: 6px 0; border-bottom: 1px solid #eef0f3; }
+.console .setting-field { margin: 0 0 14px; padding: 0; border: 0; }
+.console .setting-field input[type='number'], .console .setting-field select { display: block; margin-top: 4px; font: inherit; padding: 4px 6px; width: 140px; }
+.console .setting-field .radio { display: block; margin: 2px 0; }
+.console .setting-field legend { padding: 0; font-weight: 400; }
+.console .regula { color: var(--muted); font-size: 12px; }
+.console .regula code { font-size: 12px; }
+.console .presets { margin: 0 0 14px; }
+.console .save-bar { margin: 8px 0 24px; }
+.console .diff { padding-left: 18px; }
