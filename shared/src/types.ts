@@ -132,8 +132,9 @@ export const APPROVE_REASONS = ['DOCUMENT_VERIFIED_MANUALLY', 'WATCHLIST_FALSE_P
 
 export type ScanCheck = 'NOT_IN_FRAME' | 'TOO_DARK' | 'TOO_BRIGHT' | 'GLARE' | 'BLUR';
 export const SCAN_CHECK_PRIORITY: ScanCheck[] = ['NOT_IN_FRAME', 'TOO_DARK', 'TOO_BRIGHT', 'GLARE', 'BLUR'];
-export type TimeoutReason = ScanCheck | 'UNSTEADY';
-export const ALL_TIMEOUT_REASONS: TimeoutReason[] = [...SCAN_CHECK_PRIORITY, 'UNSTEADY'];
+/** UNSTEADY: the picture kept passing but never long enough; TEXT_UNREADABLE: it passed, but the text could not be read. */
+export type TimeoutReason = ScanCheck | 'UNSTEADY' | 'TEXT_UNREADABLE';
+export const ALL_TIMEOUT_REASONS: TimeoutReason[] = [...SCAN_CHECK_PRIORITY, 'UNSTEADY', 'TEXT_UNREADABLE'];
 export type ScanAction = 'SUCCESS' | 'TIMEOUT' | 'CANCELLED';
 export type CaptureMode = 'AUTO' | 'MANUAL' | 'UPLOAD';
 export type RescanReason = 'MRZ_NOT_FOUND' | 'CHECK_DIGIT_FAILED' | 'LOW_CONFIDENCE';

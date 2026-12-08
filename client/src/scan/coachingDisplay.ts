@@ -1,7 +1,7 @@
 import type { CoachingKey } from './coaching';
 
 /** What the frame shows: white corners (looking), orange (adjust), green (hold / done). */
-export type ScanVisual = 'looking' | 'adjust' | 'hold' | 'done';
+export type ScanVisual = 'looking' | 'adjust' | 'hold' | 'reading' | 'done';
 
 export interface CoachingDisplay {
   /** Feed the current frame's coaching key (null = all checks pass); returns the message to show (null = none). */
@@ -42,7 +42,7 @@ export function createCoachingDisplay({ showAfterMs = 600, minShowMs = 1200 }: {
 /** Consecutive passing ticks (200 ms apart) before the frame turns green: one stray pass frame is not a hold. */
 export const HOLD_ENTER_TICKS = 2;
 
-export interface CoachingView { visual: Exclude<ScanVisual, 'done'>; coachKey: CoachingKey | null }
+export interface CoachingView { visual: Exclude<ScanVisual, 'done' | 'reading'>; coachKey: CoachingKey | null }
 
 /**
  * Stable frame state (corner colour + pill) from per-frame coaching keys, so alternating pass/fail

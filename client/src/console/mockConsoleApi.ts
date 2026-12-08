@@ -44,7 +44,7 @@ export const MOCK_DIAGNOSTICS: DiagnosticsSummary = {
   sessions: 186, successes: 118, timeouts: 52, cancels: 16,
   timeoutRate: 52 / 170,
   medianSecondsToCapture: 9.4,
-  timeoutsByReason: { NOT_IN_FRAME: 12, TOO_DARK: 5, TOO_BRIGHT: 1, GLARE: 22, BLUR: 4, UNSTEADY: 8 },
+  timeoutsByReason: { NOT_IN_FRAME: 12, TOO_DARK: 5, TOO_BRIGHT: 1, GLARE: 22, BLUR: 4, UNSTEADY: 8, TEXT_UNREADABLE: 6 },
   bySide: [
     { side: 'back', sessions: 100, timeouts: 34, successes: 58, timeoutRate: 34 / 92 },
     { side: 'front', sessions: 86, timeouts: 18, successes: 60, timeoutRate: 18 / 78 },

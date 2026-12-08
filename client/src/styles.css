@@ -122,12 +122,12 @@ svg.ic { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wid
 .frame .bl { left: 0; bottom: 0; border-bottom-width: 4px; border-left-width: 4px; border-bottom-left-radius: 14px; }
 .frame .br { right: 0; bottom: 0; border-bottom-width: 4px; border-right-width: 4px; border-bottom-right-radius: 14px; }
 .cam[data-state=adjust] .frame { --gc: var(--orange); }
-.cam[data-state=hold] .frame, .cam[data-state=done] .frame { --gc: var(--green); }
+.cam[data-state=hold] .frame, .cam[data-state=reading] .frame, .cam[data-state=done] .frame { --gc: var(--green); }
 .frame svg.trace { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .frame svg.trace rect { fill: none; stroke: var(--green); stroke-width: 2; stroke-dasharray: 100; stroke-dashoffset: 100; opacity: 0; }
-/* green appears HOLD_ENTER_TICKS (2 × 200 ms) after the first passing frame, so the trace takes the remaining 0.8 s of the 1 s hold */
+/* green appears HOLD_ENTER_TICKS (2 × 200 ms) after the first passing frame, so the trace takes the remaining 0.8 s of the 1 s hold; then the text is read (data-state=reading) */
 .cam[data-state=hold] .frame svg.trace rect { opacity: 1; animation: trace .8s linear forwards; }
-.cam[data-state=done] .frame svg.trace rect { opacity: 1; stroke-dashoffset: 0; }
+.cam[data-state=reading] .frame svg.trace rect, .cam[data-state=done] .frame svg.trace rect { opacity: 1; stroke-dashoffset: 0; }
 @keyframes trace { to { stroke-dashoffset: 0; } }
 .pill { position: absolute; left: 50%; top: -14px; transform: translate(-50%, -100%); white-space: nowrap; color: #fff; border-radius: 999px; padding: 6px 16px 6px 6px; font-weight: 600; font-size: .9rem;
   background: rgba(30, 30, 32, .55); -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6); }
@@ -136,7 +136,7 @@ svg.ic { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wid
 .pill .dot { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .16); transition: background .3s; }
 .pill .dot svg.ic { width: 16px; height: 16px; stroke-width: 2.4; }
 .cam[data-state=adjust] .pill .dot { background: var(--orange); color: #1b1b1b; }
-.cam[data-state=hold] .pill .dot, .cam[data-state=done] .pill .dot { background: var(--green); color: #0d2a18; }
+.cam[data-state=hold] .pill .dot, .cam[data-state=reading] .pill .dot, .cam[data-state=done] .pill .dot { background: var(--green); color: #0d2a18; }
 .sub2 { margin: 22px 0 0; text-align: center; font-size: .85rem; color: rgba(255, 255, 255, .8); text-shadow: 0 1px 2px rgba(0, 0, 0, .6); }
 .endbar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; height: 3px; background: rgba(255, 255, 255, .12); }
 .endbar i { display: block; height: 100%; background: rgba(255, 255, 255, .55); transition: width .2s linear; }

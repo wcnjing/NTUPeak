@@ -1,7 +1,8 @@
 import { SCAN_CHECK_PRIORITY, type QualityMetrics, type ScanCheck } from '@ntupeak/shared';
 import { DEFAULT_THRESHOLDS, type Thresholds } from './thresholds';
 
-export type CoachingKey = 'coach.notInFrame' | 'coach.tooDark' | 'coach.tooBright' | 'coach.glare' | 'coach.blur';
+/** coach.text is not a frame check: it follows a failed text read (see useScanSession). */
+export type CoachingKey = 'coach.notInFrame' | 'coach.tooDark' | 'coach.tooBright' | 'coach.glare' | 'coach.blur' | 'coach.text';
 
 const COACHING: Record<ScanCheck, CoachingKey> = {
   NOT_IN_FRAME: 'coach.notInFrame',

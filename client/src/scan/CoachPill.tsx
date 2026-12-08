@@ -12,6 +12,7 @@ const COACH_ICON: Record<CoachingKey, () => ReactElement> = {
   'coach.tooBright': IconSun,
   'coach.glare': IconSun,
   'coach.blur': IconHand,
+  'coach.text': IconFrame,
 };
 
 /** Frosted label above the guide frame: icon + short phrase, so colour never carries meaning alone. */
@@ -20,6 +21,7 @@ export function CoachPill({ visual, coachKey }: { visual: ScanVisual; coachKey: 
   let text = t('scan.looking');
   if (visual === 'done') { Icon = IconCheck; text = t('scan.gotIt'); }
   else if (visual === 'hold') { Icon = IconHand; text = t('scan.hold'); }
+  else if (visual === 'reading') { Icon = IconFrame; text = t('scan.reading'); }
   else if (visual === 'adjust' && coachKey) { Icon = COACH_ICON[coachKey]; text = t(coachKey); }
   return (
     <div className="pill" role="status" aria-live="polite">

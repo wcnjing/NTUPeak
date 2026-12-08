@@ -55,6 +55,7 @@ export const TIMEOUT_REASON_LABELS: Record<TimeoutReason, string> = {
   GLARE: 'Glare',
   BLUR: 'Blurry',
   UNSTEADY: 'Never steady',
+  TEXT_UNREADABLE: "Text couldn't be read",
 };
 
 export const CAPTURE_MODE_LABELS: Record<CaptureMode, string> = {

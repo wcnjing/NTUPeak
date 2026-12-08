@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState, type ChangeEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { useNavigate } from 'react-router';
 import type { QualityMetrics, ScanResponse, Side } from '@ntupeak/shared';
 import { useApi } from '../apply/ApiContext.tsx';
@@ -9,6 +9,7 @@ import { IconTile } from '../ui/IconTile.tsx';
 import { InlineError } from '../ui/InlineError.tsx';
 import { CoachPill } from './CoachPill.tsx';
 import { GUIDE_RATIO, guideInFrame, type GuideLayout } from './guide.ts';
+import { warmTextReader } from './previewOcr.ts';
 import { TimeoutSheet } from './TimeoutSheet.tsx';
 import { useCamera } from './useCamera.ts';
 import { useScanSession } from './useScanSession.ts';
@@ -41,6 +42,9 @@ export function ScanPage({ side, onResult, lastResponse = null }: {
   const [upload, setUpload] = useState<Upload>('idle');
   const pending = useRef<{ image: Blob; quality: QualityMetrics } | null>(null);
   const inFlight = useRef(false); // from capture/upload start until the request settles
+
+  // Load the OCR engine while the user lines up the card, so the first text check doesn't wait for it.
+  useEffect(() => { if (camera.state === 'ready') warmTextReader(side); }, [camera.state, side]);
 
   const guideFor = useCallback((w: number, h: number) => {
     const v = camera.videoRef.current?.getBoundingClientRect();
@@ -76,11 +80,12 @@ export function ScanPage({ side, onResult, lastResponse = null }: {
     return true;
   };
 
-  const captureAndSend = useCallback(async (quality: QualityMetrics | null) => {
+  /** Sends `image` (an auto-capture's still that was already read) or a fresh capture (manual photo). */
+  const captureAndSend = useCallback(async (quality: QualityMetrics | null, image?: Blob) => {
     navigator.vibrate?.(50);
     setUpload('sending');
     try {
-      pending.current = { image: await camera.capture(), quality: quality ?? UNMEASURED };
+      pending.current = { image: image ?? await camera.capture(), quality: quality ?? UNMEASURED };
     } catch {
       inFlight.current = false;
       setUpload('failed'); // nothing captured: "Send again" goes back to scanning
@@ -91,7 +96,7 @@ export function ScanPage({ side, onResult, lastResponse = null }: {
 
   const scan = useScanSession({
     side, camera, guideFor,
-    onCaptured: (q) => { if (claim()) void captureAndSend(q); },
+    onCaptured: (q, image) => { if (claim()) void captureAndSend(q, image); },
   });
 
   const takeManual = () => { if (claim()) void captureAndSend(scan.finishSuccess('MANUAL')); };

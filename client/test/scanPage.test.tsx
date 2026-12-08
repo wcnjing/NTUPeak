@@ -14,9 +14,11 @@ import { t } from '../src/i18n/t.ts';
 import { ScanPage } from '../src/scan/ScanPage.tsx';
 import { useCamera, type Camera, type CameraState } from '../src/scan/useCamera.ts';
 import { measureQuality } from '../src/scan/quality.ts';
+import { textReadable } from '../src/scan/previewOcr.ts';
 
 vi.mock('../src/scan/useCamera.ts', () => ({ useCamera: vi.fn() }));
 vi.mock('../src/scan/quality.ts', () => ({ measureQuality: vi.fn() }));
+vi.mock('../src/scan/previewOcr.ts', () => ({ textReadable: vi.fn(async () => true), warmTextReader: vi.fn() }));
 
 const PASS: QualityMetrics = { luminance: 128, glareRatio: 0, blurVariance: 500, cardInFrame: true };
 const DARK: QualityMetrics = { ...PASS, luminance: 20 };
@@ -74,6 +76,7 @@ beforeEach(() => {
   vi.mocked(useCamera).mockImplementation(() => cam);
   setCamera('ready');
   setQuality(PASS);
+  vi.mocked(textReadable).mockReset().mockResolvedValue(true);
 });
 afterEach(() => {
   cleanup();
@@ -122,6 +125,64 @@ describe('ScanPage', () => {
     await advance(5000);
     expect(api.scan).toHaveBeenCalledTimes(1);
     expect(api.reports).toHaveLength(1);
+  });
+
+  it('snaps only once the text on the still reads: the read still is what gets uploaded', async () => {
+    const api = apiWith({ timeoutSeconds: 30 });
+    const stills = [new Blob(['still-1']), new Blob(['still-2'])];
+    vi.mocked(cam.capture).mockImplementationOnce(async () => stills[0]).mockImplementationOnce(async () => stills[1]);
+    vi.mocked(textReadable).mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+    const { container } = renderScan(api);
+    await settle();
+    await advance(1400); // hold done → first still can't be read
+    expect(textReadable).toHaveBeenCalledWith(stills[0], 'front');
+    expect(api.scan).not.toHaveBeenCalled();
+    expect(api.reports).toHaveLength(0);
+    expect(screen.getByText(t('coach.text'))).toBeTruthy();
+    await advance(1400); // a new hold → second still reads
+    expect(textReadable).toHaveBeenCalledTimes(2);
+    expect(api.scan).toHaveBeenCalledTimes(1);
+    expect(api.scan).toHaveBeenCalledWith('front', stills[1], PASS);
+    expect(api.reports).toHaveLength(1);
+    expect(api.reports[0]).toMatchObject({ action: 'SUCCESS', captureMode: 'AUTO' });
+    expect(container.querySelector('.cam')?.getAttribute('data-state')).toBe('done');
+  });
+
+  it('shows "Reading the text…" while the read is pending', async () => {
+    const api = apiWith({ timeoutSeconds: 30 });
+    let finish: (ok: boolean) => void = () => {};
+    vi.mocked(textReadable).mockImplementationOnce(() => new Promise((r) => { finish = r; }));
+    const { container } = renderScan(api);
+    await settle();
+    await advance(1400);
+    expect(screen.getByText(t('scan.reading'))).toBeTruthy();
+    expect(container.querySelector('.cam')?.getAttribute('data-state')).toBe('reading');
+    await act(async () => { finish(true); });
+    await settle();
+    expect(api.scan).toHaveBeenCalledTimes(1);
+  });
+
+  it('times out as TEXT_UNREADABLE when the card is clear but the text never reads', async () => {
+    const api = apiWith();
+    vi.mocked(textReadable).mockResolvedValue(false);
+    renderScan(api);
+    await settle();
+    await advance(5600);
+    expect(api.scan).not.toHaveBeenCalled();
+    expect(api.reports).toHaveLength(1);
+    expect(api.reports[0]).toMatchObject({ action: 'TIMEOUT', timeoutReason: 'TEXT_UNREADABLE' });
+    expect(dialog()?.textContent).toContain(t('timeout.TEXT_UNREADABLE'));
+  });
+
+  it('captures anyway when the text reader cannot load', async () => {
+    const api = apiWith();
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    vi.mocked(textReadable).mockRejectedValue(new Error('CDN unreachable'));
+    renderScan(api);
+    await settle();
+    await advance(1400);
+    expect(api.scan).toHaveBeenCalledTimes(1);
+    expect(api.reports[0]).toMatchObject({ action: 'SUCCESS', captureMode: 'AUTO' });
   });
 
   it('denied camera shows upload fallback', async () => {

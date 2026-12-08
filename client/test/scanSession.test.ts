@@ -80,11 +80,14 @@ describe('scanSession', () => {
     expect(r.forcedFault).toBe('NOT_IN_FRAME');
   });
 
-  it('capture on deadline frame wins over timeout', () => {
+  it('a read asked for on the deadline frame wins over timeout', () => {
     const s = mk(cfg({ timerStart: 'CAMERA_OPEN', timeoutSeconds: 5 }));
     expect(s.onFrame(null, 5000)).toBe('WAIT'); // hold begins
-    expect(s.onFrame(null, 6000)).toBe('CAPTURE'); // deadline (1000+5000=6000) and hold complete same frame
-    const r = s.finish('SUCCESS', 'AUTO', 6000, null);
+    expect(s.onFrame(null, 6000)).toBe('READ'); // deadline (1000+5000=6000) and hold complete same frame
+    expect(s.onFrame(null, 7000)).toBe('WAIT'); // past the deadline, but the read is pending
+    s.textRead();
+    expect(s.ended).toBe(true);
+    const r = s.finish('SUCCESS', 'AUTO', 7000, null);
     expect(r.action).toBe('SUCCESS');
     expect(r.timeoutReason).toBeNull();
     expect(r.captureMode).toBe('AUTO');
@@ -128,5 +131,56 @@ describe('scanSession', () => {
     expect(r.captureMode).toBe('AUTO');
     expect(r.detectedAfterMs).toBe(0);
     expect(r.framesAnalysed).toBe(1);
+  });
+
+  describe('text read gate', () => {
+    it('asks for one read after the hold, then waits while it is pending', () => {
+      const s = mk(cfg({ timerStart: 'CAMERA_OPEN', timeoutSeconds: 30 }));
+      expect(s.onFrame(null, 1000)).toBe('WAIT');
+      expect(s.onFrame(null, 2000)).toBe('READ');
+      expect(s.reading).toBe(true);
+      expect(s.onFrame(null, 3000)).toBe('WAIT');
+      expect(s.onFrame(null, 4000)).toBe('WAIT');
+      s.textRead();
+      expect(s.reading).toBe(false);
+      expect(s.ended).toBe(true);
+    });
+
+    it('an unreadable still restarts the hold and keeps scanning', () => {
+      const s = mk(cfg({ timerStart: 'CAMERA_OPEN', timeoutSeconds: 30 }));
+      s.onFrame(null, 1000);
+      expect(s.onFrame(null, 2000)).toBe('READ');
+      s.textUnreadable();
+      expect(s.ended).toBe(false);
+      expect(s.onFrame(null, 2200)).toBe('WAIT'); // new hold starts
+      expect(s.onFrame(null, 3200)).toBe('READ');
+    });
+
+    it('times out as TEXT_UNREADABLE when the picture passed but the text never read', () => {
+      const s = mk(cfg({ timerStart: 'CAMERA_OPEN', timeoutSeconds: 5 }));
+      let t = 1000;
+      for (; t < 6000; t += 200) {
+        if (s.onFrame(null, t) === 'READ') s.textUnreadable();
+      }
+      expect(s.onFrame(null, 6000)).toBe('TIMEOUT');
+      expect(s.finish('TIMEOUT', null, 6000, null).timeoutReason).toBe('TEXT_UNREADABLE');
+    });
+
+    it('a read that fails after the deadline times out on the next frame', () => {
+      const s = mk(cfg({ timerStart: 'CAMERA_OPEN', timeoutSeconds: 5 }));
+      s.onFrame(null, 5000);
+      expect(s.onFrame(null, 6000)).toBe('READ');
+      expect(s.onFrame(null, 6400)).toBe('WAIT');
+      s.textUnreadable();
+      expect(s.onFrame(null, 6600)).toBe('TIMEOUT');
+    });
+
+    it('textRead / textUnreadable do nothing when no read is pending', () => {
+      const s = mk(cfg({ timerStart: 'CAMERA_OPEN' }));
+      s.textRead();
+      s.textUnreadable();
+      expect(s.ended).toBe(false);
+      expect(s.onFrame(null, 1000)).toBe('WAIT');
+    });
   });
 });

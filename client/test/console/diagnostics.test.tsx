@@ -28,7 +28,7 @@ function renderConsole(api: ConsoleApi, path = '/console/diagnostics') {
 
 const EMPTY: DiagnosticsSummary = {
   sessions: 0, successes: 0, timeouts: 0, cancels: 0, timeoutRate: null as unknown as number, medianSecondsToCapture: null as unknown as number,
-  timeoutsByReason: { NOT_IN_FRAME: 0, TOO_DARK: 0, TOO_BRIGHT: 0, GLARE: 0, BLUR: 0, UNSTEADY: 0 },
+  timeoutsByReason: { NOT_IN_FRAME: 0, TOO_DARK: 0, TOO_BRIGHT: 0, GLARE: 0, BLUR: 0, UNSTEADY: 0, TEXT_UNREADABLE: 0 },
   bySide: [], byDevice: [], byConfigVersion: [], captureModes: { AUTO: 0, MANUAL: 0, UPLOAD: 0 }, ocrHandOffs: 0, forcedSessions: 0,
 };
 
@@ -116,7 +116,7 @@ describe('scan diagnostics', () => {
     const heading = await screen.findByText('Why scans time out');
     const table = within(heading.closest('section') as HTMLElement).getByRole('table');
     const labels = within(table).getAllByRole('rowheader').map((c) => c.textContent);
-    expect(labels).toEqual(['Glare', 'Card not found', 'Never steady', 'Too dark', 'Blurry', 'Too bright']);
+    expect(labels).toEqual(['Glare', 'Card not found', 'Never steady', "Text couldn't be read", 'Too dark', 'Blurry', 'Too bright']);
     expect(within(table).getByText(/Coaching to tilt the card; glare check in capture/)).toBeTruthy();
   });
 

@@ -7,6 +7,7 @@ import { Sheet } from '../ui/Sheet.tsx';
 
 const REASON_ICON: Record<TimeoutReason, () => ReactElement> = {
   GLARE: IconSun, TOO_DARK: IconBulb, TOO_BRIGHT: IconSun, BLUR: IconHand, NOT_IN_FRAME: IconFrame, UNSTEADY: IconHand,
+  TEXT_UNREADABLE: IconFrame,
 };
 
 /**

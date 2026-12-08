@@ -11,10 +11,11 @@ import { CAPTURE_MODE_LABELS, TIMEOUT_REASON_LABELS } from '../labels.ts';
 export const REASON_FIXES: Record<TimeoutReason, string> = {
   GLARE: 'Coaching to tilt the card; glare check in capture',
   TOO_DARK: 'Front-of-scan lighting tip plus a brightness check',
-  BLUR: 'Hold-still coaching and a 1 s steady hold',
+  BLUR: 'Hold-still coaching, then a 1 s steady hold before the text is read',
   NOT_IN_FRAME: 'Card-shaped guide; timer starts at first detect',
   TOO_BRIGHT: 'Prompt to move out of direct light',
   UNSTEADY: 'Steady-hold indicator',
+  TEXT_UNREADABLE: 'Move-closer coaching; snaps only once the text reads',
 };
 const SIDE_LABELS: Record<Side, string> = { front: 'Front', back: 'Back (MRZ side)', page: 'Passport page' };
 const TOP_DEVICES = 8;

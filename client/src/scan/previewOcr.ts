@@ -1,8 +1,10 @@
-// Instant on-device OCR preview (browser tesseract.js, same major version as the server).
-// MRZ only: the ID-card back (TD1) and passport page (TD3). The front would need the large Khmer model,
-// so it gets no preview (empty map → the confirm screen shows a spinner until the server answers).
+// On-device OCR (browser tesseract.js, same major version as the server).
+// 1. textReadable(): the auto-capture gate. The scanner only snaps once the still it grabbed can be read:
+//    MRZ with valid check digits on the ID-card back (TD1) / passport page (TD3); on the ID-card front,
+//    a Latin name and a printed date of birth (Khmer is left to the server: its model is too large here).
+// 2. previewOcr(): MRZ preview of a captured side (built, not wired in — Ruling 7).
 // tesseract.js is loaded with a dynamic import so it stays out of the main bundle; its worker, core and
-// language data come from the library's default CDN on first use.
+// language data come from the library's default CDN on first use (warmTextReader() starts that early).
 import { normalizeMrzLines, parseTd1, parseTd3, type FieldMap, type Side } from '@ntupeak/shared';
 import type { Line, Page, Worker } from 'tesseract.js';
 
@@ -45,21 +47,28 @@ function linesOf(page: Page): OcrLine[] {
   return out;
 }
 
-let worker: Promise<Worker> | null = null;
+type WorkerKind = 'mrz' | 'latin';
+const workers: Partial<Record<WorkerKind, Promise<Worker>>> = {};
 
-/** One reused worker: legacy engine with the MRZ whitelist (LSTM misreads the '<' filler), as on the server. */
-function getWorker(): Promise<Worker> {
-  if (!worker) {
-    worker = (async () => {
+/**
+ * Reused workers. mrz: legacy engine with the MRZ whitelist (LSTM misreads the '<' filler), as on the
+ * server. latin: LSTM English for the card front's printed Latin text.
+ */
+function getWorker(kind: WorkerKind = 'mrz'): Promise<Worker> {
+  let w = workers[kind];
+  if (!w) {
+    w = (async () => {
       const mod = await import('tesseract.js');
       const T = ('default' in mod ? mod.default : mod) as typeof import('tesseract.js');
-      const w = await T.createWorker('eng', T.OEM.TESSERACT_ONLY, { legacyCore: true, legacyLang: true });
-      await w.setParameters({ tessedit_char_whitelist: MRZ_WHITELIST, tessedit_pageseg_mode: T.PSM.SPARSE_TEXT });
-      return w;
+      if (kind === 'latin') return T.createWorker('eng', T.OEM.LSTM_ONLY);
+      const mrz = await T.createWorker('eng', T.OEM.TESSERACT_ONLY, { legacyCore: true, legacyLang: true });
+      await mrz.setParameters({ tessedit_char_whitelist: MRZ_WHITELIST, tessedit_pageseg_mode: T.PSM.SPARSE_TEXT });
+      return mrz;
     })();
-    worker.catch(() => { worker = null; }); // retry on the next preview
+    w.catch(() => { delete workers[kind]; }); // retry on the next read
+    workers[kind] = w;
   }
-  return worker;
+  return w;
 }
 
 /** Bottom strip holding the MRZ, or undefined when the image size can't be read here. */
@@ -86,4 +95,68 @@ export async function previewOcr(image: Blob, side: Side): Promise<FieldMap> {
   const rectangle = await mrzRectangle(image);
   const { data } = await w.recognize(image, rectangle ? { rectangle } : {}, { blocks: true, text: true });
   return mrzFromLines(linesOf(data), side, new Date());
+}
+
+// ---- auto-capture gate ----
+
+const MRZ_CHECKED = ['documentNumber', 'dateOfBirth', 'expiryDate'] as const;
+
+/** Back / passport page: the MRZ parses, its check digits for number, birth and expiry all pass, and a name is read. */
+export function mrzReadable(lines: readonly OcrLine[], side: Side, today: Date): boolean {
+  const f = mrzFromLines(lines, side, today);
+  return MRZ_CHECKED.every((n) => f[n]?.checkDigitValid === true) && !!f.fullName?.value;
+}
+
+const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+const MIN_LINE_CONFIDENCE = 0.6;
+/** Words that make a capitalised line a label or header, not a name. */
+const NOT_NAME = new Set([
+  'NAME', 'DATE', 'OF', 'BIRTH', 'SEX', 'EXPIRY', 'ID', 'NO', 'TEST', 'NATIONAL', 'IDENTITY', 'CARD', 'SPECIMEN',
+  'DOCUMENT', 'NOT', 'VALID', 'FOR', 'IDENTIFICATION', 'KINGDOM', 'CAMBODIA', 'ADDRESS', 'ISSUED', 'BY', 'KHMER',
+]);
+
+/** A real calendar date printed as `DD MON YYYY` or `DD.MM.YYYY` (also `-` or `/`). */
+export function hasPrintedDate(text: string): boolean {
+  const u = text.toUpperCase();
+  let m = /\b(\d{1,2})\s+([A-Z]{3})\s+(\d{4})\b/.exec(u);
+  let day: number, month: number, year: number;
+  if (m) { day = Number(m[1]); month = MONTHS.indexOf(m[2]) + 1; year = Number(m[3]); }
+  else {
+    m = /\b(\d{1,2})[./-](\d{1,2})[./-](\d{4})\b/.exec(u);
+    if (!m) return false;
+    day = Number(m[1]); month = Number(m[2]); year = Number(m[3]);
+  }
+  if (month < 1 || month > 12 || year < 1900 || year > 2100) return false;
+  const d = new Date(Date.UTC(year, month - 1, day));
+  return d.getUTCMonth() === month - 1 && d.getUTCDate() === day;
+}
+
+/** Two or more capitalised Latin words, none of them a label word (e.g. "SOK DARA"). */
+export function isLatinName(text: string): boolean {
+  const words = text.trim().split(/\s+/);
+  return words.length >= 2 && words.every((w) => /^[A-Z][A-Z'-]+$/.test(w) && !NOT_NAME.has(w));
+}
+
+/** ID-card front: a Latin name line and a printed date, each read with reasonable confidence. */
+export function frontReadable(lines: readonly OcrLine[]): boolean {
+  const sure = lines.filter((l) => l.confidence >= MIN_LINE_CONFIDENCE);
+  return sure.some((l) => isLatinName(l.text)) && sure.some((l) => hasPrintedDate(l.text));
+}
+
+/** Starts loading the OCR engine for a side, so the first read doesn't wait for the download. */
+export function warmTextReader(side: Side): void {
+  getWorker(side === 'front' ? 'latin' : 'mrz').catch(() => {});
+}
+
+/** Can the text on this still be read? Rejects if the OCR engine can't load (callers decide what that means). */
+export async function textReadable(image: Blob, side: Side, today = new Date()): Promise<boolean> {
+  if (side === 'front') {
+    const w = await getWorker('latin');
+    const { data } = await w.recognize(image, {}, { blocks: true, text: true });
+    return frontReadable(linesOf(data));
+  }
+  const w = await getWorker('mrz');
+  const rectangle = await mrzRectangle(image);
+  const { data } = await w.recognize(image, rectangle ? { rectangle } : {}, { blocks: true, text: true });
+  return mrzReadable(linesOf(data), side, today);
 }

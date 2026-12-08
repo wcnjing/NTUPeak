@@ -73,6 +73,8 @@ describe('session reports', () => {
     expect(() => parseSessionReport(null)).toThrow(ValidationError);
     const ok = report({ action: 'TIMEOUT', captureMode: null, timeoutReason: 'GLARE' });
     expect(parseSessionReport(ok)).toEqual(ok);
+    const unreadable = report({ action: 'TIMEOUT', captureMode: null, timeoutReason: 'TEXT_UNREADABLE' });
+    expect(parseSessionReport(unreadable)).toEqual(unreadable);
   });
 
   it('recording a session audits SCAN_SESSION_ENDED without personal data', () => {
@@ -118,7 +120,7 @@ describe('diagnostics', () => {
     const d = summarize(rows, 3);
     expect(d).toMatchObject({ sessions: 10, successes: 5, timeouts: 5, cancels: 0, timeoutRate: 0.5, ocrHandOffs: 3, forcedSessions: 0 });
     expect(d.medianSecondsToCapture).toBe(7);
-    expect(d.timeoutsByReason).toEqual({ NOT_IN_FRAME: 0, TOO_DARK: 0, TOO_BRIGHT: 0, GLARE: 3, BLUR: 1, UNSTEADY: 1 });
+    expect(d.timeoutsByReason).toEqual({ NOT_IN_FRAME: 0, TOO_DARK: 0, TOO_BRIGHT: 0, GLARE: 3, BLUR: 1, UNSTEADY: 1, TEXT_UNREADABLE: 0 });
     expect(d.byConfigVersion).toEqual([
       { configVersion: 1, sessions: 5, timeouts: 4, successes: 1, timeoutRate: 0.8 },
       { configVersion: 2, sessions: 5, timeouts: 1, successes: 4, timeoutRate: 0.2 },

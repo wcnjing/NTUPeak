@@ -7,6 +7,7 @@ import {
 import { useApi } from '../apply/ApiContext.tsx';
 import { coachingKeyFor, firstFailingCheck, type CoachingKey } from './coaching';
 import { createCoachingView, type ScanVisual } from './coachingDisplay';
+import { textReadable } from './previewOcr';
 import { measureQuality, type Rect } from './quality';
 import { createScanSession, type ScanSession } from './scanSession';
 import type { Camera } from './useCamera.ts';
@@ -28,9 +29,18 @@ export interface ScanView {
   endFraction: number | null;
 }
 
+/** How long "Move closer so the text is sharp" stays up after a failed text read. */
+export const TEXT_HINT_MS = 2000;
+
 const LOOKING: ScanView = { visual: 'looking', coachKey: null, endFraction: null };
 
-interface Running { session: ScanSession; view: ReturnType<typeof createCoachingView>; settings: ScannerSettingsResponse }
+interface Running {
+  session: ScanSession; view: ReturnType<typeof createCoachingView>; settings: ScannerSettingsResponse;
+  /** Until when the failed-read hint shows (ms), 0 when none. */
+  textHintUntil: number;
+}
+
+export type ReadText = (image: Blob, side: Side) => Promise<boolean>;
 
 /**
  * Scan-session lifecycle for one side: settings fetch (with fallback), one session at a time while
@@ -46,13 +56,19 @@ interface Running { session: ScanSession; view: ReturnType<typeof createCoaching
  * tick counts as NOT_IN_FRAME, so the timer still runs out on time once it has started (and a
  * CAMERA_OPEN timer always does). measureQuality is synchronous, so analysis can't lag behind a tick.
  */
-export function useScanSession({ side, camera, guideFor, onCaptured }: {
+export function useScanSession({ side, camera, guideFor, onCaptured, readText = textReadable }: {
   side: Side;
   camera: Camera;
   /** Guide box in the analysed frame's pixels. */
   guideFor: (frameW: number, frameH: number) => Rect;
-  /** Called once after an AUTO capture (session already reported). */
-  onCaptured: (quality: QualityMetrics | null) => void;
+  /** Called once after an AUTO capture (session already reported), with the still whose text was read. */
+  onCaptured: (quality: QualityMetrics | null, image: Blob) => void;
+  /**
+   * Auto-capture gate: once the picture has passed for the whole hold, a still is grabbed and only
+   * captured if this says its text can be read. If the reader itself fails (e.g. the OCR engine can't
+   * load), the still is captured anyway — the server reads it, so scanning is never blocked by it.
+   */
+  readText?: ReadText;
 }) {
   const api = useApi();
   // `gen` asks for a fresh fetch; `fetched` is the newest result and the request it answers.
@@ -71,8 +87,8 @@ export function useScanSession({ side, camera, guideFor, onCaptured }: {
   const runningRef = useRef<Running | null>(null);
   const lastQuality = useRef<QualityMetrics | null>(null);
   // Latest values for the interval/unmount callbacks.
-  const latest = useRef({ api, side, camera, guideFor, onCaptured, settings, timeouts });
-  latest.current = { api, side, camera, guideFor, onCaptured, settings, timeouts };
+  const latest = useRef({ api, side, camera, guideFor, onCaptured, readText, settings, timeouts });
+  latest.current = { api, side, camera, guideFor, onCaptured, readText, settings, timeouts };
 
   useEffect(() => {
     let live = true;
@@ -102,6 +118,7 @@ export function useScanSession({ side, camera, guideFor, onCaptured }: {
       }),
       view: createCoachingView(),
       settings: cfg,
+      textHintUntil: 0,
     };
   }, []);
 
@@ -151,15 +168,7 @@ export function useScanSession({ side, camera, guideFor, onCaptured }: {
         check = firstFailingCheck(q);
       }
       const outcome = cur.session.onFrame(check, now);
-      if (outcome === 'CAPTURE') {
-        runningRef.current = null;
-        report(cur.session.finish('SUCCESS', 'AUTO', now, cam.resolution));
-        setRunning(false);
-        setStopped(true);
-        setView({ visual: 'done', coachKey: null, endFraction: null });
-        latest.current.onCaptured(lastQuality.current);
-        return;
-      }
+      if (outcome === 'READ') void readStill(cur, lastQuality.current);
       if (outcome === 'TIMEOUT') {
         runningRef.current = null;
         const r = cur.session.finish('TIMEOUT', null, now, cam.resolution);
@@ -173,7 +182,11 @@ export function useScanSession({ side, camera, guideFor, onCaptured }: {
       // Coaching follows what the session counts (a forced fault overrides the live frame).
       const effective = st.forcedFault ?? check;
       // Corner colour and pill come from the debounced view, never straight from one frame.
-      const { visual, coachKey } = cur.view.update(effective === null ? null : coachingKeyFor(effective), now);
+      const stable = cur.view.update(effective === null ? null : coachingKeyFor(effective), now);
+      let visual: ScanVisual = stable.visual;
+      let coachKey: CoachingKey | null = stable.coachKey;
+      if (cur.session.reading) { visual = 'reading'; coachKey = null; }
+      else if (now < cur.textHintUntil) { visual = 'adjust'; coachKey = 'coach.text'; }
       const deadline = cur.session.deadlineMs;
       const left = deadline === null ? null : deadline - now;
       const next: ScanView = {
@@ -182,6 +195,38 @@ export function useScanSession({ side, camera, guideFor, onCaptured }: {
         endFraction: left !== null && left <= END_BAR_MS ? Math.max(0, left / END_BAR_MS) : null,
       };
       setView((v) => (v.visual === next.visual && v.coachKey === next.coachKey && v.endFraction === next.endFraction ? v : next));
+    };
+    /** Grabs a still and reads its text; captures that still if it reads, else scanning goes on. */
+    const readStill = async (cur: Running, quality: QualityMetrics | null) => {
+      const { camera: cam, side: s, readText: read } = latest.current;
+      const stillCurrent = () => runningRef.current === cur && !cur.session.ended;
+      let image: Blob;
+      try {
+        image = await cam.capture();
+      } catch {
+        if (stillCurrent()) cur.session.textUnreadable();
+        return;
+      }
+      let ok: boolean;
+      try {
+        ok = await read(image, s);
+      } catch (e) {
+        console.warn('text reader unavailable, capturing without the text check', e);
+        ok = true;
+      }
+      if (!stillCurrent()) return; // timed out, cancelled or left while reading
+      if (!ok) {
+        cur.session.textUnreadable();
+        cur.textHintUntil = Date.now() + TEXT_HINT_MS;
+        return;
+      }
+      cur.session.textRead();
+      runningRef.current = null;
+      report(cur.session.finish('SUCCESS', 'AUTO', Date.now(), cam.resolution));
+      setRunning(false);
+      setStopped(true);
+      setView({ visual: 'done', coachKey: null, endFraction: null });
+      latest.current.onCaptured(quality, image);
     };
     const id = setInterval(tick, TICK_MS);
     return () => clearInterval(id);
