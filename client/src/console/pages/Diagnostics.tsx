@@ -49,7 +49,7 @@ export function Diagnostics() {
   // Version names are only needed when there are versions to name; a failure just falls back to "v{n}".
   const requested = useRef(false);
   const mounted = useRef(true);
-  useEffect(() => () => { mounted.current = false; }, []);
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
   const hasVersions = !!data && data.byConfigVersion.length > 0;
   useEffect(() => {
     // Fetch once; re-renders must not cancel it (only unmount discards the result).

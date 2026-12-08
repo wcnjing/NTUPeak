@@ -1,3 +1,4 @@
+import { StrictMode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router';
@@ -85,6 +86,20 @@ describe('scan diagnostics', () => {
     renderConsole(createMockConsoleApi({ scannerConfigs: slow }));
     expect(await screen.findByText('v1 (Legacy-style)', {}, { timeout: 2000 })).toBeTruthy();
     expect(screen.getByText('v2 (Recommended)')).toBeTruthy();
+  });
+
+  it('names versions under StrictMode with delayed configs', async () => {
+    const slow = async () => { await new Promise((r) => setTimeout(r, 100)); return MOCK_SCANNER_CONFIGS; };
+    render(
+      <StrictMode>
+        <MemoryRouter initialEntries={['/console/diagnostics']}>
+          <ConsoleProvider api={createMockConsoleApi({ scannerConfigs: slow })}>
+            <Routes><Route path="/console/*" element={<ConsoleRoutes />} /></Routes>
+          </ConsoleProvider>
+        </MemoryRouter>
+      </StrictMode>,
+    );
+    expect(await screen.findByText('v1 (Legacy-style)', {}, { timeout: 2000 })).toBeTruthy();
   });
 
   it('single version shows compare hint', async () => {
