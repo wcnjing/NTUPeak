@@ -21,25 +21,45 @@ function stopAll(stream: MediaStream): void {
 /**
  * Thin wrapper over getUserMedia: attach `videoRef` to a <video>, wait for `state === 'ready'`.
  * Kept free of scan logic so ScanPage tests can mock it whole. Tracks stop on unmount.
+ *
+ * Dead-track recovery: phones (iOS Safari especially) often end or mute the camera track while the
+ * page is in the background, leaving a frozen/black video. When the track ends, or when the page
+ * becomes visible again with an ended or muted track, the stream is reopened: `state` goes back to
+ * 'starting' synchronously (in the same event, so no scan session starts on the dead track) and
+ * then to 'ready' once the new stream plays.
  */
 export function useCamera(facing: 'environment' | 'user'): Camera {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [state, setState] = useState<CameraState>('starting');
   const [resolution, setResolution] = useState<string | null>(null);
+  const [generation, setGeneration] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
     let stream: MediaStream | null = null;
+    const reopen = () => {
+      if (cancelled) return;
+      cancelled = true; // this stream is finished; the next effect run opens a new one
+      setState('starting');
+      setResolution(null);
+      setGeneration((g) => g + 1);
+    };
+    const onVisibility = () => {
+      if (document.visibilityState !== 'visible' || !stream) return;
+      if (stream.getVideoTracks().some((tr) => tr.readyState === 'ended' || tr.muted)) reopen();
+    };
     setState('starting');
     setResolution(null);
     if (!navigator.mediaDevices?.getUserMedia) { setState('unavailable'); return; }
+    document.addEventListener('visibilitychange', onVisibility);
 
     navigator.mediaDevices
       .getUserMedia({ audio: false, video: { facingMode: { ideal: facing }, width: { ideal: 1920 }, height: { ideal: 1080 } } })
       .then(async (s) => {
         if (cancelled) { stopAll(s); return; }
         stream = s;
+        for (const track of s.getVideoTracks()) track.addEventListener('ended', reopen);
         const video = videoRef.current;
         if (!video) { setState('unavailable'); return; }
         video.muted = true;
@@ -61,10 +81,14 @@ export function useCamera(facing: 'environment' | 'user'): Camera {
 
     return () => {
       cancelled = true;
-      if (stream) stopAll(stream);
+      document.removeEventListener('visibilitychange', onVisibility);
+      if (stream) {
+        for (const track of stream.getVideoTracks()) track.removeEventListener('ended', reopen);
+        stopAll(stream);
+      }
       if (videoRef.current) videoRef.current.srcObject = null;
     };
-  }, [facing]);
+  }, [facing, generation]);
 
   const draw = useCallback((maxWidth: number): CanvasRenderingContext2D | null => {
     const video = videoRef.current;

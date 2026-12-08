@@ -93,6 +93,19 @@ describe('ScanPage', () => {
     expect(screen.getByText(t('coach.tooDark'))).toBeTruthy();
   });
 
+  it('alternating pass/fail frames keep the frame state and pill steady', async () => {
+    let n = 0;
+    vi.mocked(measureQuality).mockImplementation(() => (n++ % 2 ? PASS : GLARE));
+    const { container } = renderScan(apiWith());
+    await settle();
+    const seen = new Set<string>();
+    for (let i = 0; i < 20; i++) {
+      await advance(200);
+      seen.add(`${container.querySelector('.cam')!.getAttribute('data-state')}|${screen.getByRole('status').textContent}`);
+    }
+    expect([...seen]).toEqual([`looking|${t('scan.looking')}`]);
+  });
+
   it('auto-captures and uploads once when passing', async () => {
     const api = apiWith();
     const { onResult } = renderScan(api);
@@ -312,6 +325,32 @@ describe('ScanPage', () => {
     await settle();
     expect(api.reports.filter((r) => r.captureMode === 'MANUAL')).toHaveLength(1);
     expect(api.scan).toHaveBeenCalledTimes(1);
+  });
+
+  it('no session runs on a dead camera track; a new one starts when it is ready again', async () => {
+    setQuality(GLARE);
+    const api = apiWith();
+    const { rerender } = renderScan(api);
+    const tree = () => (
+      <StrictMode><MemoryRouter><ApiProvider api={api}><ScanPage side="front" onResult={vi.fn()} /></ApiProvider></MemoryRouter></StrictMode>
+    );
+    await settle();
+    await advance(1000);
+    setCamera('starting'); // track ended → useCamera reopening the stream
+    rerender(tree());
+    await settle();
+    expect(api.reports).toHaveLength(1);
+    expect(api.reports[0]).toMatchObject({ action: 'CANCELLED' });
+    vi.mocked(measureQuality).mockClear();
+    await advance(30_000);
+    expect(measureQuality).not.toHaveBeenCalled(); // nothing analysed while the camera restarts
+    expect(api.reports).toHaveLength(1);
+    setCamera('ready');
+    rerender(tree());
+    await settle();
+    await advance(5400);
+    expect(api.reports).toHaveLength(2);
+    expect(api.reports[1]).toMatchObject({ action: 'TIMEOUT', timeoutReason: 'GLARE' });
   });
 
   it('no report when the camera never became ready', async () => {

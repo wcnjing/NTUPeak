@@ -6,8 +6,7 @@ import {
 } from '@ntupeak/shared';
 import { useApi } from '../apply/ApiContext.tsx';
 import { coachingKeyFor, firstFailingCheck, type CoachingKey } from './coaching';
-import { createCoachingDisplay, type CoachingDisplay } from './coachingDisplay';
-import type { ScanVisual } from './CoachPill.tsx';
+import { createCoachingView, type ScanVisual } from './coachingDisplay';
 import { measureQuality, type Rect } from './quality';
 import { createScanSession, type ScanSession } from './scanSession';
 import type { Camera } from './useCamera.ts';
@@ -31,7 +30,7 @@ export interface ScanView {
 
 const LOOKING: ScanView = { visual: 'looking', coachKey: null, endFraction: null };
 
-interface Running { session: ScanSession; display: CoachingDisplay }
+interface Running { session: ScanSession; view: ReturnType<typeof createCoachingView> }
 
 /**
  * Scan-session lifecycle for one side: settings fetch (with fallback), one session at a time while
@@ -92,7 +91,7 @@ export function useScanSession({ side, camera, guideFor, onCaptured }: {
       session: createScanSession({
         side: s, config: cfg.config, forcedFault: cfg.forcedFault, sessionNo: n + 1, openedAtMs: Date.now(),
       }),
-      display: createCoachingDisplay(),
+      view: createCoachingView(),
     };
   }, []);
 
@@ -112,6 +111,14 @@ export function useScanSession({ side, camera, guideFor, onCaptured }: {
     setView(LOOKING);
     setRunning(true);
   }, [cameraReady, settings, timedOut, stopped, restart, open]);
+
+  // Camera lost mid-session (track ended, stream reopening): end the session; a new one starts when
+  // the camera is ready again, so nothing is analysed on a dead track.
+  useEffect(() => {
+    if (cameraReady || !runningRef.current) return;
+    cancel();
+    setRunning(false);
+  }, [cameraReady, cancel]);
 
   // Analysis loop.
   useEffect(() => {
@@ -150,12 +157,13 @@ export function useScanSession({ side, camera, guideFor, onCaptured }: {
       }
       // Coaching follows what the session counts (a forced fault overrides the live frame).
       const effective = st?.forcedFault ?? check;
-      const shown = cur.display.update(effective === null ? null : coachingKeyFor(effective), now);
+      // Corner colour and pill come from the debounced view, never straight from one frame.
+      const { visual, coachKey } = cur.view.update(effective === null ? null : coachingKeyFor(effective), now);
       const deadline = cur.session.deadlineMs;
       const left = deadline === null ? null : deadline - now;
       const next: ScanView = {
-        visual: effective === null ? 'hold' : shown && shown !== 'coach.notInFrame' ? 'adjust' : 'looking',
-        coachKey: shown,
+        visual,
+        coachKey,
         endFraction: left !== null && left <= END_BAR_MS ? Math.max(0, left / END_BAR_MS) : null,
       };
       setView((v) => (v.visual === next.visual && v.coachKey === next.coachKey && v.endFraction === next.endFraction ? v : next));

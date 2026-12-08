@@ -2,9 +2,9 @@ import type { ReactElement } from 'react';
 import { t } from '../i18n/t.ts';
 import { IconBulb, IconCheck, IconFrame, IconHand, IconSun } from '../ui/icons.tsx';
 import type { CoachingKey } from './coaching';
+import type { ScanVisual } from './coachingDisplay';
 
-/** What the frame shows: white corners (looking), orange (adjust), green (hold / done). */
-export type ScanVisual = 'looking' | 'adjust' | 'hold' | 'done';
+export type { ScanVisual } from './coachingDisplay';
 
 const COACH_ICON: Record<CoachingKey, () => ReactElement> = {
   'coach.notInFrame': IconFrame,
