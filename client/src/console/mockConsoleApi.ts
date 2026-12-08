@@ -61,6 +61,11 @@ export const MOCK_DIAGNOSTICS: DiagnosticsSummary = {
 
 export const MOCK_SCANNER_CONFIG: ScannerConfig = { version: 2, ...SCANNER_PRESETS.RECOMMENDED };
 
+export const MOCK_SCANNER_CONFIGS: ScannerConfig[] = [
+  { version: 1, ...SCANNER_PRESETS.LEGACY_STYLE },
+  { version: 2, ...SCANNER_PRESETS.RECOMMENDED },
+];
+
 /** In-memory ConsoleApi with canned data; pass overrides to change individual methods. */
 export function createMockConsoleApi(overrides: Partial<ConsoleApi> = {}): ConsoleApi {
   const audit: AuditEvent[] = [];
@@ -79,6 +84,7 @@ export function createMockConsoleApi(overrides: Partial<ConsoleApi> = {}): Conso
     purge: async () => ({ purgedApplications: 0, purgedImages: 0 }),
     funnel: async () => [{ step: 'consent', entered: 10 }, { step: 'scan', entered: 8 }],
     scannerConfig: async () => MOCK_SCANNER_CONFIG,
+    scannerConfigs: async () => MOCK_SCANNER_CONFIGS,
     saveScannerConfig: async (c) => ({ ...c, version: MOCK_SCANNER_CONFIG.version + 1 }),
     diagnostics: async () => MOCK_DIAGNOSTICS,
     image: async () => new Blob(['mock'], { type: 'image/jpeg' }),

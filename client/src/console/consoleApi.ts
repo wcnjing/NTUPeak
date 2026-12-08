@@ -30,6 +30,8 @@ export interface ConsoleApi {
   funnel(): Promise<{ step: string; entered: number }[]>;
   scannerConfig(): Promise<ScannerConfig>;
   saveScannerConfig(c: Omit<ScannerConfig, 'version'>): Promise<ScannerConfig>;
+  /** All stored scanner config versions, oldest first (names versions in diagnostics). */
+  scannerConfigs(): Promise<ScannerConfig[]>;
   diagnostics(opts?: { includeForced?: boolean }): Promise<DiagnosticsSummary>;
   /** Fetches a staff-only image (detail `imageUrl`s are `/api/console/images/:id`) as a Blob. */
   image(url: string): Promise<Blob>;
@@ -86,6 +88,7 @@ export function createConsoleApi(getStaffId: () => string | null): ConsoleApi {
     purge: () => call('POST', '/purge'),
     funnel: () => call('GET', '/funnel'),
     scannerConfig: () => call('GET', '/scanner-config'),
+    scannerConfigs: () => call('GET', '/scanner-configs'),
     saveScannerConfig: (c) => call('PUT', '/scanner-config', { json: c }),
     diagnostics: (opts) => call('GET', `/diagnostics${qs({ includeForced: opts?.includeForced ? 'true' : undefined })}`),
     async image(url) {

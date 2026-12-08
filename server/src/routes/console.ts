@@ -14,7 +14,7 @@ import * as service from '../applications/service.js';
 import * as repo from '../applications/repo.js';
 import { getApplicationDetail, listQueueItems } from '../applications/views.js';
 import { getActiveConfig, saveConfig, validateConfig } from '../rules/configStore.js';
-import { getScannerConfig, saveScannerConfig } from '../scanner/configStore.js';
+import { getScannerConfig, listScannerConfigs, saveScannerConfig } from '../scanner/configStore.js';
 import { getDiagnostics } from '../scanner/diagnostics.js';
 import { REJECTED_IMAGE_RETENTION_DAYS, purgeRejected } from '../purge.js';
 
@@ -155,6 +155,10 @@ export function consoleRouter(db: DatabaseSync): Router {
 
   r.get('/scanner-config', (_req, res) => {
     res.json(getScannerConfig(db));
+  });
+
+  r.get('/scanner-configs', (_req, res) => {
+    res.json(listScannerConfigs(db));
   });
 
   r.put('/scanner-config', requireAdmin, (req, res) => {

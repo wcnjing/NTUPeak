@@ -56,3 +56,10 @@ export function saveScannerConfig(
   }
   return saved;
 }
+
+/** Every stored scanner config, oldest version first (read-only; used to name versions in diagnostics). */
+export function listScannerConfigs(db: DatabaseSync): ScannerConfig[] {
+  getScannerConfig(db); // ensure v1 exists
+  const rows = db.prepare('SELECT config_json FROM scanner_configs ORDER BY version ASC').all() as { config_json: string }[];
+  return rows.map((r) => JSON.parse(r.config_json) as ScannerConfig);
+}

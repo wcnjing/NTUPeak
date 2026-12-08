@@ -169,6 +169,17 @@ describe('console API', () => {
     expect(listEvents(h.db).some((e) => e.type === 'SCANNER_CONFIG_CHANGED' && e.actor === 'staff:adm1')).toBe(true);
   });
 
+  it('scanner-configs lists all versions for any staff', async () => {
+    expect((await get('/scanner-configs')).status).toBe(401);
+    const body = { timeoutSeconds: 15, timerStart: 'CAMERA_OPEN', manualCaptureAfterTimeouts: null, showTimeoutReason: false };
+    await get('/scanner-config', REVIEWER); // seeds v1
+    expect((await send('put', '/scanner-config', ADMIN, body)).status).toBe(200);
+    const res = await get('/scanner-configs', REVIEWER);
+    expect(res.status).toBe(200);
+    expect(res.body.map((c: { version: number }) => c.version)).toEqual([1, 2]);
+    expect(res.body[1]).toEqual({ version: 2, ...body });
+  });
+
   it('diagnostics excludes forced sessions unless asked', async () => {
     const a = await h.draft();
     const path = `/api/applications/${a.id}/scan-sessions`;
