@@ -3,6 +3,8 @@ import './console.css';
 import { ConsoleLayout } from './ConsoleLayout.tsx';
 import { RequireStaff } from './RequireStaff.tsx';
 import { Login } from './pages/Login.tsx';
+import { Applications } from './pages/Applications.tsx';
+import { Queue } from './pages/Queue.tsx';
 import { Placeholder } from './pages/Placeholder.tsx';
 
 /** Everything under /console/*. Pages that later tasks build are placeholders for now. */
@@ -13,8 +15,8 @@ export function ConsoleRoutes() {
         <Route path="login" element={<Login />} />
         <Route element={<RequireStaff><ConsoleLayout /></RequireStaff>}>
           <Route index element={<Navigate to="/console/queue" replace />} />
-          <Route path="queue" element={<Placeholder title="Review queue" />} />
-          <Route path="applications" element={<Placeholder title="All applications" />} />
+          <Route path="queue" element={<Queue />} />
+          <Route path="applications" element={<Applications />} />
           <Route path="applications/:id" element={<Placeholder title="Application" />} />
           <Route path="diagnostics" element={<Placeholder title="Scan diagnostics" />} />
           <Route path="watchlist" element={<Placeholder title="Watchlist" />} />

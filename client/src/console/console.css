@@ -27,3 +27,19 @@
 .console .staff-list button { width: 100%; text-align: left; padding: 12px 14px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font: inherit; cursor: pointer; }
 .console .staff-list button:hover { border-color: var(--brand); background: #f3f5fa; }
 .console .role { color: var(--muted); }
+
+/* Reset phone-app globals (.sub, .link in styles.css) that leak into the console. */
+.console .sub { font-size: 14px; line-height: 1.45; }
+.console .link { min-height: 0; font-size: inherit; }
+
+/* Lists */
+.console .filter { margin: 0 0 12px; }
+.console .filter select { font: inherit; padding: 4px 6px; }
+.console .empty { padding: 32px; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: 8px; }
+.console tr.row { cursor: pointer; }
+.console tr.row:hover, .console tr.row:focus { background: #f3f5fa; outline: none; }
+.console .chip { display: inline-block; margin: 2px 6px 2px 0; padding: 2px 8px; border-radius: 10px; background: #e1e7f6; color: var(--brand); font-size: 12px; }
+.console .badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; background: #eef0f3; color: var(--muted); }
+.console .badge.approved { background: #e3f4ea; color: var(--ok); }
+.console .badge.rejected { background: #fbe7e4; color: var(--bad); }
+.console .badge.in_review { background: #fdf2d9; color: #8a6100; }
