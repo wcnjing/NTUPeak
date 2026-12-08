@@ -111,6 +111,12 @@ export function migrate(db: DatabaseSync): void {
       created_at TEXT NOT NULL
     );
     CREATE INDEX IF NOT EXISTS idx_scan_sessions_app ON scan_sessions(application_id);
+    CREATE TABLE IF NOT EXISTS side_confirmations (
+      application_id TEXT NOT NULL,
+      side TEXT NOT NULL,
+      confirmed_at TEXT NOT NULL,
+      PRIMARY KEY (application_id, side)
+    );
   `);
   const seeded = db.prepare('SELECT COUNT(*) AS n FROM scanner_configs').get() as { n: number };
   if (seeded.n === 0) {
