@@ -69,7 +69,8 @@ export function DemoPanel({ api }: { api?: DemoApi }) {
             </li>
             <li>
               <Link to={consolePaths.scanner}>Admin applies Recommended</Link>, then the same fault. The phone says &ldquo;Too much glare — tilt the card&rdquo;;
-              after 2 timeouts &ldquo;Take photo yourself&rdquo; appears, then confirm and the journey completes.{' '}
+              after 2 timeouts &ldquo;Take photo yourself&rdquo; appears, then confirm and the journey completes.
+              Scanner settings and forced faults apply from the phone&rsquo;s next scan attempt (Try again or a new scan); no need to reload.{' '}
               <button disabled={busy} onClick={() => void force('GLARE', 2)}>Inject glare x2</button>
             </li>
             <li>

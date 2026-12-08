@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 import {
-  SCANNER_PRESETS, type QualityMetrics, type ScanCheck, type ScanResponse, type ScannerConfig,
+  SCANNER_PRESETS, type QualityMetrics, type ScanCheck, type ScanResponse, type ScannerConfig, type ScannerSettingsResponse,
 } from '@ntupeak/shared';
 import { createMockApi, type MockApi } from '../src/api/mock.ts';
 import { ApiProvider } from '../src/apply/ApiContext.tsx';
@@ -223,6 +223,7 @@ describe('ScanPage', () => {
     await advance(5200);
     expect(screen.queryByRole('button', { name: t('scan.manual') })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: t('common.tryAgain') }));
+    await settle(); // the new session waits for freshly fetched settings
     await advance(5400);
     expect(api.reports).toHaveLength(2);
     expect(screen.getByRole('button', { name: t('scan.manual') })).toBeTruthy(); // on the sheet
@@ -280,6 +281,58 @@ describe('ScanPage', () => {
     expect(api.reports[0]).toMatchObject({ action: 'TIMEOUT', timeoutReason: 'BLUR', forcedFault: 'BLUR' });
   });
 
+  it('each new session fetches settings again: a used-up forced fault and a new preset apply after Try again', async () => {
+    setQuality(PASS);
+    const api = apiWith();
+    // What the server returns right now: GLARE forced once under Legacy, then the admin applies Recommended.
+    let server: ScannerSettingsResponse = {
+      config: { ...SCANNER_PRESETS.LEGACY_STYLE, version: 7, timeoutSeconds: 5 }, forcedFault: 'GLARE',
+    };
+    api.scannerSettings = vi.fn(async () => server);
+    renderScan(api);
+    await settle();
+    server = { config: { ...SCANNER_PRESETS.RECOMMENDED, version: 8, timeoutSeconds: 5 }, forcedFault: null };
+    await advance(5400);
+    expect(api.reports).toHaveLength(1);
+    expect(api.reports[0]).toMatchObject({ action: 'TIMEOUT', forcedFault: 'GLARE', configVersion: 7 });
+    expect(dialog()?.textContent).toContain(t('timeout.legacy'));
+    const calls = vi.mocked(api.scannerSettings).mock.calls.length;
+    fireEvent.click(screen.getByRole('button', { name: t('common.tryAgain') }));
+    await settle();
+    expect(api.scannerSettings).toHaveBeenCalledTimes(calls + 1);
+    await advance(1400);
+    expect(api.reports).toHaveLength(2);
+    expect(api.reports[1]).toMatchObject({ action: 'SUCCESS', captureMode: 'AUTO', forcedFault: null, configVersion: 8, sessionNo: 2 });
+    expect(api.scan).toHaveBeenCalledTimes(1);
+  });
+
+  it('a session after the camera comes back also uses freshly fetched settings; fetch failure falls back', async () => {
+    setQuality(GLARE);
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const api = apiWith();
+    let offline = false;
+    api.scannerSettings = vi.fn(async () => {
+      if (offline) throw new Error('offline');
+      return { config: { ...SCANNER_PRESETS.RECOMMENDED, version: 7, timeoutSeconds: 5 }, forcedFault: null };
+    });
+    renderScan(api);
+    await settle();
+    await advance(1000);
+    offline = true;
+    const calls = vi.mocked(api.scannerSettings).mock.calls.length;
+    const visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+    act(() => { document.dispatchEvent(new Event('visibilitychange')); });
+    visibility.mockReturnValue('visible');
+    act(() => { document.dispatchEvent(new Event('visibilitychange')); });
+    await settle();
+    expect(api.scannerSettings).toHaveBeenCalledTimes(calls + 1);
+    await advance(25_400);
+    expect(api.reports).toHaveLength(2);
+    expect(api.reports[0]).toMatchObject({ action: 'CANCELLED', configVersion: 7 });
+    expect(api.reports[1]).toMatchObject({ action: 'TIMEOUT', configVersion: 0 });
+    expect(warn).toHaveBeenCalled();
+  });
+
   it('leaving mid-session reports cancelled once', async () => {
     setQuality(GLARE);
     const api = apiWith();
@@ -307,6 +360,7 @@ describe('ScanPage', () => {
     expect(api.reports).toHaveLength(1); // no timer running while away
     visibility.mockReturnValue('visible');
     act(() => { document.dispatchEvent(new Event('visibilitychange')); });
+    await settle(); // the new session waits for freshly fetched settings
     await advance(5400);
     expect(api.reports).toHaveLength(2);
     expect(api.reports[1]).toMatchObject({ action: 'TIMEOUT', sessionNo: 1 });

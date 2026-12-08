@@ -30,11 +30,16 @@ export interface ScanView {
 
 const LOOKING: ScanView = { visual: 'looking', coachKey: null, endFraction: null };
 
-interface Running { session: ScanSession; view: ReturnType<typeof createCoachingView> }
+interface Running { session: ScanSession; view: ReturnType<typeof createCoachingView>; settings: ScannerSettingsResponse }
 
 /**
  * Scan-session lifecycle for one side: settings fetch (with fallback), one session at a time while
  * the camera is ready, the ~5 fps analysis loop, timeout handling and exactly one report per session.
+ *
+ * Settings are fetched again before every session the scanner starts (first open, Try again, camera
+ * back, tab visible again): a preset applied in the console or a forced fault used up on the server
+ * takes effect from the next scan attempt, without leaving the screen. Each fetch result is used by
+ * at most one started session; a failed fetch falls back to Recommended v0 and never blocks.
  *
  * Loop: a 200 ms interval (not requestAnimationFrame, which browsers pause in background tabs) is the
  * clock. Every tick calls `session.onFrame`, even with no frame: when `grabFrame()` returns null the
@@ -50,7 +55,11 @@ export function useScanSession({ side, camera, guideFor, onCaptured }: {
   onCaptured: (quality: QualityMetrics | null) => void;
 }) {
   const api = useApi();
-  const [settings, setSettings] = useState<ScannerSettingsResponse | null>(null);
+  // `gen` asks for a fresh fetch; `fetched` is the newest result and the request it answers.
+  const [gen, setGen] = useState(0);
+  const [fetched, setFetched] = useState<{ gen: number; value: ScannerSettingsResponse } | null>(null);
+  const settings = fetched?.value ?? null;
+  const usedGen = useRef(-1); // the fetch a started session already used
   const [timeoutsBySide, setTimeoutsBySide] = useState<Partial<Record<Side, number>>>({});
   const [timedOut, setTimedOut] = useState<{ reason: TimeoutReason | null } | null>(null);
   const [stopped, setStopped] = useState(false); // a SUCCESS ended scanning; retry() resumes
@@ -68,14 +77,14 @@ export function useScanSession({ side, camera, guideFor, onCaptured }: {
   useEffect(() => {
     let live = true;
     api.scannerSettings().then(
-      (s) => { if (live) setSettings(s); },
+      (s) => { if (live) setFetched({ gen, value: s }); },
       (e: unknown) => {
         console.warn('scanner settings unavailable, using Recommended', e);
-        if (live) setSettings(FALLBACK_SETTINGS);
+        if (live) setFetched({ gen, value: FALLBACK_SETTINGS });
       },
     );
     return () => { live = false; };
-  }, [api]);
+  }, [api, gen]);
 
   const report = useCallback((r: ScanSessionReport, keepalive = false) => {
     const { api: a } = latest.current;
@@ -92,6 +101,7 @@ export function useScanSession({ side, camera, guideFor, onCaptured }: {
         side: s, config: cfg.config, forcedFault: cfg.forcedFault, sessionNo: n + 1, openedAtMs: Date.now(),
       }),
       view: createCoachingView(),
+      settings: cfg,
     };
   }, []);
 
@@ -103,14 +113,18 @@ export function useScanSession({ side, camera, guideFor, onCaptured }: {
     report(cur.session.finish('CANCELLED', null, Date.now(), latest.current.camera.resolution), true);
   }, [report]);
 
-  // Start a session whenever the camera is ready and nothing blocks it.
+  // Start a session whenever the camera is ready and nothing blocks it, using settings fetched for it:
+  // if the newest fetch was already used by an earlier session, ask for a new one and start once it lands.
   const cameraReady = camera.state === 'ready';
   useEffect(() => {
-    if (!cameraReady || !settings || timedOut || stopped || runningRef.current) return;
+    if (!cameraReady || timedOut || stopped || runningRef.current) return;
+    if (!fetched || fetched.gen !== gen) return; // a fetch is in flight
+    if (usedGen.current === gen) { setGen(gen + 1); return; }
+    usedGen.current = gen;
     runningRef.current = open();
     setView(LOOKING);
     setRunning(true);
-  }, [cameraReady, settings, timedOut, stopped, restart, open]);
+  }, [cameraReady, fetched, gen, timedOut, stopped, restart, open]);
 
   // Camera lost mid-session (track ended, stream reopening): end the session; a new one starts when
   // the camera is ready again, so nothing is analysed on a dead track.
@@ -126,7 +140,8 @@ export function useScanSession({ side, camera, guideFor, onCaptured }: {
     const tick = () => {
       const cur = runningRef.current;
       if (!cur || cur.session.ended) return;
-      const { camera: cam, guideFor: guide, settings: st } = latest.current;
+      const { camera: cam, guideFor: guide } = latest.current;
+      const st = cur.settings;
       const now = Date.now();
       const frame = cam.grabFrame();
       let check: ScanCheck | null = 'NOT_IN_FRAME';
@@ -151,12 +166,12 @@ export function useScanSession({ side, camera, guideFor, onCaptured }: {
         report(r);
         setRunning(false);
         setTimeoutsBySide((m) => ({ ...m, [r.side]: (m[r.side] ?? 0) + 1 }));
-        setTimedOut({ reason: (st ?? FALLBACK_SETTINGS).config.showTimeoutReason ? r.timeoutReason : null });
+        setTimedOut({ reason: st.config.showTimeoutReason ? r.timeoutReason : null });
         setView(LOOKING);
         return;
       }
       // Coaching follows what the session counts (a forced fault overrides the live frame).
-      const effective = st?.forcedFault ?? check;
+      const effective = st.forcedFault ?? check;
       // Corner colour and pill come from the debounced view, never straight from one frame.
       const { visual, coachKey } = cur.view.update(effective === null ? null : coachingKeyFor(effective), now);
       const deadline = cur.session.deadlineMs;

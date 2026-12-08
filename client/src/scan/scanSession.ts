@@ -31,7 +31,9 @@ export function createScanSession(opts: {
   const { side, config, forcedFault, sessionNo, openedAtMs } = opts;
   const auto = createAutoCapture(opts.holdMs);
   const counts: Record<ScanCheck, number> = { NOT_IN_FRAME: 0, TOO_DARK: 0, TOO_BRIGHT: 0, GLARE: 0, BLUR: 0 };
-  let timerStart: number | null = config.timerStart === 'CAMERA_OPEN' ? openedAtMs : null;
+  // A forced fault (demo) starts the timer at camera open whatever `timerStart` says: with FIRST_DETECT
+  // a forced NOT_IN_FRAME would otherwise never start the timer, so the session could never time out.
+  let timerStart: number | null = config.timerStart === 'CAMERA_OPEN' || forcedFault !== null ? openedAtMs : null;
   let detectedAt: number | null = null;
   let frames = 0, timedFrames = 0, passFrames = 0;
   let ended = false, finished = false;

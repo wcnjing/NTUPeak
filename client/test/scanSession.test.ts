@@ -70,6 +70,16 @@ describe('scanSession', () => {
     expect(r.forcedFault).toBe('TOO_DARK');
   });
 
+  it('forced NOT_IN_FRAME under FIRST_DETECT still times out (timer starts at camera open)', () => {
+    const s = mk(cfg({ timerStart: 'FIRST_DETECT', timeoutSeconds: 10 }), 'NOT_IN_FRAME');
+    expect(s.deadlineMs).toBe(11000);
+    for (let t = 1000; t < 11000; t += 200) expect(s.onFrame(null, t)).toBe('WAIT');
+    expect(s.onFrame(null, 11000)).toBe('TIMEOUT');
+    const r = s.finish('TIMEOUT', null, 11000, null);
+    expect(r.timeoutReason).toBe('NOT_IN_FRAME');
+    expect(r.forcedFault).toBe('NOT_IN_FRAME');
+  });
+
   it('capture on deadline frame wins over timeout', () => {
     const s = mk(cfg({ timerStart: 'CAMERA_OPEN', timeoutSeconds: 5 }));
     expect(s.onFrame(null, 5000)).toBe('WAIT'); // hold begins
