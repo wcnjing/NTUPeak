@@ -1,8 +1,7 @@
-import { loadSession } from '../api/session.ts';
+import type { StepId } from '../apply/steps.ts';
 import { t } from '../i18n/t.ts';
 
-/** Temporary /apply/* page; Task B2 replaces it with the step router. Shows the resumed step. */
-export function ApplyPlaceholder() {
-  const s = loadSession();
-  return <main><h1>{t('app.title')}</h1><p>{t('placeholder.apply', { step: s?.step ?? 'welcome' })}</p></main>;
+/** Stand-in for journey steps a later task builds. */
+export function ApplyPlaceholder({ step }: { step: StepId }) {
+  return <main className="screen"><h1 className="lt">{t('app.title')}</h1><p className="sub">{t('placeholder.apply', { step })}</p></main>;
 }

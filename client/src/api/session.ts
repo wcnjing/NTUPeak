@@ -1,6 +1,8 @@
+import type { DocumentType } from '@ntupeak/shared';
 import type { StepId } from '../apply/steps.ts';
 
-export interface Session { id: string; token: string; reference: string; step: StepId; }
+/** `step` is whatever was stored: validate it with `isStepId` before routing. `docType` is set once chosen. */
+export interface Session { id: string; token: string; reference: string; step: StepId; docType?: DocumentType; }
 
 const KEY = 'ntupeak.session';
 
@@ -12,7 +14,9 @@ export function loadSession(): Session | null {
     const s = JSON.parse(raw) as Partial<Session> | null;
     if (!s || typeof s.id !== 'string' || typeof s.token !== 'string'
       || typeof s.reference !== 'string' || typeof s.step !== 'string') return null;
-    return { id: s.id, token: s.token, reference: s.reference, step: s.step as StepId };
+    const session: Session = { id: s.id, token: s.token, reference: s.reference, step: s.step as StepId };
+    if (s.docType === 'ID_CARD' || s.docType === 'PASSPORT') session.docType = s.docType;
+    return session;
   } catch {
     return null;
   }

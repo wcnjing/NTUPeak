@@ -1,11 +1,12 @@
 import { Navigate, Route, Routes } from 'react-router';
-import { ApplyPlaceholder } from './pages/ApplyPlaceholder.tsx';
+import { ApiProvider } from './apply/ApiContext.tsx';
+import { ApplyRoutes } from './apply/ApplyRoutes.tsx';
 import { t } from './i18n/t.ts';
 
 export function App() {
   return (
     <Routes>
-      <Route path="/apply/*" element={<ApplyPlaceholder />} />
+      <Route path="/apply/*" element={<ApiProvider><ApplyRoutes /></ApiProvider>} />
       {/* Reserved for Plan C */}
       <Route path="/console/*" element={<main><p>{t('placeholder.console')}</p></main>} />
       <Route path="/demo" element={<main><p>{t('placeholder.demo')}</p></main>} />

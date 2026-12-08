@@ -28,3 +28,28 @@ const GROUP: Record<StepId, number> = {
 export function progressOf(step: StepId): { n: number; of: 6 } {
   return { n: GROUP[step], of: 6 };
 }
+
+/** URL for each step (absolute, under /apply). */
+export const STEP_PATH: Record<StepId, string> = {
+  welcome: '/apply/welcome', consent: '/apply/consent', phone: '/apply/phone', otp: '/apply/otp',
+  docType: '/apply/document', prepare: '/apply/prepare',
+  scanFront: '/apply/scan/front', scanBack: '/apply/scan/back', scanPage: '/apply/scan/page',
+  confirm: '/apply/confirm', selfie: '/apply/selfie',
+  address: '/apply/address', work: '/apply/work', submit: '/apply/submit', status: '/apply/status',
+};
+
+export function pathOf(step: StepId): string {
+  return STEP_PATH[step];
+}
+
+/** Guards values read from storage or URLs (a stale build may have saved a step that no longer exists). */
+export function isStepId(value: unknown): value is StepId {
+  return typeof value === 'string' && Object.hasOwn(STEP_PATH, value);
+}
+
+const SCAN_STEPS: readonly StepId[] = ['scanFront', 'scanBack', 'scanPage'];
+
+/** First camera step for the chosen document (null before a document is chosen). */
+export function firstScanStep(docType: DocumentType | null): StepId | null {
+  return stepsFor(docType).find((s) => SCAN_STEPS.includes(s)) ?? null;
+}

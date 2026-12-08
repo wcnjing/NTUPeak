@@ -1,0 +1,161 @@
+import { StrictMode } from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter, Route, Routes } from 'react-router';
+import { createMockApi } from '../src/api/mock.ts';
+import { loadSession, saveSession, type Session } from '../src/api/session.ts';
+import type { ApplyApi } from '../src/api/types.ts';
+import { ApiProvider } from '../src/apply/ApiContext.tsx';
+import { ApplyRoutes } from '../src/apply/ApplyRoutes.tsx';
+import { StepLayout } from '../src/apply/StepLayout.tsx';
+import { t } from '../src/i18n/t.ts';
+
+afterEach(() => { cleanup(); sessionStorage.clear(); vi.restoreAllMocks(); });
+
+const SESSION: Session = { id: 'app-1', token: 'tok', reference: 'ACC-1', step: 'consent' };
+
+function renderApply(path: string | { pathname: string; state: unknown }, api: ApplyApi = createMockApi()) {
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <ApiProvider api={api}>
+        <Routes><Route path="/apply/*" element={<ApplyRoutes />} /></Routes>
+      </ApiProvider>
+    </MemoryRouter>,
+  );
+  return api;
+}
+
+const flush = () => act(async () => { await Promise.resolve(); });
+
+describe('entry screens', () => {
+  it('consent button disabled until ticked', async () => {
+    saveSession(SESSION);
+    const api = createMockApi();
+    const consent = vi.spyOn(api, 'consent');
+    renderApply('/apply/consent', api);
+    const btn = screen.getByRole('button', { name: t('common.continue') }) as HTMLButtonElement;
+    expect(btn.disabled).toBe(true);
+    fireEvent.click(btn);
+    expect(consent).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('switch'));
+    expect(btn.disabled).toBe(false);
+    fireEvent.click(btn);
+    await flush();
+    expect(consent).toHaveBeenCalledTimes(1);
+    expect(await screen.findByRole('heading', { name: t('docType.title') })).toBeTruthy();
+  });
+
+  it('phone shows error for 7 digits', async () => {
+    const api = createMockApi();
+    const requestOtp = vi.spyOn(api, 'requestOtp');
+    renderApply('/apply/phone', api);
+    const input = screen.getByLabelText(t('phone.label')) as HTMLInputElement;
+    expect(input.getAttribute('inputmode')).toBe('tel');
+    fireEvent.change(input, { target: { value: '1234567' } });
+    fireEvent.click(screen.getByRole('button', { name: t('phone.send') }));
+    expect(screen.getByRole('alert').textContent).toContain(t('phone.invalid'));
+    expect(requestOtp).not.toHaveBeenCalled();
+
+    fireEvent.change(input, { target: { value: '12 345 678' } });
+    fireEvent.click(screen.getByRole('button', { name: t('phone.send') }));
+    await flush();
+    expect(requestOtp).toHaveBeenCalledWith('12345678');
+    expect(await screen.findByText(t('otp.demoBanner', { code: '123456' }))).toBeTruthy();
+  });
+
+  it('otp creates application and saves session', async () => {
+    const api = createMockApi();
+    const create = vi.spyOn(api, 'create');
+    renderApply({ pathname: '/apply/otp', state: { phone: '12345678', devCode: '123456' } }, api);
+    expect(screen.getByText(t('otp.demoBanner', { code: '123456' }))).toBeTruthy();
+    const input = screen.getByLabelText(t('otp.label')) as HTMLInputElement;
+    expect(input.getAttribute('inputmode')).toBe('numeric');
+    expect(input.getAttribute('autocomplete')).toBe('one-time-code');
+    fireEvent.change(input, { target: { value: '123456' } });
+    fireEvent.click(screen.getByRole('button', { name: t('otp.verify') }));
+    expect(await screen.findByRole('heading', { name: t('consent.title') })).toBeTruthy();
+    expect(create).toHaveBeenCalledTimes(1);
+    expect(create).toHaveBeenCalledWith('12345678', '123456');
+    expect(loadSession()).toEqual({ id: 'mock-app', token: 'mock-token', reference: 'MOCK-0001', step: 'consent' });
+  });
+
+  it('doc type choice posts and navigates to prepare', async () => {
+    saveSession({ ...SESSION, step: 'docType' });
+    const api = createMockApi();
+    const setDocumentType = vi.spyOn(api, 'setDocumentType');
+    renderApply('/apply/document', api);
+    const btn = screen.getByRole('button', { name: t('common.continue') }) as HTMLButtonElement;
+    expect(btn.disabled).toBe(true);
+    const passport = screen.getByRole('radio', { name: new RegExp(t('docType.passport')) });
+    fireEvent.click(passport);
+    expect(passport.getAttribute('aria-checked')).toBe('true');
+    fireEvent.click(btn);
+    expect(await screen.findByRole('heading', { name: t('prepare.title') })).toBeTruthy();
+    expect(setDocumentType).toHaveBeenCalledWith('PASSPORT');
+    expect(loadSession()?.docType).toBe('PASSPORT');
+  });
+
+  it('prepare opens the first scan step', async () => {
+    saveSession({ ...SESSION, step: 'prepare', docType: 'ID_CARD' });
+    renderApply('/apply/prepare');
+    expect(screen.getByText(t('prepare.bothSides'))).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: t('prepare.openCamera') }));
+    expect(await screen.findByText(t('placeholder.apply', { step: 'scanFront' }))).toBeTruthy();
+  });
+
+  it('StepLayout posts STEP_ENTERED once', async () => {
+    saveSession({ ...SESSION, step: 'consent' });
+    const api = createMockApi();
+    const stepEntered = vi.spyOn(api, 'stepEntered');
+    const { rerender } = render(
+      <StrictMode>
+        <MemoryRouter>
+          <ApiProvider api={api}>
+            <StepLayout step="docType" icon={null} title="T" primary={{ label: 'Go', onClick: () => {} }}>x</StepLayout>
+          </ApiProvider>
+        </MemoryRouter>
+      </StrictMode>,
+    );
+    rerender(
+      <StrictMode>
+        <MemoryRouter>
+          <ApiProvider api={api}>
+            <StepLayout step="docType" icon={null} title="T2" primary={{ label: 'Go', onClick: () => {} }}>y</StepLayout>
+          </ApiProvider>
+        </MemoryRouter>
+      </StrictMode>,
+    );
+    await flush();
+    expect(stepEntered).toHaveBeenCalledTimes(1);
+    expect(stepEntered).toHaveBeenCalledWith('docType');
+    expect(loadSession()?.step).toBe('docType');
+    expect(screen.getByText(t('nav.progress', { n: 3, of: 6 }))).toBeTruthy();
+  });
+
+  it('StepLayout skips STEP_ENTERED without a session', async () => {
+    const api = createMockApi();
+    const stepEntered = vi.spyOn(api, 'stepEntered');
+    render(
+      <MemoryRouter>
+        <ApiProvider api={api}>
+          <StepLayout step="phone" icon={null} title="T" primary={{ label: 'Go', onClick: () => {} }}>x</StepLayout>
+        </ApiProvider>
+      </MemoryRouter>,
+    );
+    await flush();
+    expect(stepEntered).not.toHaveBeenCalled();
+    expect(loadSession()).toBeNull();
+  });
+
+  it('resume with a stale step falls back to welcome', () => {
+    sessionStorage.setItem('ntupeak.session', JSON.stringify({ ...SESSION, step: 'bogusStep' }));
+    renderApply('/apply');
+    expect(screen.getByRole('heading', { name: t('welcome.title') })).toBeTruthy();
+  });
+
+  it('resume routes to the saved step', () => {
+    saveSession({ ...SESSION, step: 'docType' });
+    renderApply('/apply');
+    expect(screen.getByRole('heading', { name: t('docType.title') })).toBeTruthy();
+  });
+});
