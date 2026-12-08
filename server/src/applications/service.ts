@@ -341,3 +341,27 @@ export function statusByReference(
     updatedAt: app.reviewer_decided_at ?? app.submitted_at ?? app.created_at,
   };
 }
+
+// ---- reviewer decision ----
+
+export interface ReviewerDecisionInput { outcome: 'APPROVE' | 'REJECT'; reasonCode: string; note: string | null }
+
+/**
+ * Final reviewer decision on an IN_REVIEW application. Reason codes are validated by the caller.
+ * The note is stored on the application; the audit payload carries only its SHA-256.
+ */
+export function decide(
+  db: DatabaseSync, appId: string, staffId: string, d: ReviewerDecisionInput, now?: () => string,
+): void {
+  const app = repo.getApplication(db, appId);
+  if (!app) throw new NotFoundError('application not found');
+  const stored = repo.storeReviewerDecision(db, appId, {
+    status: d.outcome === 'APPROVE' ? 'APPROVED' : 'REJECTED',
+    staffId, outcome: d.outcome, reasonCode: d.reasonCode, note: d.note, at: nowIso({ now }),
+  });
+  if (!stored) throw new ConflictError(`application is ${app.status}, not IN_REVIEW`);
+  appendEvent(db, {
+    actor: `staff:${staffId}`, applicationId: appId, type: 'REVIEWER_DECISION',
+    payload: { outcome: d.outcome, reasonCode: d.reasonCode, noteSha256: d.note === null ? null : sha256(d.note) },
+  }, now);
+}

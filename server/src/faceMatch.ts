@@ -17,6 +17,12 @@ export function peekFaceScore(db: DatabaseSync, rng: () => number = Math.random)
   return Math.min(hi, Math.max(lo, score));
 }
 
+/** Demo panel: the band used for the next submission. */
+export function setFaceBand(db: DatabaseSync, band: FaceBand): void {
+  db.prepare("INSERT INTO demo_state (key, value) VALUES ('faceBand', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value")
+    .run(band);
+}
+
 export function clearFaceBand(db: DatabaseSync): void {
   db.prepare("DELETE FROM demo_state WHERE key = 'faceBand'").run();
 }

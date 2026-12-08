@@ -16,6 +16,10 @@ export interface ApplicationRow {
   consent_at: string | null;
   created_at: string;
   submitted_at: string | null;
+  reviewer_staff_id: string | null;
+  reviewer_outcome: 'APPROVE' | 'REJECT' | null;
+  reviewer_reason_code: string | null;
+  reviewer_note: string | null;
   reviewer_decided_at: string | null;
 }
 
@@ -146,4 +150,37 @@ export function deleteSelfies(db: DatabaseSync, applicationId: string): void {
 export function setDetails(db: DatabaseSync, id: string, d: { address: string; occupation: string; purpose: string }): void {
   db.prepare('UPDATE applications SET address = ?, occupation = ?, purpose = ? WHERE id = ?')
     .run(d.address, d.occupation, d.purpose, id);
+}
+
+// ---- console ----
+
+/** Applications in the given status (all when undefined). Oldest submission first, drafts last by creation. */
+export function listApplications(db: DatabaseSync, status?: AppStatus): ApplicationRow[] {
+  const order = 'ORDER BY submitted_at IS NULL, submitted_at, created_at, id';
+  return (status === undefined
+    ? db.prepare(`SELECT * FROM applications ${order}`).all()
+    : db.prepare(`SELECT * FROM applications WHERE status = ? ${order}`).all(status)
+  ) as unknown as ApplicationRow[];
+}
+
+export function getImage(db: DatabaseSync, id: string): { mime: string; bytes: Uint8Array } | undefined {
+  return db.prepare('SELECT mime, bytes FROM images WHERE id = ?').get(id) as { mime: string; bytes: Uint8Array } | undefined;
+}
+
+export function selfieImageId(db: DatabaseSync, applicationId: string): string | null {
+  const r = db.prepare("SELECT id FROM images WHERE application_id = ? AND kind = 'SELFIE' ORDER BY created_at DESC LIMIT 1")
+    .get(applicationId) as { id: string } | undefined;
+  return r?.id ?? null;
+}
+
+/** Records the reviewer decision only if the application is still IN_REVIEW; returns false otherwise. */
+export function storeReviewerDecision(
+  db: DatabaseSync, id: string,
+  d: { status: AppStatus; staffId: string; outcome: 'APPROVE' | 'REJECT'; reasonCode: string; note: string | null; at: string },
+): boolean {
+  const info = db.prepare(
+    `UPDATE applications SET status = ?, reviewer_staff_id = ?, reviewer_outcome = ?, reviewer_reason_code = ?,
+       reviewer_note = ?, reviewer_decided_at = ? WHERE id = ? AND status = 'IN_REVIEW'`,
+  ).run(d.status, d.staffId, d.outcome, d.reasonCode, d.note, d.at, id);
+  return Number(info.changes) > 0;
 }

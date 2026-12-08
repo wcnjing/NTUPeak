@@ -5,11 +5,18 @@ import type { ErrorRequestHandler, Express } from 'express';
 import multer from 'multer';
 import { ConflictError, HttpError, NotFoundError, ValidationError } from './errors.js';
 import { applyRouter } from './routes/apply.js';
+import { consoleRouter } from './routes/console.js';
+import { demoRouter } from './routes/demo.js';
+import type { WatchlistSeedEntry } from './watchlist.js';
 import type { ocrDocumentSide } from './ocr/ocrSide.js';
 
 export interface AppOptions {
   ocr: typeof ocrDocumentSide;
   today?: () => Date;
+  /** Mount /api/demo/*. Default: on unless env DEMO=off. */
+  demo?: boolean;
+  /** Watchlist restored by POST /api/demo/reset. Default: empty. */
+  watchlistSeed?: WatchlistSeedEntry[];
 }
 
 /** Maps errors to `{error, missing?}` JSON. Never sends stack traces or internal messages for 5xx. */
@@ -41,6 +48,10 @@ export function createApp(db: DatabaseSync, opts: AppOptions): Express {
   app.disable('x-powered-by');
   app.use('/api', express.json({ limit: '100kb' }));
   app.use('/api', applyRouter(db, opts));
+  app.use('/api/console', consoleRouter(db));
+  if (opts.demo ?? process.env.DEMO !== 'off') {
+    app.use('/api/demo', demoRouter(db, { watchlistSeed: opts.watchlistSeed ?? [] }));
+  }
   app.use('/api', (_req, res) => {
     res.status(404).json({ error: 'not found' });
   });

@@ -1,5 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite';
 import { nameSimilarity, normalizeName } from '@ntupeak/shared';
+import type { WatchlistEntry } from '@ntupeak/shared';
 
 export interface WatchlistSeedEntry { fullName: string; dateOfBirth: string | null; reason: string; }
 
@@ -36,4 +37,21 @@ export function matchWatchlist(
     }
   }
   return best;
+}
+
+export function listWatchlist(db: DatabaseSync): WatchlistEntry[] {
+  const rows = db.prepare('SELECT id, full_name, date_of_birth, reason FROM watchlist ORDER BY id').all() as unknown as
+    { id: number; full_name: string; date_of_birth: string | null; reason: string }[];
+  return rows.map((r) => ({ id: r.id, fullName: r.full_name, dateOfBirth: r.date_of_birth, reason: r.reason }));
+}
+
+export function addWatchlistEntry(db: DatabaseSync, e: WatchlistSeedEntry): WatchlistEntry {
+  const info = db.prepare('INSERT INTO watchlist (full_name, date_of_birth, reason) VALUES (?,?,?)')
+    .run(e.fullName, e.dateOfBirth, e.reason);
+  return { id: Number(info.lastInsertRowid), ...e };
+}
+
+/** Returns false if no entry has that id. */
+export function removeWatchlistEntry(db: DatabaseSync, id: number): boolean {
+  return Number(db.prepare('DELETE FROM watchlist WHERE id = ?').run(id).changes) > 0;
 }
