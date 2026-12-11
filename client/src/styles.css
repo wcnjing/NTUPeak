@@ -259,15 +259,19 @@ section > .btn-plain { width: auto; margin: -8px 16px 8px; }
 .grp a.r-link { color: var(--ink); text-decoration: none; min-height: 52px; }
 .grp a.r-link svg.ic { width: 22px; height: 22px; color: var(--orange); flex: none; }
 
-/* ===== status ===== */
-.status { display: flex; flex-direction: column; align-items: center; text-align: center; padding-top: 48px; }
-.status-ic { width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center; background: var(--bank-blue); color: #fff; margin-bottom: 8px; }
-.status-ic svg.ic { width: 40px; height: 40px; }
-.status[data-tone=green] .status-ic { background: var(--green); color: #0d2a18; }
-.status[data-tone=red] .status-ic { background: var(--red); }
-.status-msg { margin: 8px 0 24px; font-size: 1.1rem; max-width: 22em; }
-.status-ref-label { margin: 0; color: var(--label2); font-size: .85rem; }
-.status-ref { margin: 4px 0 8px; font-size: 2rem; font-weight: 700; letter-spacing: .04em; overflow-wrap: anywhere; }
+/* ===== outcomes ===== */
+.status { align-items: stretch; padding-top: 24px; }
+.badge.big { width: 120px; height: 120px; }
+.badge.big svg.ic { width: 56px; height: 56px; stroke-width: 2.4; }
+.badge.big.green { background: var(--green); color: #fff; box-shadow: 0 0 0 14px var(--green-s); }
+.ref-card { margin: 4px 24px 10px; padding: 14px; border-radius: 16px; background: var(--soft); display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.ref-label { color: var(--mute); font-size: .8rem; font-weight: 600; }
+.ref-code { font-size: 1.5rem; font-weight: 800; letter-spacing: .04em; overflow-wrap: anywhere; text-align: center; }
+.note-card { display: flex; align-items: center; gap: 12px; margin: 4px 24px 10px; padding: 14px 16px; border-radius: 16px; font-weight: 600; }
+.note-card.orange { background: var(--orange-s); color: #92400e; }
+.note-card svg.ic { flex: none; }
+.ref-small { margin: 4px 24px; text-align: center; color: var(--mute); font-size: .85rem; overflow-wrap: anywhere; }
+.ref-small strong { color: var(--ink); }
 @media (prefers-reduced-motion: reduce) { .flashbtn { transition: none; } }
 .selfie-live { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 .selfie-live[hidden] { display: none; }

@@ -222,5 +222,10 @@ export const en = {
   'status.inReview.title': "We're checking",
   'status.rejected.title': 'Account not opened',
   'status.tryAnother': 'Try another ID',
+  'status.branch': 'Visit a branch',
+  'status.accountNumber': 'Account number',
+  'status.sms': 'Sent to you by SMS',
+  'status.smsSoon': "We'll SMS you within 1 day",
+  'status.open': 'Open my account',
   'notFound.title': 'Page not found',
 } as const;

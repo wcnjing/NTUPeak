@@ -214,6 +214,44 @@ describe('status', () => {
     expect(document.body.textContent?.toLowerCase()).not.toMatch(/watchlist|fraud|sanction/);
   });
 
+  it('approved shows the account number and the SMS line', async () => {
+    const api = createMockApi();
+    api.status = vi.fn(async () => ({ status: 'APPROVED' as const, customerMessageKey: 'status.approved', updatedAt: '2026-12-08T00:00:00Z' }));
+    const { container } = render(
+      <MemoryRouter initialEntries={['/apply/status/ACC-7']}>
+        <ApiProvider api={api}><Routes><Route path="/apply/*" element={<ApplyRoutes />} /></Routes></ApiProvider>
+      </MemoryRouter>,
+    );
+    await flush();
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(t('status.approved.title'));
+    expect(screen.getByText(t('status.accountNumber'))).toBeTruthy();
+    expect(screen.getByText('ACC-7')).toBeTruthy();
+    expect(screen.getByText(t('status.sms'))).toBeTruthy();
+    expect(container.querySelector('.badge.green')).toBeTruthy();
+  });
+
+  it('rejected offers try another ID and visit a branch', async () => {
+    const api = createMockApi();
+    api.status = vi.fn(async () => ({ status: 'REJECTED' as const, customerMessageKey: 'status.rejected.expired', updatedAt: '2026-12-08T00:00:00Z' }));
+    renderApply('/apply/status/ACC-8', api);
+    await flush();
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(t('status.rejected.title'));
+    expect(screen.getByText(t('status.rejected.expired'))).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: t('status.branch') }));
+    expect(screen.getByRole('dialog')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: t('common.close') }));
+    fireEvent.click(screen.getByRole('button', { name: t('status.tryAnother') }));
+    await flush();
+    expect(screen.getByText(t('welcome.title'))).toBeTruthy();
+  });
+
+  it('in review says we will SMS within a day', async () => {
+    renderApply('/apply/status/ACC-9');
+    await flush();
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(t('status.inReview.title'));
+    expect(screen.getByText(t('status.smsSoon'))).toBeTruthy();
+  });
+
   it('status lookup by reference route', async () => {
     sessionStorage.clear(); // no session at all
     const api = createMockApi();
@@ -223,11 +261,19 @@ describe('status', () => {
     expect(api.status).toHaveBeenCalledWith('ACC-9');
     expect(await screen.findByText(t('status.rejected.underAge'))).toBeTruthy();
     expect(screen.getByText('ACC-9')).toBeTruthy();
+  });
+
+  it('check status in review asks the server again, once per tap pair', async () => {
+    sessionStorage.clear();
+    const api = createMockApi();
+    const status = vi.spyOn(api, 'status');
+    renderApply('/apply/status/ACC-9', api);
+    await flush();
     const check = screen.getByRole('button', { name: t('status.check') });
     fireEvent.click(check);
     fireEvent.click(check);
     await flush();
-    expect(api.status).toHaveBeenCalledTimes(2);
+    expect(status).toHaveBeenCalledTimes(2);
   });
 });
 
