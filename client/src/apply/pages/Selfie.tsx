@@ -3,8 +3,11 @@ import { useNavigate } from 'react-router';
 import { t } from '../../i18n/t.ts';
 import { useSelfieTooDark } from '../../scan/useSelfieLight.ts';
 import { useCamera } from '../../scan/useCamera.ts';
+import { km } from '../../i18n/km.ts';
+import { Bi } from '../../ui/Bi.tsx';
+import { TopBar } from '../../ui/TopBar.tsx';
 import { Button } from '../../ui/Button.tsx';
-import { IconBulb, IconCamera, IconRefresh } from '../../ui/icons.tsx';
+import { IconBulb, IconCamera, IconGlasses, IconHat, IconRefresh, IconSun } from '../../ui/icons.tsx';
 import { InlineError } from '../../ui/InlineError.tsx';
 import { useApi } from '../ApiContext.tsx';
 import { pathOf } from '../steps.ts';
@@ -75,11 +78,8 @@ export function Selfie() {
       )}
       {/* The live view stays mounted (hidden) during the preview: useCamera attaches its stream to this one <video> only once. */}
       <div className="selfie-live" hidden={!!shot}>
-      <nav className="selfie-nav">
-        <button type="button" className="nb-btn" onClick={() => navigate(-1)}>{t('scan.cancel')}</button>
-        <h1 className="mid">{t('selfie.title')}<small>{t('selfie.subtitle')}</small></h1>
-        <span className="nb-spacer" />
-      </nav>
+      <TopBar dark={!flash} progress={3} onBack={() => navigate(-1)} readAloud={{ km: km['selfie.title'], en: t('selfie.title') }} />
+      <Bi k="selfie.title" as="h1" className="selfie-title" />
       {noCamera ? (
         <main className="selfie-stage">
           <IconCamera />
@@ -101,12 +101,17 @@ export function Selfie() {
             <IconBulb />{flash ? t('selfie.lightOn') : t('selfie.light')}
           </button>
           {tip === 'showing' && <p className="flashtip">{t('selfie.brightnessTip')}</p>}
+          <ul className="selfie-tips">
+            <li><span><IconHat /></span>{t('selfie.tipHat')}</li>
+            <li><span><IconGlasses /></span>{t('selfie.tipGlasses')}</li>
+            <li><span><IconSun /></span>{t('selfie.tipLight')}</li>
+          </ul>
         </main>
       )}
       </div>
       {shot ? (
         <div className="bt">
-          <Button onClick={use} pending={pending}>{t('selfie.use')}</Button>
+          <Button onClick={use} pending={pending} variant="success">{t('selfie.use')}</Button>
           <Button variant="plain" onClick={() => setShot(null)} disabled={pending}>{t('selfie.retake')}</Button>
         </div>
       ) : (
@@ -117,7 +122,10 @@ export function Selfie() {
             <input type="file" accept="image/*" capture="user" className="sr-only" onChange={onFile} />
           </label>
         ) : (
-          <Button onClick={() => void take()} disabled={camera.state !== 'ready'} icon={<IconCamera />}>{t('selfie.take')}</Button>
+          <button
+            type="button" className="shutter" aria-label={t('selfie.take')}
+            onClick={() => void take()} disabled={camera.state !== 'ready'}
+          ><span /></button>
         )}
       </div>
       )}

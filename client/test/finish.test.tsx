@@ -73,6 +73,12 @@ describe('selfie', () => {
     expect(screen.queryByText(t('selfie.brightnessTip'))).toBeNull();
   });
 
+  it('selfie shows three tips and the 4-step bar on Face', () => {
+    renderApply('/apply/selfie');
+    for (const k of ['selfie.tipHat', 'selfie.tipGlasses', 'selfie.tipLight'] as const) expect(screen.getByText(t(k))).toBeTruthy();
+    expect(screen.getByLabelText('Step 3 of 4')).toBeTruthy();
+  });
+
   it('too-dark selfie suggests the light button', () => {
     vi.useFakeTimers();
     vi.mocked(measureQuality).mockReturnValue({ ...LIGHT, luminance: 20 });
