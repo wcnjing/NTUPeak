@@ -246,15 +246,17 @@ section > .btn-plain { width: auto; margin: -8px 16px 8px; }
 .selfie label.btn { position: relative; }
 .selfie label.btn:focus-within { outline: 2px solid var(--tint); outline-offset: 2px; }
 
-/* ===== address / work ===== */
-.field { margin: 0 16px 14px; }
-.field label { display: block; margin: 0 0 6px 4px; color: var(--label2); font-size: .85rem; }
-.field textarea { width: 100%; min-height: 120px; padding: 12px 14px; border: 0; border-radius: 11px; background: var(--grouped); color: #fff; font: inherit; resize: vertical; }
-.choice-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 0 16px 14px; }
-.choice { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 76px; padding: 10px 8px; border: 2px solid transparent; border-radius: 11px; background: var(--grouped); color: #fff; font: inherit; font-size: .9rem; cursor: pointer; }
-.choice svg.ic { width: 26px; height: 26px; color: var(--tint); }
-.choice[aria-checked=true] { border-color: var(--tint); background: var(--grouped2); }
-.grp a.r-link { color: #fff; text-decoration: none; min-height: 52px; }
+/* ===== about you: province card and picture tiles ===== */
+.fld.province { font-size: 1rem; font-weight: 600; }
+.fld.province .txt { flex: 1; min-width: 0; }
+.fld.province select { width: 100%; min-height: 40px; border: 0; background: none; color: var(--ink); font: inherit; font-size: 1.1rem; font-weight: 700; padding: 0; appearance: none; cursor: pointer; outline: none;
+  background-image: linear-gradient(45deg, transparent 50%, var(--mute) 50%), linear-gradient(135deg, var(--mute) 50%, transparent 50%);
+  background-position: calc(100% - 12px) 50%, calc(100% - 6px) 50%; background-size: 6px 6px; background-repeat: no-repeat; }
+.choice-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0 16px 14px; }
+.choice { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 84px; padding: 10px 6px; border: 2px solid var(--line); border-radius: 16px; background: #fff; color: var(--ink); font: inherit; font-size: .8rem; font-weight: 600; cursor: pointer; text-align: center; line-height: 1.2; }
+.choice svg.ic { width: 26px; height: 26px; color: var(--blue); }
+.choice[aria-checked=true] { border-color: var(--blue); background: var(--blue-s); }
+.grp a.r-link { color: var(--ink); text-decoration: none; min-height: 52px; }
 .grp a.r-link svg.ic { width: 22px; height: 22px; color: var(--orange); flex: none; }
 
 /* ===== status ===== */

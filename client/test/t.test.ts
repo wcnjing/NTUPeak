@@ -12,6 +12,10 @@ describe('t', () => {
 });
 
 describe('stepsFor', () => {
+  it('follows the Figma journey with consent and both card sides kept', () => {
+    expect(stepsFor('ID_CARD')).toEqual(['welcome', 'phone', 'consent', 'docType', 'scanFront', 'scanBack', 'confirm', 'selfie', 'about', 'status']);
+    expect(stepsFor('PASSPORT')).toEqual(['welcome', 'phone', 'consent', 'docType', 'scanPage', 'confirm', 'selfie', 'about', 'status']);
+  });
   it('ID_CARD includes scanFront and scanBack, not scanPage', () => {
     const s = stepsFor('ID_CARD');
     expect(s).toContain('scanFront');

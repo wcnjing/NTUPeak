@@ -44,3 +44,4 @@ export const IconBank = () => <Icon><path d="M3.5 9.5L12 4.5l8.5 5M5 9.5h14M6.5 
 export const IconPin = () => <Icon><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" /><circle cx="12" cy="10" r="2.3" /></Icon>;
 export const IconHat = () => <Icon><path d="M4 16.5c2.5 1.5 13.5 1.5 16 0M6 16V12a6 6 0 0 1 12 0v4" /><path d="M3 3l18 18" /></Icon>;
 export const IconGlasses = () => <Icon><circle cx="7" cy="14" r="3" /><circle cx="17" cy="14" r="3" /><path d="M10 14h4M3 3l18 18" /></Icon>;
+export const IconSend = () => <Icon><path d="M4 12l16-8-6 16-2.5-6.5z" /><path d="M11.5 13.5L20 4" /></Icon>;

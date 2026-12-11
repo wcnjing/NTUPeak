@@ -7,7 +7,6 @@ import { ApiError } from '../src/api/types.ts';
 import type { ApplyApi } from '../src/api/types.ts';
 import { ApiProvider, useApi } from '../src/apply/ApiContext.tsx';
 import { ApplyRoutes } from '../src/apply/ApplyRoutes.tsx';
-import { getDraft, setDraftAddress } from '../src/apply/detailsDraft.ts';
 import { saveScanResults } from '../src/apply/scanResults.ts';
 import { t } from '../src/i18n/t.ts';
 
@@ -30,9 +29,8 @@ function renderApply(path: string, api: MockApi = createMockApi()) {
 beforeEach(() => {
   saveSession(SESSION);
   saveScanResults('app-1', SCANS);
-  setDraftAddress('12 Street 51');
 });
-afterEach(() => { cleanup(); sessionStorage.clear(); vi.restoreAllMocks(); setDraftAddress(null); });
+afterEach(() => { cleanup(); sessionStorage.clear(); vi.restoreAllMocks(); });
 
 describe('start a new application', () => {
   it('status page button clears session, scan results and draft, then shows welcome', async () => {
@@ -42,7 +40,6 @@ describe('start a new application', () => {
     await flush();
     expect(loadSession()).toBeNull();
     expect(sessionStorage.getItem('ntupeak.scans')).toBeNull();
-    expect(getDraft()).toEqual({});
     expect(screen.getByText(t('welcome.title'))).toBeTruthy();
     expect(screen.queryByText(t('session.expired'))).toBeNull();
   });
@@ -68,13 +65,12 @@ describe('stale application session', () => {
     await flush();
     expect(loadSession()).toBeNull();
     expect(sessionStorage.getItem('ntupeak.scans')).toBeNull();
-    expect(getDraft()).toEqual({});
     expect(screen.getByText(t('welcome.title'))).toBeTruthy();
     expect(screen.getByText(t('session.expired'))).toBeTruthy();
   });
 
   it('resuming a deleted application (step entered 404) lands on welcome with the notice', async () => {
-    saveSession({ ...SESSION, step: 'address' });
+    saveSession({ ...SESSION, step: 'address' as never });
     const api = createMockApi();
     api.stepEntered = vi.fn().mockRejectedValue(new ApiError(404, { error: 'application not found' }));
     renderApply('/apply', api);

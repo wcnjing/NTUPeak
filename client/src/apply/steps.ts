@@ -1,12 +1,17 @@
 import type { DocumentType } from '@ntupeak/shared';
 
 export type StepId =
-  | 'welcome' | 'consent' | 'phone' | 'otp' | 'docType' | 'prepare'
+  | 'welcome' | 'phone' | 'consent' | 'docType'
   | 'scanFront' | 'scanBack' | 'scanPage' | 'confirm' | 'selfie'
-  | 'address' | 'work' | 'submit' | 'status';
+  | 'about' | 'status';
 
-const BEFORE_SCAN: StepId[] = ['welcome', 'phone', 'otp', 'consent', 'docType', 'prepare'];
-const AFTER_SCAN: StepId[] = ['confirm', 'selfie', 'address', 'work', 'submit', 'status'];
+const BEFORE_SCAN: StepId[] = ['welcome', 'phone', 'consent', 'docType'];
+const AFTER_SCAN: StepId[] = ['confirm', 'selfie', 'about', 'status'];
+
+/** Steps (and URLs) from older builds that were merged into another screen. */
+export const LEGACY_STEP: Readonly<Record<string, StepId>> = {
+  otp: 'phone', prepare: 'docType', address: 'about', work: 'about', submit: 'about',
+};
 
 /** Ordered journey for a document type; before one is chosen, no scan steps are listed. */
 export function stepsFor(docType: DocumentType | null): StepId[] {
@@ -16,10 +21,10 @@ export function stepsFor(docType: DocumentType | null): StepId[] {
 }
 
 const GROUP: Record<StepId, 1 | 2 | 3 | 4> = {
-  welcome: 1, phone: 1, otp: 1, consent: 1,
-  docType: 2, prepare: 2, scanFront: 2, scanBack: 2, scanPage: 2, confirm: 2,
+  welcome: 1, phone: 1, consent: 1,
+  docType: 2, scanFront: 2, scanBack: 2, scanPage: 2, confirm: 2,
   selfie: 3,
-  address: 4, work: 4, submit: 4, status: 4,
+  about: 4, status: 4,
 };
 
 /** 4 progress dots, as in the Figma: Phone, ID, Face, Done. */
@@ -29,11 +34,11 @@ export function progressOf(step: StepId): { n: 1 | 2 | 3 | 4; of: 4 } {
 
 /** URL for each step (absolute, under /apply). */
 export const STEP_PATH: Record<StepId, string> = {
-  welcome: '/apply/welcome', consent: '/apply/consent', phone: '/apply/phone', otp: '/apply/otp',
-  docType: '/apply/document', prepare: '/apply/prepare',
+  welcome: '/apply/welcome', consent: '/apply/consent', phone: '/apply/phone',
+  docType: '/apply/document',
   scanFront: '/apply/scan/front', scanBack: '/apply/scan/back', scanPage: '/apply/scan/page',
   confirm: '/apply/confirm', selfie: '/apply/selfie',
-  address: '/apply/address', work: '/apply/work', submit: '/apply/submit', status: '/apply/status',
+  about: '/apply/about', status: '/apply/status',
 };
 
 export function pathOf(step: StepId): string {

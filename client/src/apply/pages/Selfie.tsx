@@ -61,7 +61,7 @@ export function Selfie() {
     if (!shot) return;
     void run(async () => {
       await api.selfie(shot.blob);
-      navigate(pathOf('address'));
+      navigate(pathOf('about'));
     });
   };
 

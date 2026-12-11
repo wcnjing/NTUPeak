@@ -216,6 +216,16 @@ describe('entry screens', () => {
     expect(screen.getByRole('heading', { name: t('welcome.title') })).toBeTruthy();
   });
 
+  it('resume maps a saved step from an older build', () => {
+    saveSession({ ...SESSION, step: 'address' as never });
+    renderApply('/apply');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(t('about.title'));
+    cleanup();
+    saveSession({ ...SESSION, step: 'otp' as never });
+    renderApply('/apply');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(t('phone.title'));
+  });
+
   it('resume routes to the saved step', () => {
     saveSession({ ...SESSION, step: 'docType' });
     renderApply('/apply');

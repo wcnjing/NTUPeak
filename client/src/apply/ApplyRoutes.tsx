@@ -1,36 +1,35 @@
 import type { ReactElement } from 'react';
 import { Navigate, Route, Routes } from 'react-router';
 import { loadSession } from '../api/session.ts';
+import { About } from './pages/About.tsx';
 import { ConfirmStep } from './pages/ConfirmStep.tsx';
-import { Address } from './pages/Address.tsx';
 import { Consent } from './pages/Consent.tsx';
 import { DocType } from './pages/DocType.tsx';
 import { Phone } from './pages/Phone.tsx';
 import { ScanStep } from './pages/ScanStep.tsx';
-import { Work } from './pages/Work.tsx';
 import { Selfie } from './pages/Selfie.tsx';
 import { Status } from './pages/Status.tsx';
-import { Submit } from './pages/Submit.tsx';
 import { Welcome } from './pages/Welcome.tsx';
 import { ScanResultsProvider } from './ScanResultsContext.tsx';
-import { isStepId, pathOf, STEP_PATH, type StepId } from './steps.ts';
+import { isStepId, LEGACY_STEP, pathOf, STEP_PATH, type StepId } from './steps.ts';
 
 /** Steps reachable without an application (it is created when the code is verified). */
-const OPEN_STEPS: ReadonlySet<StepId> = new Set(['welcome', 'phone', 'otp']);
+const OPEN_STEPS: ReadonlySet<StepId> = new Set(['welcome', 'phone']);
 
 /** The page for each step. */
 const PAGES: Record<StepId, () => ReactElement> = {
-  welcome: Welcome, phone: Phone, otp: () => <Navigate to={pathOf('phone')} replace />, consent: Consent, docType: DocType, prepare: () => <Navigate to={pathOf('docType')} replace />,
+  welcome: Welcome, phone: Phone, consent: Consent, docType: DocType,
   scanFront: () => <ScanStep step="scanFront" side="front" />,
   scanBack: () => <ScanStep step="scanBack" side="back" />,
   scanPage: () => <ScanStep step="scanPage" side="page" />,
-  confirm: ConfirmStep, selfie: Selfie, address: Address, work: Work, submit: Submit, status: Status,
+  confirm: ConfirmStep, selfie: Selfie, about: About, status: Status,
 };
 
-/** Sends a returning customer to their saved step; unknown/stale steps (or no session) start at welcome. */
+/** Sends a returning customer to their saved step (an older build's step maps to the screen it became); unknown steps (or no session) start at welcome. */
 function Resume() {
-  const saved = loadSession()?.step;
-  return <Navigate to={pathOf(isStepId(saved) ? saved : 'welcome')} replace />;
+  const saved: string | undefined = loadSession()?.step;
+  const step = isStepId(saved) ? saved : (saved && Object.hasOwn(LEGACY_STEP, saved) ? LEGACY_STEP[saved]! : 'welcome');
+  return <Navigate to={pathOf(step)} replace />;
 }
 
 /** Steps after the code check need a session; without one, start again. */
@@ -54,6 +53,9 @@ export function ApplyRoutes() {
             />
           );
         })}
+        {Object.entries(LEGACY_STEP).map(([old, step]) => (
+          <Route key={old} path={old} element={<Navigate to={pathOf(step)} replace />} />
+        ))}
         {/* Anyone with a reference code can look up their status, with or without a session. */}
         <Route path="status/:reference" element={<Status />} />
         <Route path="*" element={<Resume />} />

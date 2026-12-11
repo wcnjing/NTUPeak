@@ -6,7 +6,7 @@ import { loadSession, saveSession, type Session } from '../src/api/session.ts';
 import { ApiError } from '../src/api/types.ts';
 import { ApiProvider } from '../src/apply/ApiContext.tsx';
 import { ApplyRoutes } from '../src/apply/ApplyRoutes.tsx';
-import { getDraft, setDraftAddress } from '../src/apply/detailsDraft.ts';
+import { PROVINCES } from '../src/apply/provinces.ts';
 import { saveScanResults } from '../src/apply/scanResults.ts';
 import { t } from '../src/i18n/t.ts';
 import { useCamera, type Camera, type CameraState } from '../src/scan/useCamera.ts';
@@ -36,7 +36,7 @@ beforeEach(() => {
   URL.createObjectURL = vi.fn(() => 'blob:selfie');
   URL.revokeObjectURL = vi.fn();
 });
-afterEach(() => { cleanup(); sessionStorage.clear(); vi.restoreAllMocks(); vi.useRealTimers(); setDraftAddress(null); });
+afterEach(() => { cleanup(); sessionStorage.clear(); vi.restoreAllMocks(); vi.useRealTimers(); });
 
 const flush = () => act(async () => { await Promise.resolve(); await Promise.resolve(); });
 
@@ -104,7 +104,7 @@ describe('selfie', () => {
     fireEvent.click(use);
     await flush();
     expect(selfie).toHaveBeenCalledTimes(1);
-    expect(await screen.findByRole('heading', { name: t('address.title') })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: t('about.title') })).toBeTruthy();
   });
 
   it('upload failure offers retry', async () => {
@@ -118,7 +118,7 @@ describe('selfie', () => {
     expect(screen.getByRole('alert').textContent).toContain(t('selfie.sendFailed'));
     fireEvent.click(screen.getByRole('button', { name: t('selfie.use') }));
     await flush();
-    expect(await screen.findByRole('heading', { name: t('address.title') })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: t('about.title') })).toBeTruthy();
   });
 
   it('denied camera shows a front-camera file fallback', () => {
@@ -134,67 +134,72 @@ describe('selfie', () => {
   });
 });
 
-describe('details', () => {
-  it('address then work saves details once', async () => {
+/** Fills the About-you screen (Phnom Penh, employee, savings) and taps Send twice. */
+async function sendAbout(api: MockApi) {
+  renderApply('/apply/about', api);
+  fireEvent.change(screen.getByLabelText(t('about.province')), { target: { value: 'Phnom Penh' } });
+  fireEvent.click(screen.getByRole('radio', { name: t('occupation.EMPLOYEE') }));
+  fireEvent.click(screen.getByRole('radio', { name: t('purpose.SAVINGS') }));
+  const send = screen.getByRole('button', { name: t('about.send') });
+  fireEvent.click(send);
+  fireEvent.click(send);
+  await flush();
+}
+
+describe('about you', () => {
+  it('saves details then submits once on double tap, then clears stored scan data', async () => {
+    sessionStorage.setItem('ntupeak.scans', '{"appId":"app-1","sides":{}}');
     const api = createMockApi();
     const save = vi.spyOn(api, 'saveDetails');
-    renderApply('/apply/address', api);
-    const ta = screen.getByLabelText(t('address.label')) as HTMLTextAreaElement;
-    expect(screen.getByRole('button', { name: t('common.continue') }).hasAttribute('disabled')).toBe(true);
-    fireEvent.change(ta, { target: { value: '12 Street 51, Phnom Penh' } });
-    fireEvent.click(screen.getByRole('button', { name: t('common.continue') }));
-    expect(await screen.findByRole('heading', { name: t('work.title') })).toBeTruthy();
-    fireEvent.click(screen.getByRole('radio', { name: t('occupation.EMPLOYEE') }));
-    fireEvent.click(screen.getByRole('radio', { name: t('purpose.SALARY') }));
-    const go = screen.getByRole('button', { name: t('common.continue') });
-    fireEvent.click(go);
-    fireEvent.click(go);
-    await flush();
-    expect(save).toHaveBeenCalledTimes(1);
-    expect(save).toHaveBeenCalledWith({ address: '12 Street 51, Phnom Penh', occupation: 'EMPLOYEE', purpose: 'SALARY' });
-    expect(await screen.findByRole('heading', { name: t('submit.title') })).toBeTruthy();
-  });
-
-  it('work page has exactly two inputs', () => {
-    setDraftAddress('x');
-    const { container } = render(
-      <MemoryRouter initialEntries={['/apply/work']}>
-        <ApiProvider api={createMockApi()}><Routes><Route path="/apply/*" element={<ApplyRoutes />} /></Routes></ApiProvider>
-      </MemoryRouter>,
-    );
-    expect(screen.getAllByRole('radiogroup')).toHaveLength(2);
-    expect(container.querySelectorAll('input, textarea, select')).toHaveLength(0);
-  });
-});
-
-describe('submit', () => {
-  it('submit sends once on double tap, then clears stored scan data', async () => {
-    saveScanResults('app-1', {});
-    sessionStorage.setItem('ntupeak.scans', '{"appId":"app-1","sides":{}}');
-    setDraftAddress('12 Street 51');
-    const api = createMockApi();
     const submit = vi.spyOn(api, 'submit');
-    renderApply('/apply/submit', api);
-    const btn = screen.getByRole('button', { name: t('submit.send') });
-    fireEvent.click(btn);
-    fireEvent.click(btn);
-    await flush();
+    await sendAbout(api);
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(save).toHaveBeenCalledWith({ address: 'Phnom Penh', occupation: 'EMPLOYEE', purpose: 'SAVINGS' });
     expect(submit).toHaveBeenCalledTimes(1);
     expect(await screen.findByText(t('status.inReview'))).toBeTruthy();
     expect(sessionStorage.getItem('ntupeak.scans')).toBeNull();
     expect(loadSession()?.reference).toBe('ACC-1');
   });
 
+  it('send is disabled until province, job and purpose are chosen', () => {
+    const { container } = render(
+      <MemoryRouter initialEntries={['/apply/about']}>
+        <ApiProvider api={createMockApi()}><Routes><Route path="/apply/*" element={<ApplyRoutes />} /></Routes></ApiProvider>
+      </MemoryRouter>,
+    );
+    const send = () => screen.getByRole('button', { name: t('about.send') }) as HTMLButtonElement;
+    expect(send().disabled).toBe(true);
+    fireEvent.change(screen.getByLabelText(t('about.province')), { target: { value: 'Kampot' } });
+    fireEvent.click(screen.getByRole('radio', { name: t('occupation.FARMER') }));
+    expect(send().disabled).toBe(true);
+    fireEvent.click(screen.getByRole('radio', { name: t('purpose.SAVINGS') }));
+    expect(send().disabled).toBe(false);
+    expect(screen.getAllByRole('radiogroup')).toHaveLength(2);
+    expect(container.querySelectorAll('input, textarea')).toHaveLength(0);
+  });
+
+  it('provinces has 25 unique entries starting with Phnom Penh', () => {
+    expect(PROVINCES).toHaveLength(25);
+    expect(new Set(PROVINCES).size).toBe(25);
+    expect(PROVINCES[0]).toBe('Phnom Penh');
+  });
+
   it('409 missing steps are linked', async () => {
     const api = createMockApi();
     api.submit = vi.fn().mockRejectedValue(new ApiError(409, { error: 'incomplete', missing: ['selfie', 'scan:back', 'details'] }));
-    renderApply('/apply/submit', api);
-    fireEvent.click(screen.getByRole('button', { name: t('submit.send') }));
-    await flush();
+    await sendAbout(api);
     const hrefOf = (name: string) => screen.getByRole('link', { name }).getAttribute('href');
     expect(hrefOf(t('missing.selfie'))).toBe('/apply/selfie');
     expect(hrefOf(t('missing.scan:back'))).toBe('/apply/scan/back');
-    expect(hrefOf(t('missing.details'))).toBe('/apply/address');
+    expect(hrefOf(t('missing.details'))).toBe('/apply/about');
+  });
+
+  it('old address, work and submit URLs open About you', () => {
+    for (const path of ['/apply/address', '/apply/work', '/apply/submit']) {
+      renderApply(path);
+      expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(t('about.title'));
+      cleanup();
+    }
   });
 });
 
@@ -203,9 +208,7 @@ describe('status', () => {
     const api = createMockApi();
     // The server answers with the generic in-review key even when a watchlist rule fired.
     api.submit = vi.fn(async () => ({ status: 'IN_REVIEW' as const, customerMessageKey: 'status.inReview' }));
-    renderApply('/apply/submit', api);
-    fireEvent.click(screen.getByRole('button', { name: t('submit.send') }));
-    await flush();
+    await sendAbout(api);
     expect(await screen.findByText(t('status.inReview'))).toBeTruthy();
     expect(screen.getByText('ACC-1')).toBeTruthy();
     expect(document.body.textContent?.toLowerCase()).not.toMatch(/watchlist|fraud|sanction/);
@@ -232,34 +235,26 @@ describe('submit conflicts without a usable missing list', () => {
   it('empty missing list shows the generic error with retry, not a dead end', async () => {
     const api = createMockApi();
     api.submit = vi.fn().mockRejectedValue(new ApiError(409, { error: 'incomplete', missing: [] }));
-    renderApply('/apply/submit', api);
-    fireEvent.click(screen.getByRole('button', { name: t('submit.send') }));
-    await flush();
+    await sendAbout(api);
     expect(screen.getByRole('alert').textContent).toContain(t('error.generic'));
     expect(screen.queryByText(t('submit.missingTitle'))).toBeNull();
-    expect((screen.getByRole('button', { name: t('submit.send') }) as HTMLButtonElement).disabled).toBe(false);
+    expect((screen.getByRole('button', { name: t('about.send') }) as HTMLButtonElement).disabled).toBe(false);
   });
 
   it('already submitted goes to the status page', async () => {
     const api = createMockApi();
     api.submit = vi.fn().mockRejectedValue(new ApiError(409, { error: 'application is no longer editable' }));
-    renderApply('/apply/submit', api);
-    fireEvent.click(screen.getByRole('button', { name: t('submit.send') }));
-    await flush();
+    await sendAbout(api);
     expect(await screen.findByText(t('status.inReview'))).toBeTruthy();
     expect(screen.getByText('ACC-1')).toBeTruthy();
   });
-  it('already submitted also drops stored scan results and typed details', async () => {
+  it('already submitted also drops stored scan results', async () => {
     sessionStorage.setItem('ntupeak.scans', '{"appId":"app-1","sides":{}}');
-    setDraftAddress('12 Street 51');
     const api = createMockApi();
     api.submit = vi.fn().mockRejectedValue(new ApiError(409, { error: 'application is no longer editable' }));
-    renderApply('/apply/submit', api);
-    fireEvent.click(screen.getByRole('button', { name: t('submit.send') }));
-    await flush();
+    await sendAbout(api);
     expect(await screen.findByText(t('status.inReview'))).toBeTruthy();
     expect(sessionStorage.getItem('ntupeak.scans')).toBeNull();
-    expect(getDraft()).toEqual({});
     expect(loadSession()?.reference).toBe('ACC-1');
   });
 });

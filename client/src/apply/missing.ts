@@ -5,7 +5,7 @@ import type { StepId } from './steps.ts';
 const STEP_OF: Record<string, StepId> = {
   consent: 'consent', documentType: 'docType',
   'scan:front': 'scanFront', 'scan:back': 'scanBack', 'scan:page': 'scanPage',
-  selfie: 'selfie', details: 'address',
+  selfie: 'selfie', details: 'about',
 };
 
 export function missingLink(name: string): { step: StepId; label: MessageKey } | null {
