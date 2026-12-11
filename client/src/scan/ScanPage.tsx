@@ -4,7 +4,7 @@ import type { QualityMetrics, ScanResponse, Side } from '@ntupeak/shared';
 import { useApi } from '../apply/ApiContext.tsx';
 import { t } from '../i18n/t.ts';
 import { TopBar } from '../ui/TopBar.tsx';
-import { Button } from '../ui/Button.tsx';
+import { BiLabel, Button } from '../ui/Button.tsx';
 import { IconCamera } from '../ui/icons.tsx';
 import { IconTile } from '../ui/IconTile.tsx';
 import { InlineError } from '../ui/InlineError.tsx';
@@ -132,7 +132,7 @@ export function ScanPage({ side, onResult, lastResponse = null }: {
     bottom = (
       <>
         {scan.manualAvailable && !noCamera && (
-          <Button variant="outline" onClick={takeManual} icon={<IconCamera />}>{t('scan.manual')}</Button>
+          <Button variant="outline" onClick={takeManual} icon={<IconCamera />}><BiLabel k="scan.manual" /></Button>
         )}
         <label className={scan.manualAvailable && !noCamera ? 'btn btn-plain' : 'btn'}>
           <IconCamera />{t(noCamera ? 'scan.upload' : 'scan.choosePhoto')}

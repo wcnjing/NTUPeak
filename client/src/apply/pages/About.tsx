@@ -107,7 +107,7 @@ export function About() {
         <label className="fld province">
           <span className="itile"><IconPin /></span>
           <span className="txt">
-            <span className="cap2">{t('about.province')}</span>
+            <span className="cap2"><Bi k="about.province" /></span>
             <select aria-label={t('about.province')} value={province} onChange={(e) => setProvince(e.target.value)}>
               <option value="" disabled>{t('about.choose')}</option>
               {PROVINCES.map((p) => <option key={p} value={p}>{p}</option>)}

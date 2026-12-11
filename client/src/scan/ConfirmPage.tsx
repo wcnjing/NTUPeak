@@ -1,10 +1,12 @@
 import type { FieldMap, ScanResponse, Side } from '@ntupeak/shared';
+import type { ReactNode } from 'react';
+import { BiLabel } from '../ui/Button.tsx';
 import { useApi } from '../apply/ApiContext.tsx';
 import { StepLayout, type PrimaryAction } from '../apply/StepLayout.tsx';
 import { useAction } from '../apply/useAction.ts';
 import { t, type MessageKey } from '../i18n/t.ts';
 import { Footnote } from '../ui/GroupedList.tsx';
-import { IconCamera, IconCheck, IconLock, IconShield, IconWarn } from '../ui/icons.tsx';
+import { IconCamera, IconLock, IconShield, IconWarn } from '../ui/icons.tsx';
 import { InlineError } from '../ui/InlineError.tsx';
 import { SideReview } from './SideReview.tsx';
 
@@ -28,18 +30,18 @@ export function ConfirmPage({ side, response, imageUrl, onRescan, onConfirmed, p
 
   const status = response?.sideStatus;
   let title: MessageKey = 'confirm.title';
-  let icon = <IconCheck />;
+  let icon: ReactNode = null;
   let primary: PrimaryAction = { label: t('confirm.yes'), onClick: confirm, pending, disabled: !response, variant: 'success' };
-  let secondary: { label: string; onClick: () => void } | undefined = response ? { label: t('confirm.rescan'), onClick: onRescan } : undefined;
+  let secondary: { label: ReactNode; onClick: () => void } | undefined = response ? { label: <BiLabel k="confirm.rescan" />, onClick: onRescan } : undefined;
   if (status === 'NEEDS_RESCAN') {
     title = 'rescan.title';
     icon = <IconWarn />;
-    primary = { label: t('confirm.rescan'), onClick: onRescan, icon: <IconCamera /> };
+    primary = { label: <BiLabel k="confirm.rescan" />, onClick: onRescan, icon: <IconCamera /> };
     secondary = undefined;
   } else if (status === 'HANDED_OFF') {
     title = 'handoff.title';
     icon = <IconShield />;
-    primary = { label: t('common.continue'), onClick: confirm, pending };
+    primary = { label: <BiLabel k="common.continue" />, onClick: confirm, pending };
     secondary = undefined;
   }
 

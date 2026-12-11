@@ -9,7 +9,7 @@ import { progressOf, type StepId } from './steps.ts';
 import { useStepEntered } from './useStepEntered.ts';
 
 export interface PrimaryAction {
-  label: string;
+  label: ReactNode;
   onClick: () => void;
   disabled?: boolean;
   pending?: boolean;
@@ -28,7 +28,7 @@ export function StepLayout({ step, badge, title, subtitle, primary, secondary, r
   title: MessageKey;
   subtitle?: ReactNode;
   primary: PrimaryAction;
-  secondary?: { label: string; onClick: () => void };
+  secondary?: { label: ReactNode; onClick: () => void };
   /** Secondary (outline) and primary side by side, as on the Figma check screen. */
   row?: boolean;
   back?: boolean;

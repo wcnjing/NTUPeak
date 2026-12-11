@@ -1,4 +1,5 @@
 import type { ReactElement } from 'react';
+import { BiLabel } from '../../ui/Button.tsx';
 import { useLocation, useNavigate } from 'react-router';
 import type { MessageKey } from '../../i18n/t.ts';
 import { t } from '../../i18n/t.ts';
@@ -22,7 +23,7 @@ export function Welcome() {
   return (
     <StepLayout
       step="welcome" badge={<IconBank />} back={false} title="welcome.title"
-      primary={{ label: t('welcome.start'), onClick: () => navigate(pathOf('phone')) }}
+      primary={{ label: <BiLabel k="welcome.start" />, onClick: () => navigate(pathOf('phone')) }}
     >
       {notice && <p className="sub" role="status">{t(notice)}</p>}
       <ul className="needs">

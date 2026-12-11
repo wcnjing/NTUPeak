@@ -5,7 +5,7 @@ import { loadSession } from '../../api/session.ts';
 import { km } from '../../i18n/km.ts';
 import { t, type MessageKey } from '../../i18n/t.ts';
 import { Bi } from '../../ui/Bi.tsx';
-import { Button } from '../../ui/Button.tsx';
+import { BiLabel, Button } from '../../ui/Button.tsx';
 import { IconCheck, IconClock, IconClose, IconHelp, IconMessage, IconRefresh } from '../../ui/icons.tsx';
 import { InlineError } from '../../ui/InlineError.tsx';
 import { Sheet } from '../../ui/Sheet.tsx';
@@ -82,7 +82,7 @@ export function Status() {
   } else if (view.tone === 'red') {
     actions = (
       <>
-        <Button onClick={startNew}>{t('status.tryAnother')}</Button>
+        <Button onClick={startNew}><BiLabel k="status.tryAnother" /></Button>
         <Button variant="plain" onClick={() => setBranchOpen(true)}>{t('status.branch')}</Button>
       </>
     );

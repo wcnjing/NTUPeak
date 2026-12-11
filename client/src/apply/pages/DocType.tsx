@@ -1,4 +1,5 @@
 import { useState, type ReactElement } from 'react';
+import { BiLabel } from '../../ui/Button.tsx';
 import { useNavigate } from 'react-router';
 import type { DocumentType } from '@ntupeak/shared';
 import { loadSession, saveSession } from '../../api/session.ts';
@@ -36,7 +37,7 @@ export function DocType() {
   return (
     <StepLayout
       step="docType" title="docType.title" subtitle={t('docType.subtitle')}
-      primary={{ label: t('common.continue'), onClick: next, disabled: !choice, pending }}
+      primary={{ label: <BiLabel k="common.continue" />, onClick: next, disabled: !choice, pending }}
     >
       <div className="doc-tiles" role="radiogroup" aria-label={t('docType.title')}>
         {OPTIONS.map(({ value, icon: Icon, k }) => (

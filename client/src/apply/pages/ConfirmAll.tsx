@@ -2,7 +2,7 @@ import type { Side } from '@ntupeak/shared';
 import { t } from '../../i18n/t.ts';
 import { SideReview } from '../../scan/SideReview.tsx';
 import { Footnote, SectionHeader } from '../../ui/GroupedList.tsx';
-import { IconCheck, IconLock } from '../../ui/icons.tsx';
+import { IconLock } from '../../ui/icons.tsx';
 import { InlineError } from '../../ui/InlineError.tsx';
 import { useApi } from '../ApiContext.tsx';
 import type { ScanResults } from '../scanResults.ts';
@@ -35,7 +35,7 @@ export function ConfirmAll({ sides, results, images, onRescan, onSideConfirmed, 
   };
 
   return (
-    <StepLayout step="confirm" badge={<IconCheck />} title="confirm.title" primary={{ label: t('confirm.yes'), onClick: confirm, pending }}>
+    <StepLayout step="confirm" title="confirm.title" primary={{ label: t('confirm.yes'), onClick: confirm, pending, variant: 'success' }}>
       {sides.map((side) => {
         const r = results[side];
         if (!r) return null;
