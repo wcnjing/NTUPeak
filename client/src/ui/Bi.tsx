@@ -12,7 +12,7 @@ export function Bi({ k, vars, as: Tag = 'span', className }: {
   if (!khmer) return <Tag className={className}>{en}</Tag>;
   return (
     <Tag className={className ? `bi ${className}` : 'bi'}>
-      <span className="km" lang="km">{khmer}</span>
+      <span className="km" lang="km">{khmer}</span>{' '}
       <span className="en">{en}</span>
     </Tag>
   );

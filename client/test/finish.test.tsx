@@ -224,7 +224,7 @@ describe('status', () => {
     );
     await flush();
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(t('status.approved.title'));
-    expect(screen.getByText(t('status.accountNumber'))).toBeTruthy();
+    expect(screen.getByText(t('status.refCode'))).toBeTruthy();
     expect(screen.getByText('ACC-7')).toBeTruthy();
     expect(screen.getByText(t('status.sms'))).toBeTruthy();
     expect(container.querySelector('.badge.green')).toBeTruthy();

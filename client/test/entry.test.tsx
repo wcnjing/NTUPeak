@@ -244,7 +244,7 @@ describe('entry screens', () => {
 
   it('language toggle switches the title between bilingual and English only', () => {
     renderApply('/apply/welcome');
-    const toggle = screen.getByRole('button', { name: t('lang.label') });
+    const toggle = screen.getByRole('button', { name: t('lang.toggle') });
     expect(screen.getByRole('heading').textContent).toBe(t('welcome.title'));
     fireEvent.click(toggle);
     expect(screen.getByRole('heading').textContent).toContain('បើកគណនី');

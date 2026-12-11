@@ -80,13 +80,6 @@ span.bi .en, p.bi .en { font-size: .8em; }
 .ft svg.ic { width: 16px; height: 16px; margin-top: 2px; }
 .hdr { color: var(--ink); font-size: .9rem; font-weight: 700; margin: 8px 20px 8px; }
 
-/* switch (48 px tap area around the 51×31 track) */
-.sw2 { width: 51px; height: 31px; border-radius: 16px; border: 0; background: #d1d5db; position: relative; flex: none; cursor: pointer; padding: 0; transition: background .2s; }
-.sw2::before { content: ""; position: absolute; inset: -9px -4px; }
-.sw2::after { content: ""; position: absolute; left: 2px; top: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 2px 4px rgba(0, 0, 0, .2); transition: left .2s; }
-.sw2.on { background: var(--green); }
-.sw2.on::after { left: 22px; }
-
 /* pill buttons */
 .bt { position: sticky; bottom: 0; z-index: 2; background: #fff; padding: 8px 16px calc(16px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 6px; }
 .bt.row { flex-direction: row; }
@@ -120,8 +113,6 @@ span.bi .en, p.bi .en { font-size: .8em; }
 
 /* card thumbnails */
 .photos { display: flex; gap: 8px; padding: 10px 12px; }
-.cardthumb { position: relative; flex: 1; height: 64px; border-radius: 7px; background: linear-gradient(135deg, #dfe9ef, #c4d6df); }
-.cardthumb span { position: absolute; left: 6px; bottom: 4px; font-size: .7rem; color: #33444f; font-weight: 600; }
 
 /* bottom sheet */
 .dim { position: fixed; inset: 0; background: rgba(20, 33, 61, .45); z-index: 10; }
@@ -188,7 +179,6 @@ span.bi .en, p.bi .en { font-size: .8em; }
   .cam[data-state=done] .shot { animation: none; }
 }
 
-@media (prefers-reduced-motion: reduce) { .sw2, .sw2::after { transition: none; } }
 
 /* ===== confirm what we read (mockup "4 · Confirm"): read-only label/value rows ===== */
 .photos .shot-img { display: block; width: 100%; max-height: 220px; object-fit: contain; border-radius: 7px; background: #111; }
@@ -308,3 +298,7 @@ section > .btn-plain { width: auto; margin: -8px 16px 8px; }
 .btn .sep { opacity: .6; margin: 0 2px; }
 .fld .link { flex: none; font-size: .8rem; white-space: nowrap; }
 .fld input[readonly] { color: var(--ink); }
+.pill .bi { align-items: flex-start; }
+.pill .bi .en { color: rgba(255, 255, 255, .8); font-weight: 500; }
+/* Khmer lines use the bundled Noto Sans Khmer (as in the Figma); English stays in the system font */
+[lang=km] { font-family: 'Noto Sans Khmer', var(--sf); }

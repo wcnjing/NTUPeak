@@ -4,7 +4,7 @@ import { stepsFor } from '../src/apply/steps.ts';
 
 describe('t', () => {
   it('substitutes vars', () => {
-    expect(t('welcome.reference', { reference: 'ACC-1' })).toContain('ACC-1');
+    expect(t('otp.demoBanner', { code: '654321' })).toContain('654321');
   });
   it('returns key when missing (dev safety)', () => {
     expect(t('no.such.key' as never)).toBe('no.such.key');

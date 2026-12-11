@@ -26,14 +26,3 @@ function RowBody({ icon, caption, title, detail, accessory }: RowProps) {
 export function Row(props: RowProps) {
   return <div className="r"><RowBody {...props} /></div>;
 }
-
-/** Selectable row (one of a radiogroup); shows a checkmark when selected. */
-export function ChoiceRow({ selected, onSelect, check, ...props }: RowProps & {
-  selected: boolean; onSelect: () => void; check: ReactNode;
-}) {
-  return (
-    <button type="button" role="radio" aria-checked={selected} className="r r-btn" onClick={onSelect}>
-      <RowBody {...props} accessory={<span className="chk">{selected ? check : null}</span>} />
-    </button>
-  );
-}

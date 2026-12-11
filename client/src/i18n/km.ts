@@ -17,8 +17,9 @@ export const km: Partial<Record<MessageKey, string>> = {
   'common.continue': 'បន្ត',
   'confirm.title': 'ត្រឹមត្រូវទេ',
   'confirm.rescan': 'ថតម្តងទៀត',
-  'scan.holdStill': 'កុំកម្រើក',
-  'scan.glare': 'ពន្លឺចាំង',
+  'coach.blur': 'កុំកម្រើក',
+  'scan.hold': 'កុំកម្រើក',
+  'coach.glare': 'ពន្លឺចាំង',
   'scan.manual': 'ថតខ្លួនឯង',
   'selfie.title': 'មើលកាមេរ៉ា',
   'about.province': 'ខេត្ត',
@@ -28,5 +29,4 @@ export const km: Partial<Record<MessageKey, string>> = {
   'status.rejected.title': 'មិនអាចបើកបាន',
   'status.tryAnother': 'ប្រើប័ណ្ណផ្សេង',
   'status.approved.title': 'រួចរាល់',
-  'common.gotIt': 'យល់ហើយ',
 };

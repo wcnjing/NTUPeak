@@ -105,7 +105,7 @@ export function Status() {
         {view.tone === 'green' && (
           <>
             <div className="ref-card">
-              <span className="ref-label">{t('status.accountNumber')}</span>
+              <span className="ref-label">{t('status.refCode')}</span>
               <span className="ref-code">{reference}</span>
             </div>
             <p className="ok-note"><IconMessage />{t('status.sms')}</p>
@@ -122,7 +122,7 @@ export function Status() {
       </main>
       <div className="bt">{actions}</div>
       <Sheet open={branchOpen} onClose={() => setBranchOpen(false)} icon={<IconHelp />} title={t('status.branch')}>
-        <p>{t('help.body')}</p>
+        <p>{t('status.branchBody')}</p>
       </Sheet>
     </div>
   );

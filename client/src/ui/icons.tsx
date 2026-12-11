@@ -20,8 +20,6 @@ export const IconCheck = () => <Icon><path d="M5 12.5l4.5 4.5L19 7.5" /></Icon>;
 export const IconBack = () => <Icon><path d="M15 5l-7 7 7 7" /></Icon>;
 export const IconHelp = () => <Icon><circle cx="12" cy="12" r="9.5" /><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .8-1 1.5v.4M12 16.8v.2" /></Icon>;
 export const IconCamera = () => <Icon><path d="M4 8.5h3l1.8-2.5h6.4L17 8.5h3V19H4z" /><circle cx="12" cy="13.2" r="3.4" /></Icon>;
-export const IconLayers = () => <Icon><rect x="4" y="7" width="13" height="10" rx="2" /><path d="M8 4h10a2 2 0 0 1 2 2v8" /></Icon>;
-export const IconTable = () => <Icon><path d="M3 9.5h18M5.5 9.5V19M18.5 9.5V19" /></Icon>;
 export const IconWarn = () => <Icon><path d="M12 3.5l9.5 16.5h-19z" /><path d="M12 10v4.5M12 17.3v.2" /></Icon>;
 export const IconLock = () => <Icon><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></Icon>;
 export const IconMessage = () => <Icon><path d="M4 5h16v11H9l-5 4z" /></Icon>;
@@ -36,7 +34,6 @@ export const IconDots = () => <Icon><circle cx="6" cy="12" r="1.2" /><circle cx=
 export const IconWallet = () => <Icon><path d="M4 7.500A2.5 2.5 0 0 1 6.5 5H18v3M4 7.500V17a2 2 0 0 0 2 2h12.500a1.5 1.5 0 0 0 1.5-1.500v-8A1.5 1.5 0 0 0 18.5 8H6.500A2.5 2.5 0 0 1 4 7.500zM16 13.500h.5" /></Icon>;
 export const IconCoins = () => <Icon><ellipse cx="12" cy="7" rx="7" ry="3" /><path d="M5 7v5c0 1.7 3.1 3 7 3s7-1.3 7-3V7M5 12v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5" /></Icon>;
 export const IconSwap = () => <Icon><path d="M4 8h14l-3-3M20 16H6l3 3" /></Icon>;
-export const IconHome = () => <Icon><path d="M4 11l8-6.500L20 11M6 9.500V19h12V9.500M10 19v-5h4v5" /></Icon>;
 export const IconRefresh = () => <Icon><path d="M19.5 12a7.5 7.5 0 1 1-2.3-5.400M19.5 4.500v4h-4" /></Icon>;
 export const IconClose = () => <Icon><circle cx="12" cy="12" r="9" /><path d="M9 9l6 6M15 9l-6 6" /></Icon>;
 export const IconSpeaker = () => <Icon><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" /><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" /></Icon>;

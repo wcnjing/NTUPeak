@@ -10,6 +10,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@fontsource/noto-sans-khmer": "^5.3.1",
     "@ntupeak/shared": "*",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",

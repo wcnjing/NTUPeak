@@ -25,14 +25,14 @@ export function TopBar({ progress, onBack, readAloud, dark }: {
         : <span className="circ-spacer" />}
       <ol className="dots" aria-label={t('nav.progress', { n: progress, of: 4 })}>
         {[1, 2, 3, 4].map((i) => (
-          <li key={i} className={i < progress ? 'done' : i === progress ? 'cur' : undefined}>
+          <li key={i} aria-hidden="true" className={i < progress ? 'done' : i === progress ? 'cur' : undefined}>
             {i < progress ? <IconCheck /> : i}
           </li>
         ))}
       </ol>
       <div className="tb-right">
         <button
-          type="button" className="lang" aria-label={t('lang.label')} aria-pressed={lang === 'km'}
+          type="button" className="lang" aria-label={t('lang.toggle')} aria-pressed={lang === 'km'}
           onClick={() => setLang(lang === 'km' ? 'en' : 'km')}
         >
           <span className={lang === 'km' ? 'on' : undefined} lang="km">ខ្មែរ</span>
