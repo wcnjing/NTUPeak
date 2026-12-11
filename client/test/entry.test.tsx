@@ -111,7 +111,7 @@ describe('entry screens', () => {
       <StrictMode>
         <MemoryRouter>
           <ApiProvider api={api}>
-            <StepLayout step="docType" icon={null} title="T" primary={{ label: 'Go', onClick: () => {} }}>x</StepLayout>
+            <StepLayout step="docType" title="docType.title" primary={{ label: 'Go', onClick: () => {} }}>x</StepLayout>
           </ApiProvider>
         </MemoryRouter>
       </StrictMode>,
@@ -120,7 +120,7 @@ describe('entry screens', () => {
       <StrictMode>
         <MemoryRouter>
           <ApiProvider api={api}>
-            <StepLayout step="docType" icon={null} title="T2" primary={{ label: 'Go', onClick: () => {} }}>y</StepLayout>
+            <StepLayout step="docType" title="docType.subtitle" primary={{ label: 'Go', onClick: () => {} }}>y</StepLayout>
           </ApiProvider>
         </MemoryRouter>
       </StrictMode>,
@@ -129,7 +129,7 @@ describe('entry screens', () => {
     expect(stepEntered).toHaveBeenCalledTimes(1);
     expect(stepEntered).toHaveBeenCalledWith('docType');
     expect(loadSession()?.step).toBe('docType');
-    expect(screen.getByText(t('nav.progress', { n: 3, of: 6 }))).toBeTruthy();
+    expect(screen.getByLabelText('Step 2 of 4')).toBeTruthy();
   });
 
   it('StepLayout skips STEP_ENTERED without a session', async () => {
@@ -138,13 +138,23 @@ describe('entry screens', () => {
     render(
       <MemoryRouter>
         <ApiProvider api={api}>
-          <StepLayout step="phone" icon={null} title="T" primary={{ label: 'Go', onClick: () => {} }}>x</StepLayout>
+          <StepLayout step="phone" title="phone.title" primary={{ label: 'Go', onClick: () => {} }}>x</StepLayout>
         </ApiProvider>
       </MemoryRouter>,
     );
     await flush();
     expect(stepEntered).not.toHaveBeenCalled();
     expect(loadSession()).toBeNull();
+  });
+
+  it('language toggle switches the title between bilingual and English only', () => {
+    renderApply('/apply/welcome');
+    const toggle = screen.getByRole('button', { name: t('lang.label') });
+    expect(screen.getByRole('heading').textContent).toBe(t('welcome.title'));
+    fireEvent.click(toggle);
+    expect(screen.getByRole('heading').textContent).toContain('បើកគណនី');
+    fireEvent.click(toggle);
+    expect(screen.getByRole('heading').textContent).toBe(t('welcome.title'));
   });
 
   it('resume with a stale step falls back to welcome', () => {

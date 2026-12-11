@@ -72,7 +72,7 @@ export function Work() {
 
   return (
     <StepLayout
-      step="work" icon={<IconBriefcase />} title={t('work.title')}
+      step="work" badge={<IconBriefcase />} title="work.title"
       primary={{ label: t('common.continue'), onClick: next, disabled: !occupation || !purpose, pending }}
     >
       <ChoiceGrid label={t('work.occupation')} options={OCCUPATIONS} icons={OCCUPATION_ICON} prefix="occupation" value={occupation} onChange={setOccupation} />

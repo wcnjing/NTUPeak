@@ -39,3 +39,8 @@ export const IconSwap = () => <Icon><path d="M4 8h14l-3-3M20 16H6l3 3" /></Icon>
 export const IconHome = () => <Icon><path d="M4 11l8-6.500L20 11M6 9.500V19h12V9.500M10 19v-5h4v5" /></Icon>;
 export const IconRefresh = () => <Icon><path d="M19.5 12a7.5 7.5 0 1 1-2.3-5.400M19.5 4.500v4h-4" /></Icon>;
 export const IconClose = () => <Icon><circle cx="12" cy="12" r="9" /><path d="M9 9l6 6M15 9l-6 6" /></Icon>;
+export const IconSpeaker = () => <Icon><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" /><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" /></Icon>;
+export const IconBank = () => <Icon><path d="M3.5 9.5L12 4.5l8.5 5M5 9.5h14M6.5 10v7M10 10v7M14 10v7M17.5 10v7M4 19.5h16" /></Icon>;
+export const IconPin = () => <Icon><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" /><circle cx="12" cy="10" r="2.3" /></Icon>;
+export const IconHat = () => <Icon><path d="M4 16.5c2.5 1.5 13.5 1.5 16 0M6 16V12a6 6 0 0 1 12 0v4" /><path d="M3 3l18 18" /></Icon>;
+export const IconGlasses = () => <Icon><circle cx="7" cy="14" r="3" /><circle cx="17" cy="14" r="3" /><path d="M10 14h4M3 3l18 18" /></Icon>;

@@ -2,7 +2,7 @@ import type { FieldMap, ScanResponse, Side } from '@ntupeak/shared';
 import { useApi } from '../apply/ApiContext.tsx';
 import { StepLayout, type PrimaryAction } from '../apply/StepLayout.tsx';
 import { useAction } from '../apply/useAction.ts';
-import { t } from '../i18n/t.ts';
+import { t, type MessageKey } from '../i18n/t.ts';
 import { Footnote } from '../ui/GroupedList.tsx';
 import { IconCamera, IconCheck, IconLock, IconShield, IconWarn } from '../ui/icons.tsx';
 import { InlineError } from '../ui/InlineError.tsx';
@@ -27,17 +27,17 @@ export function ConfirmPage({ side, response, imageUrl, onRescan, onConfirmed, p
   const confirm = () => { void run(async () => { await api.confirmSide(side); onConfirmed(); }); };
 
   const status = response?.sideStatus;
-  let title = t('confirm.title');
+  let title: MessageKey = 'confirm.title';
   let icon = <IconCheck />;
   let primary: PrimaryAction = { label: t('confirm.yes'), onClick: confirm, pending, disabled: !response };
   let secondary: { label: string; onClick: () => void } | undefined = response ? { label: t('confirm.rescan'), onClick: onRescan } : undefined;
   if (status === 'NEEDS_RESCAN') {
-    title = t('rescan.title');
+    title = 'rescan.title';
     icon = <IconWarn />;
     primary = { label: t('confirm.rescan'), onClick: onRescan, icon: <IconCamera /> };
     secondary = undefined;
   } else if (status === 'HANDED_OFF') {
-    title = t('handoff.title');
+    title = 'handoff.title';
     icon = <IconShield />;
     primary = { label: t('common.continue'), onClick: confirm, pending };
     secondary = undefined;
@@ -45,7 +45,7 @@ export function ConfirmPage({ side, response, imageUrl, onRescan, onConfirmed, p
 
   return (
     <StepLayout
-      step="confirm" icon={icon} title={title} primary={primary} secondary={secondary}
+      step="confirm" badge={icon} title={title} primary={primary} secondary={secondary}
       subtitle={status === 'NEEDS_RESCAN' ? t('scan.attempt', { n: response!.attemptNo }) : undefined}
     >
       <SideReview side={side} response={response} imageUrl={imageUrl} preview={preview} />

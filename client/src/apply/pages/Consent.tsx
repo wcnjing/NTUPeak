@@ -30,8 +30,8 @@ export function Consent() {
   return (
     <StepLayout
       // The application now exists: going back would re-run the code check, so no Back here.
-      step="consent" icon={<IconLock />} back={false}
-      title={t('consent.title')} subtitle={t('consent.subtitle')}
+      step="consent" badge={<IconLock />} back={false}
+      title="consent.title" subtitle={t('consent.subtitle')}
       primary={{ label: t('common.continue'), onClick: next, disabled: !agreed, pending }}
     >
       <GroupedList>

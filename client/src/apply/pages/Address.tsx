@@ -25,7 +25,7 @@ export function Address() {
 
   return (
     <StepLayout
-      step="address" icon={<IconHome />} title={t('address.title')} subtitle={t('address.subtitle')}
+      step="address" badge={<IconHome />} title="address.title" subtitle={t('address.subtitle')}
       primary={{ label: t('common.continue'), onClick: next, disabled: !trimmed || tooLong }}
     >
       <div className="field">

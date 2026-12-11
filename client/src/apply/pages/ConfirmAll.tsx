@@ -35,7 +35,7 @@ export function ConfirmAll({ sides, results, images, onRescan, onSideConfirmed, 
   };
 
   return (
-    <StepLayout step="confirm" icon={<IconCheck />} title={t('confirm.title')} primary={{ label: t('confirm.yes'), onClick: confirm, pending }}>
+    <StepLayout step="confirm" badge={<IconCheck />} title="confirm.title" primary={{ label: t('confirm.yes'), onClick: confirm, pending }}>
       {sides.map((side) => {
         const r = results[side];
         if (!r) return null;

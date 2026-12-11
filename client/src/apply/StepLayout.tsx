@@ -1,10 +1,10 @@
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { useNavigate } from 'react-router';
-import { t } from '../i18n/t.ts';
+import { km } from '../i18n/km.ts';
+import { t, type MessageKey } from '../i18n/t.ts';
+import { Bi } from '../ui/Bi.tsx';
 import { Button } from '../ui/Button.tsx';
-import { IconBack, IconHelp } from '../ui/icons.tsx';
-import { IconTile } from '../ui/IconTile.tsx';
-import { Sheet } from '../ui/Sheet.tsx';
+import { TopBar } from '../ui/TopBar.tsx';
 import { progressOf, type StepId } from './steps.ts';
 import { useStepEntered } from './useStepEntered.ts';
 
@@ -17,13 +17,14 @@ export interface PrimaryAction {
 }
 
 /**
- * Frame for every journey step: nav bar (‹ Back, "n of 6", help), large title, content, primary button pinned bottom.
+ * Frame for every light journey step (Figma look): top bar (back, 4 progress dots, read aloud, language),
+ * optional round picture badge, bilingual title, content, primary pill pinned bottom.
  * On mount it records the step: saves it into the session and posts STEP_ENTERED once (only when a session exists).
  */
-export function StepLayout({ step, icon, title, subtitle, primary, secondary, back = true, children }: {
+export function StepLayout({ step, badge, title, subtitle, primary, secondary, back = true, children }: {
   step: StepId;
-  icon: ReactNode;
-  title: string;
+  badge?: ReactNode;
+  title: MessageKey;
   subtitle?: ReactNode;
   primary: PrimaryAction;
   secondary?: { label: string; onClick: () => void };
@@ -31,24 +32,16 @@ export function StepLayout({ step, icon, title, subtitle, primary, secondary, ba
   children?: ReactNode;
 }) {
   const navigate = useNavigate();
-  const [helpOpen, setHelpOpen] = useState(false);
   useStepEntered(step);
-
-  const { n, of } = progressOf(step);
   return (
     <div className="screen">
-      <nav className="nb">
-        {back
-          ? <button type="button" className="nb-btn back" onClick={() => navigate(-1)}><IconBack />{t('common.back')}</button>
-          : <span className="nb-spacer" />}
-        <span className="mid">{t('nav.progress', { n, of })}</span>
-        <button type="button" className="nb-btn q" aria-label={t('nav.help')} onClick={() => setHelpOpen(true)}><IconHelp /></button>
-      </nav>
+      <TopBar
+        progress={progressOf(step).n} onBack={back ? () => navigate(-1) : undefined}
+        readAloud={{ km: km[title], en: t(title) }}
+      />
       <main className="content">
-        <div className="title-row">
-          {icon && <IconTile>{icon}</IconTile>}
-          <h1 className="lt">{title}</h1>
-        </div>
+        {badge && <div className="badge" aria-hidden="true">{badge}</div>}
+        <Bi k={title} as="h1" className="lt" />
         {subtitle && <p className="sub">{subtitle}</p>}
         {children}
       </main>
@@ -58,9 +51,6 @@ export function StepLayout({ step, icon, title, subtitle, primary, secondary, ba
         </Button>
         {secondary && <Button variant="plain" onClick={secondary.onClick}>{secondary.label}</Button>}
       </div>
-      <Sheet open={helpOpen} onClose={() => setHelpOpen(false)} icon={<IconHelp />} title={t('help.title')}>
-        <p>{t('help.body')}</p>
-      </Sheet>
     </div>
   );
 }

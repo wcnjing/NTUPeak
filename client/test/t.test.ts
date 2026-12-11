@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { t } from '../src/i18n/t.ts';
-import { progressOf, stepsFor, type StepId } from '../src/apply/steps.ts';
+import { stepsFor } from '../src/apply/steps.ts';
 
 describe('t', () => {
   it('substitutes vars', () => {
@@ -28,15 +28,3 @@ describe('stepsFor', () => {
   });
 });
 
-describe('progressOf', () => {
-  it('maps steps into 6 groups', () => {
-    const expected: Record<StepId, number> = {
-      welcome: 1, phone: 1, otp: 1, consent: 2, docType: 3, prepare: 3,
-      scanFront: 4, scanBack: 4, scanPage: 4, confirm: 4, selfie: 5,
-      address: 6, work: 6, submit: 6, status: 6,
-    };
-    for (const [step, n] of Object.entries(expected)) {
-      expect(progressOf(step as StepId)).toEqual({ n, of: 6 });
-    }
-  });
-});

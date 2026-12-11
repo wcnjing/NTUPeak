@@ -31,7 +31,7 @@ export function DocType() {
 
   return (
     <StepLayout
-      step="docType" icon={<IconId />} title={t('docType.title')} subtitle={t('docType.subtitle')}
+      step="docType" badge={<IconId />} title="docType.title" subtitle={t('docType.subtitle')}
       primary={{ label: t('common.continue'), onClick: next, disabled: !choice, pending }}
     >
       <GroupedList role="radiogroup" label={t('docType.title')}>

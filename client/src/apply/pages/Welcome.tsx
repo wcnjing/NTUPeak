@@ -20,8 +20,8 @@ export function Welcome() {
   const notice = (useLocation().state as WelcomeState | null)?.notice ?? null;
   return (
     <StepLayout
-      step="welcome" icon={null} back={false}
-      title={t('welcome.title')} subtitle={t('welcome.subtitle')}
+      step="welcome" back={false}
+      title="welcome.title" subtitle={t('welcome.subtitle')}
       primary={{ label: t('welcome.start'), onClick: () => navigate(pathOf('phone')) }}
     >
       {notice && <p className="sub" role="status">{t(notice)}</p>}

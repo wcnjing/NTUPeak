@@ -33,7 +33,7 @@ export function Phone() {
 
   return (
     <StepLayout
-      step="phone" icon={<IconPhone />} title={t('phone.title')} subtitle={t('phone.subtitle')}
+      step="phone" badge={<IconPhone />} title="phone.title" subtitle={t('phone.subtitle')}
       primary={{ label: t('phone.send'), onClick: send, disabled: digits.length === 0, pending }}
     >
       <GroupedList>

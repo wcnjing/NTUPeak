@@ -53,7 +53,7 @@ function OtpForm({ initial }: { initial: OtpState }) {
   const wrongCode = verify.error instanceof ApiError && verify.error.status < 500;
   return (
     <StepLayout
-      step="otp" icon={<IconMessage />} title={t('otp.title')}
+      step="otp" badge={<IconMessage />} title="otp.title"
       subtitle={<>{t('otp.sentTo', { phone })}{' '}
         <button type="button" className="link" onClick={() => navigate(pathOf('phone'), { replace: true })}>{t('otp.change')}</button></>}
       primary={{ label: t('otp.verify'), onClick: submit, disabled: code.length === 0, pending: verify.pending }}

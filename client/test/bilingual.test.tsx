@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, render, renderHook } from '@testing-library/react';
 import { km } from '../src/i18n/km.ts';
-import { setLang } from '../src/i18n/lang.ts';
+import { getLang, setLang } from '../src/i18n/lang.ts';
 import { t } from '../src/i18n/t.ts';
 import { Bi } from '../src/ui/Bi.tsx';
 import { useSpeak } from '../src/ui/useSpeak.ts';
@@ -9,7 +9,13 @@ import { useSpeak } from '../src/ui/useSpeak.ts';
 afterEach(() => { cleanup(); sessionStorage.clear(); vi.unstubAllGlobals(); });
 
 describe('bilingual copy', () => {
-  it('Bi shows Khmer above English by default', () => {
+  it('defaults to Khmer above English with nothing saved', () => {
+    sessionStorage.clear();
+    expect(getLang()).toBe('km');
+  });
+
+  it('Bi shows Khmer above English when lang is km', () => {
+    act(() => setLang('km'));
     const { container } = render(<Bi k="welcome.title" />);
     const text = container.textContent ?? '';
     expect(text).toContain(km['welcome.title']!);
@@ -21,10 +27,10 @@ describe('bilingual copy', () => {
     act(() => setLang('en'));
     const { container } = render(<Bi k="welcome.title" />);
     expect(container.textContent).toBe(t('welcome.title'));
-    act(() => setLang('km'));
   });
 
   it('Bi with no Khmer entry shows English once and no empty .km', () => {
+    act(() => setLang('km'));
     expect(km['error.generic']).toBeUndefined();
     const { container } = render(<Bi k="error.generic" />);
     expect(container.textContent).toBe(t('error.generic'));

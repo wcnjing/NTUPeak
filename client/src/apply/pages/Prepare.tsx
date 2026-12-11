@@ -17,7 +17,7 @@ export function Prepare() {
 
   return (
     <StepLayout
-      step="prepare" icon={<IconCamera />} title={t('prepare.title')}
+      step="prepare" badge={<IconCamera />} title="prepare.title"
       primary={{ label: t('prepare.openCamera'), icon: <IconCamera />, onClick: () => navigate(pathOf(first)) }}
     >
       <GroupedList>

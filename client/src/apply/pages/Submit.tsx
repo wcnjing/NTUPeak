@@ -64,7 +64,7 @@ export function Submit() {
 
   return (
     <StepLayout
-      step="submit" icon={<IconShield />} title={t('submit.title')} subtitle={t('submit.subtitle')}
+      step="submit" badge={<IconShield />} title="submit.title" subtitle={t('submit.subtitle')}
       primary={{ label: t('submit.send'), onClick: send, pending }}
     >
       <GroupedList>

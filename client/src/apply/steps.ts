@@ -15,18 +15,16 @@ export function stepsFor(docType: DocumentType | null): StepId[] {
   return [...BEFORE_SCAN, ...scans, ...AFTER_SCAN];
 }
 
-const GROUP: Record<StepId, number> = {
-  welcome: 1, phone: 1, otp: 1,
-  consent: 2,
-  docType: 3, prepare: 3,
-  scanFront: 4, scanBack: 4, scanPage: 4, confirm: 4,
-  selfie: 5,
-  address: 6, work: 6, submit: 6, status: 6,
+const GROUP: Record<StepId, 1 | 2 | 3 | 4> = {
+  welcome: 1, phone: 1, otp: 1, consent: 1,
+  docType: 2, prepare: 2, scanFront: 2, scanBack: 2, scanPage: 2, confirm: 2,
+  selfie: 3,
+  address: 4, work: 4, submit: 4, status: 4,
 };
 
-/** "n of 6" progress: Phone, Consent, Document, Scan, Selfie, Details. */
-export function progressOf(step: StepId): { n: number; of: 6 } {
-  return { n: GROUP[step], of: 6 };
+/** 4 progress dots, as in the Figma: Phone, ID, Face, Done. */
+export function progressOf(step: StepId): { n: 1 | 2 | 3 | 4; of: 4 } {
+  return { n: GROUP[step], of: 4 };
 }
 
 /** URL for each step (absolute, under /apply). */
