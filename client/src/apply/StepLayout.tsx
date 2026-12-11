@@ -14,6 +14,7 @@ export interface PrimaryAction {
   disabled?: boolean;
   pending?: boolean;
   icon?: ReactNode;
+  variant?: 'filled' | 'success';
 }
 
 /**
@@ -21,13 +22,15 @@ export interface PrimaryAction {
  * optional round picture badge, bilingual title, content, primary pill pinned bottom.
  * On mount it records the step: saves it into the session and posts STEP_ENTERED once (only when a session exists).
  */
-export function StepLayout({ step, badge, title, subtitle, primary, secondary, back = true, children }: {
+export function StepLayout({ step, badge, title, subtitle, primary, secondary, row, back = true, children }: {
   step: StepId;
   badge?: ReactNode;
   title: MessageKey;
   subtitle?: ReactNode;
   primary: PrimaryAction;
   secondary?: { label: string; onClick: () => void };
+  /** Secondary (outline) and primary side by side, as on the Figma check screen. */
+  row?: boolean;
   back?: boolean;
   children?: ReactNode;
 }) {
@@ -45,11 +48,15 @@ export function StepLayout({ step, badge, title, subtitle, primary, secondary, b
         {subtitle && <p className="sub">{subtitle}</p>}
         {children}
       </main>
-      <div className="bt">
-        <Button onClick={primary.onClick} disabled={primary.disabled} pending={primary.pending} icon={primary.icon}>
+      <div className={row ? 'bt row' : 'bt'}>
+        {row && secondary && <Button variant="outline" onClick={secondary.onClick}>{secondary.label}</Button>}
+        <Button
+          onClick={primary.onClick} disabled={primary.disabled} pending={primary.pending} icon={primary.icon}
+          variant={primary.variant}
+        >
           {primary.label}
         </Button>
-        {secondary && <Button variant="plain" onClick={secondary.onClick}>{secondary.label}</Button>}
+        {!row && secondary && <Button variant="plain" onClick={secondary.onClick}>{secondary.label}</Button>}
       </div>
     </div>
   );

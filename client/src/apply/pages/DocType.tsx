@@ -1,18 +1,22 @@
-import { useState } from 'react';
+import { useState, type ReactElement } from 'react';
 import { useNavigate } from 'react-router';
 import type { DocumentType } from '@ntupeak/shared';
 import { loadSession, saveSession } from '../../api/session.ts';
 import { t } from '../../i18n/t.ts';
-import { GroupedList } from '../../ui/GroupedList.tsx';
-import { IconCheck, IconId, IconPassport } from '../../ui/icons.tsx';
-import { IconTile } from '../../ui/IconTile.tsx';
+import { Bi } from '../../ui/Bi.tsx';
+import { IconCheck, IconHand, IconId, IconPassport, IconSun } from '../../ui/icons.tsx';
 import { InlineError } from '../../ui/InlineError.tsx';
-import { ChoiceRow } from '../../ui/Row.tsx';
 import { useApi } from '../ApiContext.tsx';
 import { StepLayout } from '../StepLayout.tsx';
-import { pathOf } from '../steps.ts';
+import { firstScanStep, pathOf } from '../steps.ts';
 import { useAction } from '../useAction.ts';
 
+const OPTIONS: { value: DocumentType; icon: () => ReactElement; k: 'docType.idCard' | 'docType.passport' }[] = [
+  { value: 'ID_CARD', icon: IconId, k: 'docType.idCard' },
+  { value: 'PASSPORT', icon: IconPassport, k: 'docType.passport' },
+];
+
+/** Figma screen 3: two picture tiles and two tips (the old "Before you scan" screen folded in), then the camera. */
 export function DocType() {
   const api = useApi();
   const navigate = useNavigate();
@@ -25,25 +29,31 @@ export function DocType() {
       await api.setDocumentType(choice);
       const s = loadSession();
       if (s) saveSession({ ...s, docType: choice });
-      navigate(pathOf('prepare'));
+      navigate(pathOf(firstScanStep(choice)!));
     });
   };
 
   return (
     <StepLayout
-      step="docType" badge={<IconId />} title="docType.title" subtitle={t('docType.subtitle')}
+      step="docType" title="docType.title" subtitle={t('docType.subtitle')}
       primary={{ label: t('common.continue'), onClick: next, disabled: !choice, pending }}
     >
-      <GroupedList role="radiogroup" label={t('docType.title')}>
-        <ChoiceRow
-          selected={choice === 'ID_CARD'} onSelect={() => setChoice('ID_CARD')} check={<IconCheck />}
-          icon={<IconTile><IconId /></IconTile>} title={t('docType.idCard')} detail={t('docType.idCardHint')}
-        />
-        <ChoiceRow
-          selected={choice === 'PASSPORT'} onSelect={() => setChoice('PASSPORT')} check={<IconCheck />}
-          icon={<IconTile><IconPassport /></IconTile>} title={t('docType.passport')} detail={t('docType.passportHint')}
-        />
-      </GroupedList>
+      <div className="doc-tiles" role="radiogroup" aria-label={t('docType.title')}>
+        {OPTIONS.map(({ value, icon: Icon, k }) => (
+          <button
+            key={value} type="button" role="radio" aria-checked={choice === value} className="doc-tile"
+            onClick={() => setChoice(value)}
+          >
+            <span className="doc-pic"><Icon /></span>
+            <Bi k={k} />
+            {choice === value && <span className="doc-chk" aria-hidden="true"><IconCheck /></span>}
+          </button>
+        ))}
+      </div>
+      <ul className="tips">
+        <li><span className="tip-ic sun"><IconSun /></span>{t('docType.tipLight')}</li>
+        <li><span className="tip-ic hand"><IconHand /></span>{t('docType.tipFingers')}</li>
+      </ul>
       {error != null && <InlineError>{t('error.generic')}</InlineError>}
     </StepLayout>
   );

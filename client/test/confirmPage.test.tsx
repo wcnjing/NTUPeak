@@ -91,6 +91,14 @@ describe('ConfirmPage', () => {
     expect(onRescan).toHaveBeenCalledTimes(1);
   });
 
+  it('ok side shows Scan again and Yes, correct side by side, nothing else', () => {
+    const { container } = renderPage();
+    const buttons = [...container.querySelectorAll('.bt button')].map((b) => b.textContent);
+    expect(buttons).toEqual([t('confirm.rescan'), t('confirm.yes')]);
+    expect(container.querySelector('.bt.row')).toBeTruthy();
+    expect(container.querySelector('input, textarea, select')).toBeNull();
+  });
+
   it('needs-rescan hides confirm', () => {
     const { onRescan } = renderPage({
       response: { ...OK, sideStatus: 'NEEDS_RESCAN', lowConfidence: ['documentNumber'], rescanReason: 'LOW_CONFIDENCE' },

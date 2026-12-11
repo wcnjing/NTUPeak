@@ -64,8 +64,7 @@ describe('stale application session', () => {
     api.consent = vi.fn().mockRejectedValue(new ApiError(code, { error: 'application not found' }));
     renderApply('/apply/consent', api);
     await flush();
-    fireEvent.click(screen.getByRole('switch'));
-    fireEvent.click(screen.getByRole('button', { name: t('common.continue') }));
+    fireEvent.click(screen.getByRole('button', { name: t('consent.agree') }));
     await flush();
     expect(loadSession()).toBeNull();
     expect(sessionStorage.getItem('ntupeak.scans')).toBeNull();
@@ -124,8 +123,7 @@ describe('stale application session', () => {
     api.consent = vi.fn().mockRejectedValue(new ApiError(500, { error: 'boom' }));
     renderApply('/apply/consent', api);
     await flush();
-    fireEvent.click(screen.getByRole('switch'));
-    fireEvent.click(screen.getByRole('button', { name: t('common.continue') }));
+    fireEvent.click(screen.getByRole('button', { name: t('consent.agree') }));
     await flush();
     expect(loadSession()?.id).toBe('app-1');
     expect(screen.getByText(t('error.generic'))).toBeTruthy();

@@ -559,7 +559,7 @@ describe('ScanPage', () => {
 
   it('scan step stores the result and shows a rescan on the confirm step', async () => {
     setCamera('denied');
-    saveSession({ id: 'app-1', token: 'tok', reference: 'ACC-1', step: 'prepare', docType: 'ID_CARD' });
+    saveSession({ id: 'app-1', token: 'tok', reference: 'ACC-1', step: 'docType', docType: 'ID_CARD' });
     const api = apiWith();
     const rescan: ScanResponse = { ...RESPONSE, sideStatus: 'NEEDS_RESCAN', lowConfidence: ['documentNumber'], rescanReason: 'MRZ_NOT_FOUND' };
     vi.mocked(api.scan).mockResolvedValue(rescan);

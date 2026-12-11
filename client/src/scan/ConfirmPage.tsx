@@ -29,7 +29,7 @@ export function ConfirmPage({ side, response, imageUrl, onRescan, onConfirmed, p
   const status = response?.sideStatus;
   let title: MessageKey = 'confirm.title';
   let icon = <IconCheck />;
-  let primary: PrimaryAction = { label: t('confirm.yes'), onClick: confirm, pending, disabled: !response };
+  let primary: PrimaryAction = { label: t('confirm.yes'), onClick: confirm, pending, disabled: !response, variant: 'success' };
   let secondary: { label: string; onClick: () => void } | undefined = response ? { label: t('confirm.rescan'), onClick: onRescan } : undefined;
   if (status === 'NEEDS_RESCAN') {
     title = 'rescan.title';
@@ -45,7 +45,7 @@ export function ConfirmPage({ side, response, imageUrl, onRescan, onConfirmed, p
 
   return (
     <StepLayout
-      step="confirm" badge={icon} title={title} primary={primary} secondary={secondary}
+      step="confirm" badge={icon} title={title} primary={primary} secondary={secondary} row={!!secondary}
       subtitle={status === 'NEEDS_RESCAN' ? t('scan.attempt', { n: response!.attemptNo }) : undefined}
     >
       <SideReview side={side} response={response} imageUrl={imageUrl} preview={preview} />

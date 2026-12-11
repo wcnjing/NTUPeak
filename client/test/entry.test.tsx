@@ -28,17 +28,14 @@ function renderApply(path: string | { pathname: string; state: unknown }, api: A
 const flush = () => act(async () => { await Promise.resolve(); });
 
 describe('entry screens', () => {
-  it('consent button disabled until ticked', async () => {
+  it('consent agree is one button that posts once', async () => {
     saveSession(SESSION);
     const api = createMockApi();
     const consent = vi.spyOn(api, 'consent');
     renderApply('/apply/consent', api);
-    const btn = screen.getByRole('button', { name: t('common.continue') }) as HTMLButtonElement;
-    expect(btn.disabled).toBe(true);
+    expect(screen.queryByRole('switch')).toBeNull();
+    const btn = screen.getByRole('button', { name: t('consent.agree') });
     fireEvent.click(btn);
-    expect(consent).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('switch'));
-    expect(btn.disabled).toBe(false);
     fireEvent.click(btn);
     await flush();
     expect(consent).toHaveBeenCalledTimes(1);
@@ -130,7 +127,7 @@ describe('entry screens', () => {
     expect(screen.getByRole('button', { name: t('welcome.start') })).toBeTruthy();
   });
 
-  it('doc type choice posts and navigates to prepare', async () => {
+  it('doc type choice posts and opens the first scan', async () => {
     saveSession({ ...SESSION, step: 'docType' });
     const api = createMockApi();
     const setDocumentType = vi.spyOn(api, 'setDocumentType');
@@ -141,17 +138,22 @@ describe('entry screens', () => {
     fireEvent.click(passport);
     expect(passport.getAttribute('aria-checked')).toBe('true');
     fireEvent.click(btn);
-    expect(await screen.findByRole('heading', { name: t('prepare.title') })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: new RegExp(t('scan.title.page')) })).toBeTruthy();
     expect(setDocumentType).toHaveBeenCalledWith('PASSPORT');
     expect(loadSession()?.docType).toBe('PASSPORT');
   });
 
-  it('prepare opens the first scan step', async () => {
-    saveSession({ ...SESSION, step: 'prepare', docType: 'ID_CARD' });
+  it('choose ID shows the two tips', () => {
+    saveSession({ ...SESSION, step: 'docType' });
+    renderApply('/apply/document');
+    expect(screen.getByText(t('docType.tipLight'))).toBeTruthy();
+    expect(screen.getByText(t('docType.tipFingers'))).toBeTruthy();
+  });
+
+  it('old prepare URL opens choose ID', () => {
+    saveSession({ ...SESSION, step: 'docType', docType: 'ID_CARD' });
     renderApply('/apply/prepare');
-    expect(screen.getByText(t('prepare.bothSides'))).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: t('prepare.openCamera') }));
-    expect(await screen.findByRole('heading', { name: new RegExp(t('scan.title.front')) })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(t('docType.title'));
   });
 
   it('StepLayout posts STEP_ENTERED once', async () => {

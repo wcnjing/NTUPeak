@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router';
 import type { QualityMetrics, ScanResponse, Side } from '@ntupeak/shared';
 import { useApi } from '../apply/ApiContext.tsx';
 import { t } from '../i18n/t.ts';
+import { TopBar } from '../ui/TopBar.tsx';
 import { Button } from '../ui/Button.tsx';
 import { IconCamera } from '../ui/icons.tsx';
 import { IconTile } from '../ui/IconTile.tsx';
@@ -131,7 +132,7 @@ export function ScanPage({ side, onResult, lastResponse = null }: {
     bottom = (
       <>
         {scan.manualAvailable && !noCamera && (
-          <Button onClick={takeManual} icon={<IconCamera />}>{t('scan.manual')}</Button>
+          <Button variant="outline" onClick={takeManual} icon={<IconCamera />}>{t('scan.manual')}</Button>
         )}
         <label className={scan.manualAvailable && !noCamera ? 'btn btn-plain' : 'btn'}>
           <IconCamera />{t(noCamera ? 'scan.upload' : 'scan.choosePhoto')}
@@ -144,11 +145,8 @@ export function ScanPage({ side, onResult, lastResponse = null }: {
 
   return (
     <div className="cam" data-state={scan.view.visual}>
-      <nav className="camnav">
-        <button type="button" className="nb-btn" onClick={() => navigate(-1)}>{t('scan.cancel')}</button>
-        <h1 className="mid">{t(`scan.title.${side}`)}<small>{t('scan.attempt', { n: attemptN })}</small></h1>
-        <span className="nb-spacer" />
-      </nav>
+      <TopBar dark progress={2} onBack={() => navigate(-1)} readAloud={{ en: t(`scan.title.${side}`) }} />
+      <h1 className="cam-title">{t(`scan.title.${side}`)}<small>{t('scan.attempt', { n: attemptN })}</small></h1>
       {noCamera ? (
         <main className="cam-fallback">
           <IconTile color="orange"><IconCamera /></IconTile>
