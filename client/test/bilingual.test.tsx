@@ -52,10 +52,11 @@ describe('read aloud', () => {
     vi.stubGlobal('speechSynthesis', { getVoices: () => voices, cancel: () => {}, speak: (u: { lang: string }) => spoken.push(u) });
     const { result } = renderHook(() => useSpeak());
     expect(result.current.available).toBe(true);
-    result.current.speak('សួស្តី', 'km');
+    result.current.speak({ km: 'សួស្តី', en: 'hello' }, 'km');
     expect(spoken[0]!.lang).toBe('km-KH');
     voices = [];
-    result.current.speak('hello', 'km');
+    result.current.speak({ km: 'សួស្តី', en: 'hello' }, 'km');
     expect(spoken[1]!.lang).toBe('en-US');
+    expect((spoken[1] as unknown as { text: string }).text).toBe('hello');
   });
 });

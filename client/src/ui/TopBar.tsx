@@ -16,9 +16,7 @@ export function TopBar({ progress, onBack, readAloud, dark }: {
   const [lang, setLang] = useLang();
   const { available, speak } = useSpeak();
   const say = () => {
-    if (!readAloud) return;
-    if (lang === 'km' && readAloud.km) speak(readAloud.km, 'km');
-    else speak(readAloud.en, 'en');
+    if (readAloud) speak(readAloud, lang);
   };
   return (
     <header className={dark ? 'topbar dark' : 'topbar'}>

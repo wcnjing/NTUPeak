@@ -24,5 +24,8 @@ export function useAction() {
     }
   }, []);
 
-  return { pending, error, run };
+  /** Forgets the last error (e.g. when the customer starts over on the same screen). */
+  const clearError = useCallback(() => setError(null), []);
+
+  return { pending, error, run, clearError };
 }

@@ -39,13 +39,19 @@ export function Phone() {
   // Counts down against an end time, so a slow or paused tab never stretches the wait.
   useEffect(() => {
     if (until <= Date.now()) return;
-    const id = setInterval(() => setNow(Date.now()), 1000);
+    const id = setInterval(() => {
+      const t2 = Date.now();
+      setNow(t2);
+      if (t2 >= until) clearInterval(id);
+    }, 1000);
     return () => clearInterval(id);
   }, [until]);
   const wait = Math.max(0, Math.ceil((until - now) / 1000));
 
   const digits = value.replace(/\D/g, '');
   const requestCode = (phone: string) => void send.run(async () => {
+    verify.clearError();
+    setCodeInvalid(false);
     const { devCode } = await api.requestOtp(phone); // API layer adds +855
     setSent({ phone, devCode });
     setCode('');
@@ -68,6 +74,16 @@ export function Phone() {
     });
   };
 
+  /** Back to the number field: the old code, its errors and the countdown are dropped. */
+  const changeNumber = () => {
+    setSent(null);
+    setCode('');
+    setUntil(0);
+    setCodeInvalid(false);
+    verify.clearError();
+    send.clearError();
+  };
+
   const wrongCode = verify.error instanceof ApiError && verify.error.status < 500;
   const primary = sent
     ? { label: t('otp.verify'), onClick: submitCode, disabled: code.length === 0, pending: verify.pending }
@@ -84,7 +100,9 @@ export function Phone() {
             onChange={(e) => { setValue(e.target.value); setInvalid(false); }}
             onKeyDown={(e) => { if (e.key === 'Enter' && !sent) sendNumber(); }}
           />
-          {sent && <button type="button" className="link" onClick={() => { setSent(null); setCode(''); setUntil(0); }}>{t('otp.change')}</button>}
+          {sent && (
+            <button type="button" className="link" disabled={send.pending} onClick={changeNumber}>{t('otp.change')}</button>
+          )}
         </label>
       </GroupedList>
       {invalid && <InlineError>{t('phone.invalid')}</InlineError>}

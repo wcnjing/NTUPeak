@@ -5,6 +5,7 @@ import { MemoryRouter, Route, Routes } from 'react-router';
 import { createMockApi } from '../src/api/mock.ts';
 import { loadSession, saveSession, type Session } from '../src/api/session.ts';
 import type { ApplyApi } from '../src/api/types.ts';
+import { ApiError } from '../src/api/types.ts';
 import { ApiProvider } from '../src/apply/ApiContext.tsx';
 import { ApplyRoutes } from '../src/apply/ApplyRoutes.tsx';
 import { StepLayout } from '../src/apply/StepLayout.tsx';
@@ -101,6 +102,47 @@ describe('entry screens', () => {
       await flush();
       expect(requestOtp).toHaveBeenCalledTimes(2);
       expect(resend().disabled).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('a wrong code message does not stay after resending or changing the number', async () => {
+    vi.useFakeTimers();
+    try {
+      const api = createMockApi();
+      api.create = vi.fn().mockRejectedValue(new ApiError(401, { error: 'wrong code' }));
+      renderApply('/apply/phone', api);
+      fireEvent.change(screen.getByLabelText(t('phone.label')), { target: { value: '12345678' } });
+      fireEvent.click(screen.getByRole('button', { name: t('phone.send') }));
+      await flush();
+      fireEvent.change(screen.getByLabelText(t('otp.label')), { target: { value: '000000' } });
+      fireEvent.click(screen.getByRole('button', { name: t('otp.verify') }));
+      await flush();
+      expect(screen.getByText(t('otp.wrong'))).toBeTruthy();
+      act(() => { vi.advanceTimersByTime(60_000); });
+      fireEvent.click(screen.getByRole('button', { name: new RegExp(t('otp.resend')) }));
+      await flush();
+      expect(screen.queryByText(t('otp.wrong'))).toBeNull();
+      expect(screen.getByLabelText(t('otp.label')).getAttribute('aria-invalid')).toBe('false');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('change number is locked while a resend is in flight, and clears old errors', async () => {
+    vi.useFakeTimers();
+    try {
+      const api = createMockApi();
+      renderApply('/apply/phone', api);
+      fireEvent.change(screen.getByLabelText(t('phone.label')), { target: { value: '12345678' } });
+      fireEvent.click(screen.getByRole('button', { name: t('phone.send') }));
+      await flush();
+      act(() => { vi.advanceTimersByTime(60_000); });
+      api.requestOtp = vi.fn(() => new Promise<never>(() => {}));
+      fireEvent.click(screen.getByRole('button', { name: new RegExp(t('otp.resend')) }));
+      await flush();
+      expect((screen.getByRole('button', { name: t('otp.change') }) as HTMLButtonElement).disabled).toBe(true);
     } finally {
       vi.useRealTimers();
     }

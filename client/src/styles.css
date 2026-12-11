@@ -45,18 +45,18 @@ svg.ic { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wid
 .topbar.dark .lang span.on { background: rgba(255, 255, 255, .18); color: #fff; }
 
 /* round picture badge and bilingual titles */
-.badge { width: 96px; height: 96px; border-radius: 50%; background: var(--blue-s); color: var(--blue); display: grid; place-items: center; margin: 12px auto 14px; }
-.badge svg.ic { width: 44px; height: 44px; stroke-width: 1.8; }
-.badge.green { background: var(--green-s); color: var(--green); }
-.badge.orange { background: var(--orange-s); color: var(--orange); }
-.badge.red { background: var(--red-s); color: var(--red); }
+.screen .badge { width: 96px; height: 96px; border-radius: 50%; background: var(--blue-s); color: var(--blue); display: grid; place-items: center; margin: 12px auto 14px; }
+.screen .badge svg.ic { width: 44px; height: 44px; stroke-width: 1.8; }
+.screen .badge.green { background: var(--green-s); color: var(--green); }
+.screen .badge.orange { background: var(--orange-s); color: var(--orange); }
+.screen .badge.red { background: var(--red-s); color: var(--red); }
 .lt { font-size: 1.6rem; font-weight: 800; letter-spacing: -.3px; line-height: 1.2; margin: 0 20px 4px; text-align: center; }
 .bi { display: flex; flex-direction: column; align-items: center; }
 .bi .km { line-height: 1.5; }
 .bi .en { font-size: .55em; font-weight: 500; color: var(--mute); letter-spacing: 0; }
 span.bi, p.bi { align-items: flex-start; }
 span.bi .en, p.bi .en { font-size: .8em; }
-.sub { color: var(--mute); font-size: .95rem; margin: 4px 20px 16px; line-height: 1.35; text-align: center; }
+.screen .sub { color: var(--mute); font-size: .95rem; margin: 4px 20px 16px; line-height: 1.35; text-align: center; }
 .link { border: 0; background: none; padding: 0; color: var(--blue); font-size: inherit; font-weight: 600; cursor: pointer; min-height: 48px; }
 
 /* cards (was the inset grouped list) */
@@ -262,9 +262,9 @@ section > .btn-plain { width: auto; margin: -8px 16px 8px; }
 
 /* ===== outcomes ===== */
 .status { align-items: stretch; padding-top: 24px; }
-.badge.big { width: 120px; height: 120px; }
-.badge.big svg.ic { width: 56px; height: 56px; stroke-width: 2.4; }
-.badge.big.green { background: var(--green); color: #fff; box-shadow: 0 0 0 14px var(--green-s); }
+.screen .badge.big { width: 120px; height: 120px; }
+.screen .badge.big svg.ic { width: 56px; height: 56px; stroke-width: 2.4; }
+.screen .badge.big.green { background: var(--green); color: #fff; box-shadow: 0 0 0 14px var(--green-s); }
 .ref-card { margin: 4px 24px 10px; padding: 14px; border-radius: 16px; background: var(--soft); display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .ref-label { color: var(--mute); font-size: .8rem; font-weight: 600; }
 .ref-code { font-size: 1.5rem; font-weight: 800; letter-spacing: .04em; overflow-wrap: anywhere; text-align: center; }
