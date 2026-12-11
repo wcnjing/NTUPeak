@@ -63,20 +63,71 @@ describe('entry screens', () => {
     expect(await screen.findByText(t('otp.demoBanner', { code: '123456' }))).toBeTruthy();
   });
 
-  it('otp creates application and saves session', async () => {
+  it('phone sends code then verifies on the same screen', async () => {
     const api = createMockApi();
+    const requestOtp = vi.spyOn(api, 'requestOtp');
     const create = vi.spyOn(api, 'create');
-    renderApply({ pathname: '/apply/otp', state: { phone: '12345678', devCode: '123456' } }, api);
-    expect(screen.getByText(t('otp.demoBanner', { code: '123456' }))).toBeTruthy();
-    const input = screen.getByLabelText(t('otp.label')) as HTMLInputElement;
-    expect(input.getAttribute('inputmode')).toBe('numeric');
-    expect(input.getAttribute('autocomplete')).toBe('one-time-code');
-    fireEvent.change(input, { target: { value: '123456' } });
+    renderApply('/apply/phone', api);
+    fireEvent.change(screen.getByLabelText(t('phone.label')), { target: { value: '12345678' } });
+    fireEvent.click(screen.getByRole('button', { name: t('phone.send') }));
+    await flush();
+    expect(requestOtp).toHaveBeenCalledTimes(1);
+    const code = screen.getByLabelText(t('otp.label')) as HTMLInputElement;
+    expect(code.getAttribute('inputmode')).toBe('numeric');
+    expect(code.getAttribute('autocomplete')).toBe('one-time-code');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(t('phone.title'));
+    fireEvent.change(code, { target: { value: '123456' } });
     fireEvent.click(screen.getByRole('button', { name: t('otp.verify') }));
     expect(await screen.findByRole('heading', { name: t('consent.title') })).toBeTruthy();
     expect(create).toHaveBeenCalledTimes(1);
     expect(create).toHaveBeenCalledWith('12345678', '123456');
     expect(loadSession()).toEqual({ id: 'mock-app', token: 'mock-token', reference: 'MOCK-0001', step: 'consent' });
+  });
+
+  it('resend is locked for 60 seconds', async () => {
+    vi.useFakeTimers();
+    try {
+      const api = createMockApi();
+      const requestOtp = vi.spyOn(api, 'requestOtp');
+      renderApply('/apply/phone', api);
+      fireEvent.change(screen.getByLabelText(t('phone.label')), { target: { value: '12345678' } });
+      fireEvent.click(screen.getByRole('button', { name: t('phone.send') }));
+      await flush();
+      const resend = () => screen.getByRole('button', { name: new RegExp(t('otp.resend')) }) as HTMLButtonElement;
+      expect(resend().disabled).toBe(true);
+      expect(resend().textContent).toContain('1:00');
+      act(() => { vi.advanceTimersByTime(59_000); });
+      expect(resend().disabled).toBe(true);
+      act(() => { vi.advanceTimersByTime(1_000); });
+      expect(resend().disabled).toBe(false);
+      fireEvent.click(resend());
+      await flush();
+      expect(requestOtp).toHaveBeenCalledTimes(2);
+      expect(resend().disabled).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('change number returns to the number field with the digits kept', async () => {
+    renderApply('/apply/phone');
+    fireEvent.change(screen.getByLabelText(t('phone.label')), { target: { value: '12345678' } });
+    fireEvent.click(screen.getByRole('button', { name: t('phone.send') }));
+    await flush();
+    fireEvent.click(screen.getByRole('button', { name: t('otp.change') }));
+    expect(screen.queryByLabelText(t('otp.label'))).toBeNull();
+    expect((screen.getByLabelText(t('phone.label')) as HTMLInputElement).value).toBe('12345678');
+  });
+
+  it('old code URL opens the phone screen', () => {
+    renderApply('/apply/otp');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(t('phone.title'));
+  });
+
+  it('welcome shows three picture rows and Start', () => {
+    renderApply('/apply/welcome');
+    for (const k of ['welcome.step1', 'welcome.step2', 'welcome.step3'] as const) expect(screen.getByText(t(k))).toBeTruthy();
+    expect(screen.getByRole('button', { name: t('welcome.start') })).toBeTruthy();
   });
 
   it('doc type choice posts and navigates to prepare', async () => {

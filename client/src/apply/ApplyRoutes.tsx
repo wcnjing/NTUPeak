@@ -5,7 +5,6 @@ import { ConfirmStep } from './pages/ConfirmStep.tsx';
 import { Address } from './pages/Address.tsx';
 import { Consent } from './pages/Consent.tsx';
 import { DocType } from './pages/DocType.tsx';
-import { Otp } from './pages/Otp.tsx';
 import { Phone } from './pages/Phone.tsx';
 import { Prepare } from './pages/Prepare.tsx';
 import { ScanStep } from './pages/ScanStep.tsx';
@@ -22,7 +21,7 @@ const OPEN_STEPS: ReadonlySet<StepId> = new Set(['welcome', 'phone', 'otp']);
 
 /** The page for each step. */
 const PAGES: Record<StepId, () => ReactElement> = {
-  welcome: Welcome, phone: Phone, otp: Otp, consent: Consent, docType: DocType, prepare: Prepare,
+  welcome: Welcome, phone: Phone, otp: () => <Navigate to={pathOf('phone')} replace />, consent: Consent, docType: DocType, prepare: Prepare,
   scanFront: () => <ScanStep step="scanFront" side="front" />,
   scanBack: () => <ScanStep step="scanBack" side="back" />,
   scanPage: () => <ScanStep step="scanPage" side="page" />,
