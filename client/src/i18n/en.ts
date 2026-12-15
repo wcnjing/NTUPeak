@@ -7,6 +7,7 @@ export const en = {
   'common.close': 'Close',
   'nav.progress': 'Step {n} of {of}',
   'nav.listen': 'Read aloud',
+  'voice.toggle': 'Voice guide',
   'lang.toggle': 'Show Khmer and English',
   'welcome.title': 'Open an account',
   'welcome.step1': 'Your phone',

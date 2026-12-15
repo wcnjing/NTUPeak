@@ -8,7 +8,9 @@ import { BiLabel, Button } from '../ui/Button.tsx';
 import { IconCamera } from '../ui/icons.tsx';
 import { IconTile } from '../ui/IconTile.tsx';
 import { InlineError } from '../ui/InlineError.tsx';
-import { CoachPill } from './CoachPill.tsx';
+import { km } from '../i18n/km.ts';
+import { useVoiceCoach, useVoiceSetting, type VoiceLine } from '../ui/useVoiceCoach.ts';
+import { CoachPill, pillKey } from './CoachPill.tsx';
 import { GUIDE_RATIO, guideInFrame, type GuideLayout } from './guide.ts';
 import { warmTextReader } from './previewOcr.ts';
 import { TimeoutSheet } from './TimeoutSheet.tsx';
@@ -120,6 +122,21 @@ export function ScanPage({ side, onResult, lastResponse = null }: {
   };
 
   const noCamera = camera.state === 'denied' || camera.state === 'unavailable';
+
+  // Voice guide: says the pill's phrase as it changes, and the reason when a scan times out.
+  const [voiceOn, toggleVoice] = useVoiceSetting();
+  let voiceLine: VoiceLine | null = null;
+  if (scan.timedOut) {
+    const r = scan.timedOut.reason;
+    voiceLine = r
+      ? { id: `timeout.${r}`, en: `${t(`timeout.title.${r}`)}. ${t(`timeout.${r}`)}` }
+      : { id: 'timeout.legacy', en: t('timeout.legacy') };
+  } else if (camera.state === 'ready' && upload === 'idle') {
+    const k = pillKey(scan.view.visual, scan.view.coachKey);
+    voiceLine = { id: k, en: t(k), km: km[k] };
+  }
+  useVoiceCoach(voiceLine, voiceOn);
+
   const attemptN = response ? response.attemptNo + 1 : 1;
   const traceW = Math.round(ratio * 100); // viewBox matches the frame's aspect, so the trace isn't distorted
 
@@ -145,7 +162,8 @@ export function ScanPage({ side, onResult, lastResponse = null }: {
 
   return (
     <div className="cam" data-state={scan.view.visual}>
-      <TopBar dark progress={2} onBack={() => navigate(-1)} readAloud={{ en: t(`scan.title.${side}`) }} />
+      <TopBar dark progress={2} onBack={() => navigate(-1)} readAloud={{ en: t(`scan.title.${side}`) }}
+        voice={noCamera ? undefined : { on: voiceOn, onToggle: toggleVoice }} />
       <h1 className="cam-title">{t(`scan.title.${side}`)}<small>{t('scan.attempt', { n: attemptN })}</small></h1>
       {noCamera ? (
         <main className="cam-fallback">

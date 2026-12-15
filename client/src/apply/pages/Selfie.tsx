@@ -12,6 +12,7 @@ import { InlineError } from '../../ui/InlineError.tsx';
 import { useApi } from '../ApiContext.tsx';
 import { pathOf } from '../steps.ts';
 import { useAction } from '../useAction.ts';
+import { useVoiceCoach, useVoiceSetting } from '../../ui/useVoiceCoach.ts';
 import { useStepEntered } from '../useStepEntered.ts';
 
 type Tip = 'unseen' | 'showing' | 'done';
@@ -33,6 +34,14 @@ export function Selfie() {
   const capturing = useRef(false);
   const { pending, error, run } = useAction();
   const dark = useSelfieTooDark(camera, !shot);
+  const [voiceOn, toggleVoice] = useVoiceSetting();
+  // Voice guide: says "Move somewhere brighter" (and the light tip while the light is off) when it shows.
+  useVoiceCoach(
+    camera.state === 'ready' && dark && !shot
+      ? { id: flash ? 'dark' : 'dark+tip', en: flash ? t('coach.tooDark') : `${t('coach.tooDark')}. ${t('selfie.tryLight')}` }
+      : null,
+    voiceOn,
+  );
 
   useEffect(() => () => { if (shot) URL.revokeObjectURL(shot.url); }, [shot]);
 
@@ -78,7 +87,8 @@ export function Selfie() {
       )}
       {/* The live view stays mounted (hidden) during the preview: useCamera attaches its stream to this one <video> only once. */}
       <div className="selfie-live" hidden={!!shot}>
-      <TopBar dark={!flash} progress={3} onBack={() => navigate(-1)} readAloud={{ km: km['selfie.title'], en: t('selfie.title') }} />
+      <TopBar dark={!flash} progress={3} onBack={() => navigate(-1)} readAloud={{ km: km['selfie.title'], en: t('selfie.title') }}
+        voice={camera.state === 'denied' || camera.state === 'unavailable' ? undefined : { on: voiceOn, onToggle: toggleVoice }} />
       <Bi k="selfie.title" as="h1" className="selfie-title" />
       {noCamera ? (
         <main className="selfie-stage">

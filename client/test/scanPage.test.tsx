@@ -589,3 +589,51 @@ describe('ScanPage', () => {
     URL.createObjectURL = original;
   });
 });
+
+describe('ScanPage voice guide', () => {
+  let spoken: string[];
+  beforeEach(() => {
+    spoken = [];
+    sessionStorage.setItem('ntupeak.lang', 'en');
+    vi.stubGlobal('SpeechSynthesisUtterance', class { lang = ''; voice: unknown = null; constructor(public text: string) {} });
+    vi.stubGlobal('speechSynthesis', { getVoices: () => [], cancel: vi.fn(), speak: (u: { text: string }) => spoken.push(u.text) });
+  });
+  afterEach(() => { vi.unstubAllGlobals(); });
+
+  it('says each coaching hint once as it appears', async () => {
+    setQuality(DARK);
+    renderScan(apiWith({ timeoutSeconds: 30 }));
+    await settle();
+    await advance(3000);
+    expect(spoken).toEqual([t('scan.looking'), t('coach.tooDark')]);
+  });
+
+  it('says "Got it" when the photo is taken', async () => {
+    renderScan(apiWith());
+    await settle();
+    await advance(1400);
+    expect(spoken.at(-1)).toBe(t('scan.gotIt'));
+  });
+
+  it('says the timeout reason', async () => {
+    setQuality(GLARE);
+    renderScan(apiWith());
+    await settle();
+    await advance(5200);
+    expect(dialog()).toBeTruthy();
+    expect(spoken.at(-1)).toBe(`${t('timeout.title.GLARE')}. ${t('timeout.GLARE')}`);
+  });
+
+  it('the voice button mutes it, and the choice is kept', async () => {
+    setQuality(DARK);
+    renderScan(apiWith({ timeoutSeconds: 30 }));
+    await settle();
+    const btn = screen.getByRole('button', { name: t('voice.toggle') });
+    expect(btn.getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(btn);
+    expect(btn.getAttribute('aria-pressed')).toBe('false');
+    await advance(3000);
+    expect(spoken).toEqual([t('scan.looking')]);
+    expect(sessionStorage.getItem('ntupeak.voice')).toBe('off');
+  });
+});
