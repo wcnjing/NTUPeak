@@ -4,7 +4,7 @@ import { km } from '../src/i18n/km.ts';
 import { getLang, setLang } from '../src/i18n/lang.ts';
 import { t } from '../src/i18n/t.ts';
 import { Bi } from '../src/ui/Bi.tsx';
-import { useSpeak } from '../src/ui/useSpeak.ts';
+import { pickEnglishVoice, useSpeak } from '../src/ui/useSpeak.ts';
 
 afterEach(() => { cleanup(); sessionStorage.clear(); vi.unstubAllGlobals(); });
 
@@ -58,5 +58,41 @@ describe('read aloud', () => {
     result.current.speak({ km: 'សួស្តី', en: 'hello' }, 'km');
     expect(spoken[1]!.lang).toBe('en-US');
     expect((spoken[1] as unknown as { text: string }).text).toBe('hello');
+  });
+
+  it('uses a plain English voice, not the first US voice on the list', () => {
+    const spoken: { voice: unknown }[] = [];
+    const mac = [
+      { name: 'Daniel', lang: 'en-GB', default: true },
+      { name: 'Albert', lang: 'en-US', default: false },
+      { name: 'Bad News', lang: 'en-US', default: false },
+      { name: 'Samantha', lang: 'en-US', default: false },
+    ];
+    vi.stubGlobal('SpeechSynthesisUtterance', class { lang = ''; voice: unknown = null; constructor(public text: string) {} });
+    vi.stubGlobal('speechSynthesis', { getVoices: () => mac, cancel: () => {}, speak: (u: { voice: unknown }) => spoken.push(u) });
+    const { result } = renderHook(() => useSpeak());
+    result.current.speak({ en: 'hello' }, 'en');
+    expect((spoken[0]!.voice as { name: string }).name).toBe('Samantha');
+  });
+});
+
+describe('pickEnglishVoice', () => {
+  const v = (name: string, lang = 'en-US', isDefault = false) => ({ name, lang, default: isDefault }) as SpeechSynthesisVoice;
+
+  it('prefers the standard voices by name', () => {
+    expect(pickEnglishVoice([v('Albert'), v('Google US English')])?.name).toBe('Google US English');
+    expect(pickEnglishVoice([v('Zarvox'), v('Microsoft Zira - English (United States)')])?.name).toContain('Zira');
+  });
+
+  it('never picks a macOS novelty voice', () => {
+    const novelty = ['Albert', 'Bad News', 'Bahh', 'Bells', 'Boing', 'Bubbles', 'Cellos', 'Good News', 'Jester', 'Organ', 'Superstar', 'Trinoids', 'Whisper', 'Wobble', 'Zarvox'];
+    expect(pickEnglishVoice(novelty.map((n) => v(n)))).toBeUndefined();
+    expect(pickEnglishVoice([...novelty.map((n) => v(n)), v('Fred')])?.name).toBe('Fred');
+  });
+
+  it('falls back to the device default English voice, then any English one', () => {
+    expect(pickEnglishVoice([v('Albert'), v('Some Voice', 'en-US', true)])?.name).toBe('Some Voice');
+    expect(pickEnglishVoice([v('Thai', 'th-TH', true), v('Other', 'en-AU')])?.name).toBe('Other');
+    expect(pickEnglishVoice([])).toBeUndefined();
   });
 });
