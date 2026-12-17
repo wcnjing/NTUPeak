@@ -4,7 +4,7 @@ import { ConsoleLayout } from './ConsoleLayout.tsx';
 import { RequireStaff } from './RequireStaff.tsx';
 import { Login } from './pages/Login.tsx';
 import { Applications } from './pages/Applications.tsx';
-import { Queue } from './pages/Queue.tsx';
+import { ReviewWorkspace } from './pages/ReviewWorkspace.tsx';
 import { Detail } from './pages/Detail.tsx';
 import { Diagnostics } from './pages/Diagnostics.tsx';
 import { Rules } from './pages/Rules.tsx';
@@ -21,7 +21,8 @@ export function ConsoleRoutes() {
         <Route path="login" element={<Login />} />
         <Route element={<RequireStaff><ConsoleLayout /></RequireStaff>}>
           <Route index element={<Navigate to="/console/queue" replace />} />
-          <Route path="queue" element={<Queue />} />
+          <Route path="queue" element={<ReviewWorkspace />} />
+          <Route path="queue/:id" element={<ReviewWorkspace />} />
           <Route path="applications" element={<Applications />} />
           <Route path="applications/:id" element={<Detail />} />
           <Route path="diagnostics" element={<Diagnostics />} />

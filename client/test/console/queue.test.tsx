@@ -23,14 +23,13 @@ function renderConsole(path: string, api: ConsoleApi) {
 }
 
 describe('review queue', () => {
-  it('queue rows show rule chips', async () => {
+  it('queue list shows each application with its rule chips', async () => {
     renderConsole('/console/queue', createMockConsoleApi());
-    expect(await screen.findByText('ACC-1001')).toBeTruthy();
-    expect(screen.getByText('•••••4567')).toBeTruthy();
-    const table = within(screen.getByRole('table'));
-    expect(table.getByText('Possible watchlist match')).toBeTruthy();
-    expect(table.getByText('Low reading confidence')).toBeTruthy();
-    expect(table.getByText('Selfie only partly matches')).toBeTruthy();
+    const rail = within(within(await screen.findByRole('complementary')).getByRole('list'));
+    expect(await rail.findByText('ACC-1001')).toBeTruthy();
+    expect(rail.getByText('Possible watchlist match')).toBeTruthy();
+    expect(rail.getByText('Low reading confidence')).toBeTruthy();
+    expect(rail.getByText('Selfie only partly matches')).toBeTruthy();
   });
 
   it('filter by rule calls api with rule', async () => {
@@ -47,11 +46,11 @@ describe('review queue', () => {
     expect(screen.queryByRole('table')).toBeNull();
   });
 
-  it('row click opens detail', async () => {
+  it('Open full page goes to the full application page', async () => {
     renderConsole('/console/queue', createMockConsoleApi());
-    fireEvent.click(await screen.findByText('ACC-1002'));
+    fireEvent.click(await screen.findByRole('link', { name: 'Open full page' }));
     expect(await screen.findByText('Application')).toBeTruthy();
-    expect(screen.queryByText('ACC-1002')).toBeNull();
+    expect(screen.queryByRole('complementary')).toBeNull();
   });
 
   it('error shows retry that reloads', async () => {
