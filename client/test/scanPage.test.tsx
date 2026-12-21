@@ -267,6 +267,24 @@ describe('ScanPage', () => {
     expect(api.reports.at(-1)).toMatchObject({ action: 'SUCCESS', captureMode: 'UPLOAD' });
   });
 
+  it('demo "skip to upload" acts as 2 failed tries: offers "Choose a photo" and upload works', async () => {
+    setQuality(GLARE);
+    const api = apiWith();
+    const { container } = renderScan(api);
+    await settle();
+    expect(container.querySelector('input[type=file]')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Demo: skip to upload' }));
+    await settle();
+    expect(screen.queryByRole('button', { name: 'Demo: skip to upload' })).toBeNull();
+    const input = container.querySelector('input[type=file]');
+    expect(input).not.toBeNull();
+    const file = new File(['specimen'], 'front.png', { type: 'image/png' });
+    fireEvent.change(input!, { target: { files: [file] } });
+    await settle();
+    expect(vi.mocked(api.scan).mock.calls[0][1]).toBe(file);
+    expect(api.reports.at(-1)).toMatchObject({ action: 'SUCCESS', captureMode: 'UPLOAD' });
+  });
+
   it('the time-out sheet offers "Need help?" only after 2 failed tries', async () => {
     setQuality(GLARE);
     renderScan(apiWith());

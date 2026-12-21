@@ -173,6 +173,8 @@ span.bi .en, p.bi .en { font-size: .8em; }
 .cam-bottom { position: relative; z-index: 3; display: flex; flex-direction: column; gap: 6px; padding: 8px 16px calc(16px + env(safe-area-inset-bottom)); }
 .cam-bottom .btn-outline { background: rgba(255, 255, 255, .12); color: #fff; border-color: rgba(255, 255, 255, .35); }
 .cam-bottom .btn-plain { color: #fff; }
+/* Presenter-only shortcut on the scan screen: small and quiet so it reads as a demo control, not a customer step. */
+.demo-skip { align-self: center; background: none; border: 1px dashed rgba(255, 255, 255, .4); border-radius: 999px; color: rgba(255, 255, 255, .75); font: 500 12px/1 var(--sf); padding: 8px 14px; cursor: pointer; }
 .cam-bottom .err { color: #fca5a5; }
 .cam-bottom .err { margin: 0 0 10px; }
 .cam-bottom label.btn { position: relative; }

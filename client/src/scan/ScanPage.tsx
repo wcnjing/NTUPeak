@@ -47,6 +47,8 @@ export function ScanPage({ side, onResult, lastResponse = null }: {
   const [response, setResponse] = useState<ScanResponse | null>(lastResponse);
   const [upload, setUpload] = useState<Upload>('idle');
   const [helpOpen, setHelpOpen] = useState(false);
+  /** Presenter shortcut: counts as UPLOAD_AFTER_FAILS failed tries, so the upload route can be shown without failing twice. */
+  const [demoSkipped, setDemoSkipped] = useState(false);
   const pending = useRef<{ image: Blob; quality: QualityMetrics } | null>(null);
   const inFlight = useRef(false); // from capture/upload start until the request settles
 
@@ -143,7 +145,7 @@ export function ScanPage({ side, onResult, lastResponse = null }: {
   useVoiceOffer(!voiceOn && !!scan.timedOut);
 
   const attemptN = response ? response.attemptNo + 1 : 1;
-  const failedTries = scan.timeouts + (response?.attemptNo ?? 0);
+  const failedTries = Math.max(scan.timeouts + (response?.attemptNo ?? 0), demoSkipped ? UPLOAD_AFTER_FAILS : 0);
   const uploadAvailable = noCamera || failedTries >= UPLOAD_AFTER_FAILS;
   const helpAvailable = failedTries >= UPLOAD_AFTER_FAILS;
   const filePicker = (className: string) => (
@@ -167,6 +169,9 @@ export function ScanPage({ side, onResult, lastResponse = null }: {
           <Button variant="outline" onClick={takeManual} icon={<IconCamera />}><BiLabel k="scan.manual" /></Button>
         )}
         {uploadAvailable && filePicker(scan.manualAvailable && !noCamera ? 'btn btn-plain' : 'btn')}
+        {!uploadAvailable && (
+          <button type="button" className="demo-skip" onClick={() => setDemoSkipped(true)}>Demo: skip to upload</button>
+        )}
       </>
     );
   }
