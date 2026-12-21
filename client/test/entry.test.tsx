@@ -242,12 +242,12 @@ describe('entry screens', () => {
     expect(loadSession()).toBeNull();
   });
 
-  it('language toggle switches the title between bilingual and English only', () => {
+  it('language toggle switches the title between Khmer only and English only', () => {
     renderApply('/apply/welcome');
     const toggle = screen.getByRole('button', { name: t('lang.toggle') });
     expect(screen.getByRole('heading').textContent).toBe(t('welcome.title'));
     fireEvent.click(toggle);
-    expect(screen.getByRole('heading').textContent).toContain('បើកគណនី');
+    expect(screen.getByRole('heading').textContent).toBe('បើកគណនី');
     fireEvent.click(toggle);
     expect(screen.getByRole('heading').textContent).toBe(t('welcome.title'));
   });

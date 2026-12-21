@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
-import { km } from '../i18n/km.ts';
 import { useLang } from '../i18n/lang.ts';
-import { t, type MessageKey } from '../i18n/t.ts';
+import { t, tKm, type MessageKey } from '../i18n/t.ts';
 
 /** 56 px pill button (plain = text-only secondary, outline = white with a line, success = green). While `pending` it is disabled and reads "Sending…". */
 export function Button({ children, onClick, disabled, pending, variant = 'filled', icon }: {
@@ -18,10 +17,8 @@ export function Button({ children, onClick, disabled, pending, variant = 'filled
   );
 }
 
-/** Button label from a copy key: "ខ្មែរ · English" when Khmer is on and a Khmer entry exists, as on the Figma buttons. */
+/** Button label from a copy key, in the chosen language. */
 export function BiLabel({ k }: { k: MessageKey }) {
   const [lang] = useLang();
-  const khmer = lang === 'km' ? km[k] : undefined;
-  if (!khmer) return <>{t(k)}</>;
-  return <><span className="kmx" lang="km">{khmer}</span><span className="sep" aria-hidden="true">·</span><span>{t(k)}</span></>;
+  return lang === 'km' && tKm(k) !== undefined ? <span lang="km">{t(k)}</span> : <>{t(k)}</>;
 }

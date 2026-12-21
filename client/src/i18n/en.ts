@@ -19,7 +19,7 @@ export const en = {
   'voice.phone.code': 'Type the 6-digit code from your text message.',
   'voice.phone.wrong': 'That code did not work. Check your text message and try again.',
   'lang.choose': 'Language',
-  'lang.toggle': 'Show Khmer and English',
+  'lang.toggle': 'Khmer',
   'welcome.title': 'Open an account',
   'welcome.step1': 'Your phone',
   'welcome.step2': 'ID card',

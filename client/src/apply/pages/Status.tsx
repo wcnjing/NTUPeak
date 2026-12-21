@@ -2,8 +2,7 @@ import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router';
 import type { AppStatus } from '@ntupeak/shared';
 import { loadSession } from '../../api/session.ts';
-import { km } from '../../i18n/km.ts';
-import { t, type MessageKey } from '../../i18n/t.ts';
+import { t, tEn, tKm, type MessageKey } from '../../i18n/t.ts';
 import { Bi } from '../../ui/Bi.tsx';
 import { BiLabel, Button } from '../../ui/Button.tsx';
 import { IconCheck, IconClock, IconClose, IconHelp, IconMessage, IconRefresh } from '../../ui/icons.tsx';
@@ -97,7 +96,7 @@ export function Status() {
 
   return (
     <div className="screen">
-      <TopBar progress={4} readAloud={{ km: km[view.title], en: t(view.title) }} />
+      <TopBar progress={4} readAloud={{ km: tKm(view.title), en: tEn(view.title) }} />
       <main className="content status" data-tone={view.tone}>
         <div className={`badge big ${view.tone}`} aria-hidden="true"><Icon /></div>
         <Bi k={view.title} as="h1" className="lt" />

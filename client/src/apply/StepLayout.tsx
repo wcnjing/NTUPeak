@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import { useNavigate } from 'react-router';
-import { km } from '../i18n/km.ts';
-import { t, type MessageKey } from '../i18n/t.ts';
+import { t, tEn, tKm, type MessageKey } from '../i18n/t.ts';
 import { Bi } from '../ui/Bi.tsx';
 import { Button } from '../ui/Button.tsx';
 import { TopBar } from '../ui/TopBar.tsx';
@@ -47,7 +46,7 @@ export function StepLayout({ step, badge, title, subtitle, primary, secondary, r
     <div className="screen">
       <TopBar
         progress={progressOf(step).n} onBack={back ? () => navigate(-1) : undefined}
-        readAloud={{ km: km[title], en: t(title) }} voice={guided ? { on: voiceOn, onToggle: toggleVoice } : undefined}
+        readAloud={{ km: tKm(title), en: tEn(title) }} voice={guided ? { on: voiceOn, onToggle: toggleVoice } : undefined}
       />
       <main className="content">
         {badge && <div className="badge" aria-hidden="true">{badge}</div>}

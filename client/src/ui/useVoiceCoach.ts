@@ -1,7 +1,6 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react';
-import { km } from '../i18n/km.ts';
 import { useLang } from '../i18n/lang.ts';
-import { t } from '../i18n/t.ts';
+import { tEn, tKm } from '../i18n/t.ts';
 import { createVoiceCoach } from '../scan/voiceCoach.ts';
 import { useSpeak } from './useSpeak.ts';
 
@@ -41,7 +40,7 @@ export function useVoiceOffer(active: boolean): void {
   useEffect(() => {
     if (!active) return;
     try { if (sessionStorage.getItem(OFFERED)) return; sessionStorage.setItem(OFFERED, '1'); } catch { return; }
-    speak({ en: t('voice.offer'), km: km['voice.offer'] }, lang);
+    speak({ en: tEn('voice.offer'), km: tKm('voice.offer') }, lang);
     // only the moment it becomes active matters
   }, [active]);
 }

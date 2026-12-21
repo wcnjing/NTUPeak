@@ -2,39 +2,47 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, render, renderHook } from '@testing-library/react';
 import { km } from '../src/i18n/km.ts';
 import { getLang, setLang } from '../src/i18n/lang.ts';
-import { t } from '../src/i18n/t.ts';
+import { en } from '../src/i18n/en.ts';
+import { t, tEn } from '../src/i18n/t.ts';
 import { Bi } from '../src/ui/Bi.tsx';
 import { pickEnglishVoice, useSpeak } from '../src/ui/useSpeak.ts';
 
 afterEach(() => { cleanup(); sessionStorage.clear(); vi.unstubAllGlobals(); });
 
 describe('bilingual copy', () => {
-  it('defaults to Khmer above English with nothing saved', () => {
+  it('defaults to Khmer with nothing saved', () => {
     sessionStorage.clear();
     expect(getLang()).toBe('km');
   });
 
-  it('Bi shows Khmer above English when lang is km', () => {
+  it('Bi shows Khmer only when lang is km, marked lang="km"', () => {
     act(() => setLang('km'));
     const { container } = render(<Bi k="welcome.title" />);
-    const text = container.textContent ?? '';
-    expect(text).toContain(km['welcome.title']!);
-    expect(text).toContain(t('welcome.title'));
-    expect(text.indexOf(km['welcome.title']!)).toBeLessThan(text.indexOf(t('welcome.title')));
+    expect(container.textContent).toBe(km['welcome.title']);
+    expect(container.firstElementChild?.getAttribute('lang')).toBe('km');
   });
 
   it('Bi shows English only after setLang("en")', () => {
     act(() => setLang('en'));
     const { container } = render(<Bi k="welcome.title" />);
-    expect(container.textContent).toBe(t('welcome.title'));
+    expect(container.textContent).toBe(en['welcome.title']);
+    expect(container.firstElementChild?.getAttribute('lang')).toBeNull();
   });
 
-  it('Bi with no Khmer entry shows English once and no empty .km', () => {
+  it('t() follows the language and fills placeholders in Khmer; tEn() stays English', () => {
     act(() => setLang('km'));
-    expect(km['error.generic']).toBeUndefined();
-    const { container } = render(<Bi k="error.generic" />);
-    expect(container.textContent).toBe(t('error.generic'));
-    expect(container.querySelector('.km')).toBeNull();
+    expect(t('scan.attempt', { n: 2 })).toBe(km['scan.attempt']!.replace('{n}', '2'));
+    expect(tEn('scan.attempt', { n: 2 })).toBe('Attempt 2 of 3');
+    act(() => setLang('en'));
+    expect(t('scan.attempt', { n: 2 })).toBe('Attempt 2 of 3');
+  });
+
+  it('every customer string has Khmer (except the +855 prefix), with the same placeholders', () => {
+    const keys = Object.keys(en) as (keyof typeof en)[];
+    const missing = keys.filter((k) => k !== 'phone.prefix' && !km[k]);
+    expect(missing).toEqual([]);
+    const slots = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join();
+    for (const k of keys) if (km[k]) expect(slots(km[k]!), k).toBe(slots(en[k]));
   });
 });
 

@@ -2,13 +2,12 @@ import { useCallback, useEffect, useRef, useState, type ChangeEvent } from 'reac
 import { useNavigate } from 'react-router';
 import type { QualityMetrics, ScanResponse, Side } from '@ntupeak/shared';
 import { useApi } from '../apply/ApiContext.tsx';
-import { t } from '../i18n/t.ts';
+import { t, tEn, tKm } from '../i18n/t.ts';
 import { TopBar } from '../ui/TopBar.tsx';
 import { BiLabel, Button } from '../ui/Button.tsx';
 import { IconCamera } from '../ui/icons.tsx';
 import { IconTile } from '../ui/IconTile.tsx';
 import { InlineError } from '../ui/InlineError.tsx';
-import { km } from '../i18n/km.ts';
 import { setVoice, useVoiceCoach, useVoiceOffer, useVoiceSetting, type VoiceLine } from '../ui/useVoiceCoach.ts';
 import { CoachPill, pillKey } from './CoachPill.tsx';
 import { GUIDE_RATIO, guideInFrame, type GuideLayout } from './guide.ts';
@@ -134,11 +133,11 @@ export function ScanPage({ side, onResult, lastResponse = null }: {
   if (scan.timedOut) {
     const r = scan.timedOut.reason;
     voiceLine = r
-      ? { id: `timeout.${r}`, en: `${t(`timeout.title.${r}`)}. ${t(`timeout.${r}`)}` }
-      : { id: 'timeout.legacy', en: t('timeout.legacy') };
+      ? { id: `timeout.${r}`, en: `${tEn(`timeout.title.${r}`)}. ${tEn(`timeout.${r}`)}`, km: tKm(`timeout.${r}`) }
+      : { id: 'timeout.legacy', en: tEn('timeout.legacy'), km: tKm('timeout.legacy') };
   } else if (camera.state === 'ready' && upload === 'idle') {
     const k = pillKey(scan.view.visual, scan.view.coachKey);
-    voiceLine = { id: k, en: t(k), km: km[k] };
+    voiceLine = { id: k, en: tEn(k), km: tKm(k) };
   }
   useVoiceCoach(voiceLine, voiceOn);
   useVoiceOffer(!voiceOn && !!scan.timedOut);

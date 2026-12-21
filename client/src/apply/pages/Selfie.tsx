@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { useNavigate } from 'react-router';
-import { t } from '../../i18n/t.ts';
+import { t, tEn, tKm } from '../../i18n/t.ts';
 import { useSelfieTooDark } from '../../scan/useSelfieLight.ts';
 import { useCamera } from '../../scan/useCamera.ts';
-import { km } from '../../i18n/km.ts';
 import { Bi } from '../../ui/Bi.tsx';
 import { TopBar } from '../../ui/TopBar.tsx';
 import { Button } from '../../ui/Button.tsx';
@@ -87,7 +86,7 @@ export function Selfie() {
       )}
       {/* The live view stays mounted (hidden) during the preview: useCamera attaches its stream to this one <video> only once. */}
       <div className="selfie-live" hidden={!!shot}>
-      <TopBar dark={!flash} progress={3} onBack={() => navigate(-1)} readAloud={{ km: km['selfie.title'], en: t('selfie.title') }}
+      <TopBar dark={!flash} progress={3} onBack={() => navigate(-1)} readAloud={{ km: tKm('selfie.title'), en: tEn('selfie.title') }}
         voice={camera.state === 'denied' || camera.state === 'unavailable' ? undefined : { on: voiceOn, onToggle: toggleVoice }} />
       <Bi k="selfie.title" as="h1" className="selfie-title" />
       {noCamera ? (

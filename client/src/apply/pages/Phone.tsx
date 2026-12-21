@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { ApiError } from '../../api/client.ts';
 import { saveSession } from '../../api/session.ts';
-import { t } from '../../i18n/t.ts';
+import { t, tEn, tKm } from '../../i18n/t.ts';
 import { GroupedList } from '../../ui/GroupedList.tsx';
 import { IconCheck, IconPhone } from '../../ui/icons.tsx';
 import { InlineError } from '../../ui/InlineError.tsx';
@@ -91,7 +91,7 @@ export function Phone() {
 
   // Voice guide line for this step: what to type now, or why the code failed.
   const voiceKey = !sent ? 'voice.phone.number' : wrongCode ? 'voice.phone.wrong' : 'voice.phone.code';
-  const voice = { id: voiceKey, en: t(voiceKey) };
+  const voice = { id: voiceKey, en: tEn(voiceKey), km: tKm(voiceKey) };
 
   return (
     <StepLayout step="phone" voice={voice} badge={<IconPhone />} title="phone.title" subtitle={sent ? undefined : t('phone.subtitle')} primary={primary}>
