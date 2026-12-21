@@ -5,8 +5,7 @@
 //                The LSTM engine misreads the bold Courier '<' filler as 'K'/'L';
 //                the legacy classifier reads it reliably.
 //   - 'khm+eng'  LSTM engine for the visual inspection zone (labelled fields).
-// Language data is downloaded on first use and cached under node_modules/.cache (or OCR_CACHE_DIR;
-// on Vercel, /tmp, the only writable folder).
+// Language data is downloaded on first use and cached under node_modules/.cache (or OCR_CACHE_DIR).
 import { mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { createWorker, OEM, PSM, type Worker, type Page, type Line } from 'tesseract.js';
@@ -16,7 +15,6 @@ import type { DocumentType, FieldMap, FieldName, ReadField, Side } from '@ntupea
 type WorkerKey = 'eng' | 'khm+eng';
 
 const CACHE_ROOT = process.env.OCR_CACHE_DIR ? process.env.OCR_CACHE_DIR.replace(/\/?$/, '/')
-  : process.env.VERCEL ? '/tmp/ntupeak-tesseract/'
   : fileURLToPath(new URL('../../../node_modules/.cache/ntupeak-tesseract/', import.meta.url));
 const MRZ_WHITELIST = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789<';
 const MRZ_CROP = 0.35; // MRZ lives in the bottom 35% of the image

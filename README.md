@@ -29,18 +29,20 @@ npx cloudflared tunnel --url http://localhost:3001   # in a second terminal; ope
 
 The demo routes (`/api/demo/*`: forced scanner faults, face-match band, watchlist edits, **reset all data**) and the console staff picker are unauthenticated, and the demo routes are on by default. Anyone with the tunnel URL can use them. To turn the demo routes off, start the server with `DEMO=off` (`DEMO=off npm start`); the /demo panel then reports that demo controls are disabled. Only tunnel mock data, and stop the tunnel when you are done.
 
-## Deploying to Vercel
+## Deploying (Render + Vercel)
 
-`vercel.json` runs `npm run build:vercel`, which builds the client and then `scripts/build-vercel.mjs`. That script writes Vercel's ready-to-deploy output (`.vercel/output`): the React app as static files, and the Express API (`server/src/vercel.ts`) as one Node 24 function serving `/api/*`.
+The server runs on **Render** as one always-on Node process (API + built client, one SQLite file). **Vercel** serves the pages and forwards `/api/*` to Render, so the Vercel link keeps working. The API can't run on Vercel itself: Vercel starts several server copies, each with its own database, so an application made on one copy was "not found" on the next and the app jumped back to Welcome.
 
-1. On vercel.com: **Add New → Project**, import this GitHub repo, keep the root directory as the repo root. Leave the framework as "Other"; `vercel.json` sets the commands.
-2. Deploy. The app is at `/apply/welcome`, the console at `/console`, the demo panel at `/demo`.
+1. **Render:** on render.com, **New → Blueprint**, connect this GitHub repo. `render.yaml` creates the `ntupeak-api` web service (free plan, Singapore, `npm ci && npm run build`, then `npm start`). Note the address it gets, e.g. `https://ntupeak-api.onrender.com`; that alone is a complete working copy of the app.
+2. **Vercel:** `vercel.json` runs `npm run build:vercel`, which builds the client and writes `.vercel/output` (static pages + a route sending `/api/*` to Render). If Render gave a different address, set `API_ORIGIN` to it in the Vercel project's environment variables and redeploy. New project: **Add New → Project**, import the repo, framework "Other".
+3. The app is at `/apply/welcome`, the console at `/console`, the demo panel at `/demo`.
 
-Limits, because Vercel functions have no lasting disk:
+Limits of the free Render plan:
 
-- **Data is temporary.** The SQLite database lives in the function's `/tmp`. It resets when Vercel recycles the instance, and two instances don't share it, so an application may not show up in the console. Fine for a demo; reseed with `API=https://<your-app>.vercel.app node scripts/seed-review-demos.mjs`. For data that lasts, host the server somewhere with a disk (e.g. Render or Railway with `npm run build && npm start`).
-- **The first ID scan after a cold start is slow** (up to about a minute) while the OCR language files download into `/tmp`.
-- **It is public.** The demo routes and staff picker have no login (see above). Only use mock data; set `DEMO=off` in the Vercel project's environment variables to turn off the demo routes.
+- **It sleeps after about 15 minutes idle.** The next request wakes it in about 30 seconds (during that, pages load but the first step waits). Open the link a minute before presenting.
+- **Data is temporary.** The disk is wiped on each deploy or restart. Reseed with `API=https://ntupeak-api.onrender.com node scripts/seed-review-demos.mjs`.
+- **The first ID scan after a restart is slow** (up to about a minute) while the OCR language files download.
+- **It is public.** The demo routes and staff picker have no login (see above). Only use mock data; set `DEMO=off` in the Render service's environment to turn off the demo routes.
 
 ## Demo credentials
 

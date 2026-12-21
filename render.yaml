@@ -1,0 +1,15 @@
+# Render blueprint: the whole app (API + built client) as ONE always-on Node server, so every request
+# sees the same SQLite database. Vercel (vercel.json) serves the pages and forwards /api/* here.
+# Free plan: sleeps after ~15 min idle (first request then takes ~30 s) and the disk is wiped on each
+# restart or deploy, so applications made on it are demo data only.
+services:
+  - type: web
+    name: ntupeak-api
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
