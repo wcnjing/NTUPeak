@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mockup: "stuck" spotlight on the About you screen</title>
+<style>
+  :root { --blue:#3a57b0; --blue-s:#eef2ff; --ink:#14213d; --mute:#6b7280; --line:#e5e7eb; --soft:#f4f5f8; --green:#16a34a;
+    --sf:-apple-system, system-ui, 'SF Pro Text', 'Noto Sans Khmer', 'Helvetica Neue', Arial, sans-serif; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:var(--sf); background:#dfe3ea; color:var(--ink); display:flex; gap:28px; justify-content:center; align-items:flex-start; padding:24px; min-height:100vh; }
+
+  /* phone */
+  .phone { width:390px; height:780px; background:#fff; border-radius:44px; border:10px solid #111; position:relative; overflow:hidden; box-shadow:0 20px 50px #0003; display:flex; flex-direction:column; }
+  .top { display:flex; align-items:center; gap:10px; padding:14px 16px 6px; }
+  .dots { display:flex; gap:6px; flex:1; }
+  .dots i { width:22px; height:5px; border-radius:3px; background:var(--line); }
+  .dots i.on { background:var(--blue); }
+  .pill { border:1px solid var(--line); border-radius:16px; padding:4px 10px; font-size:13px; background:#fff; }
+  .spk { width:34px; height:34px; border-radius:50%; border:1px solid var(--line); display:grid; place-items:center; background:#fff; }
+  .scroll { flex:1; overflow:auto; padding-bottom:20px; }
+  h1 { font-size:26px; margin:8px 16px 14px; line-height:1.2; }
+  h1 .km, h2 .km { display:block; font-size:.8em; color:var(--mute); font-weight:600; }
+  h2 { font-size:17px; margin:18px 16px 8px; }
+  .fld { margin:0 16px; background:var(--soft); border-radius:16px; padding:12px 14px; display:flex; gap:12px; align-items:center; }
+  .fld > .ic { width:40px; height:40px; border-radius:12px; background:var(--blue-s); display:grid; place-items:center; color:var(--blue); }
+  .fld .cap { font-size:12px; color:var(--mute); }
+  .fld select { font:inherit; font-size:16px; border:0; background:none; padding:2px 0; width:100%; color:var(--ink); }
+  .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:0 16px; }
+  .choice { min-height:84px; border:2px solid var(--line); border-radius:16px; background:#fff; font:inherit; font-size:13px; font-weight:600; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; cursor:pointer; color:var(--ink); }
+  .ic { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .choice .ic { width:26px; height:26px; color:var(--blue); }
+  .spk .ic { width:18px; height:18px; color:var(--ink); }
+  .fld .ic .ic, .fld .ic > .ic { color:var(--blue); }
+  .send .ic { width:20px; height:20px; }
+  .choice[aria-checked=true] { border-color:var(--blue); background:var(--blue-s); }
+  .foot { padding:12px 16px 22px; border-top:1px solid var(--line); background:#fff; }
+  .send { width:100%; border:0; border-radius:16px; padding:16px; font:inherit; font-size:18px; font-weight:700; background:var(--blue); color:#fff; display:flex; justify-content:center; align-items:center; gap:8px; }
+  .send:disabled { background:#c7cee0; }
+
+  /* spotlight */
+  .dim { position:absolute; background:rgba(10,18,40,.62); z-index:20; opacity:0; transition:opacity .35s; }
+  .on .dim { opacity:1; }
+  .ring { position:absolute; z-index:21; border-radius:18px; pointer-events:none; box-shadow:0 0 0 3px #fff, 0 0 0 7px rgba(255,255,255,.35); animation:pulse 1.4s ease-in-out infinite; opacity:0; transition:opacity .35s; }
+  .on .ring { opacity:1; }
+  @keyframes pulse { 50% { box-shadow:0 0 0 3px #fff, 0 0 0 14px rgba(255,255,255,0); } }
+  .bubble { position:absolute; z-index:22; left:16px; right:16px; background:#fff; border-radius:18px; padding:12px 14px; display:flex; gap:12px; align-items:center; box-shadow:0 8px 24px #0004; pointer-events:none; opacity:0; transition:opacity .35s; }
+  .on .bubble { opacity:1; }
+  .bubble .bi { width:44px; height:44px; flex:none; border-radius:12px; background:var(--blue-s); color:var(--blue); display:grid; place-items:center; }
+  .bubble .bi .ic { width:26px; height:26px; }
+  .bubble .snd .ic { width:20px; height:20px; }
+  .bubble .km { font-size:18px; font-weight:700; }
+  .bubble .en { font-size:14px; color:var(--mute); }
+  .bubble .snd { margin-left:auto; font-size:18px; color:var(--blue); }
+
+  /* side panel */
+  .side { width:330px; background:#fff; border-radius:16px; padding:16px 18px; font-size:14px; line-height:1.45; box-shadow:0 6px 20px #0001; }
+  .side h3 { margin:0 0 6px; font-size:16px; }
+  .side p { margin:6px 0; color:#374151; }
+  .side .row { display:flex; gap:8px; align-items:center; margin:10px 0; flex-wrap:wrap; }
+  .side button { font:inherit; font-size:13px; border:1px solid var(--line); border-radius:8px; padding:6px 10px; background:var(--soft); cursor:pointer; }
+  .side button.primary { background:var(--blue); color:#fff; border-color:var(--blue); }
+  .side select { font:inherit; font-size:13px; }
+  .timer { font-variant-numeric:tabular-nums; font-weight:700; }
+  .log { background:#0f172a; color:#cbd5e1; border-radius:10px; padding:8px 10px; font:12px ui-monospace, monospace; min-height:70px; max-height:150px; overflow:auto; white-space:pre-wrap; }
+  .side ol { padding-left:18px; margin:6px 0; }
+</style>
+</head>
+<body>
+
+<div class="phone" id="phone">
+  <div class="top">
+    <div class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
+    <span class="pill">ខ្មែរ</span><span class="spk"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg></span>
+  </div>
+  <div class="scroll" id="scroll">
+    <h1><span class="km">អំពីអ្នក</span>About you</h1>
+    <label class="fld" id="t-province">
+      <span class="ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg></span>
+      <span style="flex:1"><span class="cap">ខេត្ត · Province</span>
+        <select id="province"><option value="" selected disabled>Choose your province</option><option>Phnom Penh</option><option>Siem Reap</option><option>Battambang</option><option>Kampong Cham</option><option>Kampot</option></select>
+      </span>
+    </label>
+    <h2><span class="km">ការងារ</span>Work</h2>
+    <div class="grid" id="t-work" role="radiogroup" aria-label="Work">
+      <button class="choice" role="radio" aria-checked="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 4.5 5v13c2.5-.5 5.5 0 7.5 1.5 2-1.5 5-2 7.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5v13"/></svg>Student</button>
+      <button class="choice" role="radio" aria-checked="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="7.5" width="17" height="12" rx="2.5"/><path d="M9 7.5V6a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 6v1.5M3.5 13h17"/></svg>Employee</button>
+      <button class="choice" role="radio" aria-checked="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.5-5.5 7-5.5s6.2 1.9 7 5.5"/></svg>Self-employed</button>
+      <button class="choice" role="radio" aria-checked="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5l1.5-5h13l1.5 5M4 9.5c0 1.4 1.1 2.5 2.5 2.5S9 10.9 9 9.5c0 1.4 1.1 2.5 3 2.5s3-1.1 3-2.5c0 1.4 1.1 2.5 2.5 2.5S20 10.9 20 9.5M5.5 12v7.5h13V12M10 19.5v-4h4v4"/></svg>Business owner</button>
+      <button class="choice" role="radio" aria-checked="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-8 5-13 14-14 0 9-5 14-13 14M5 19l7-7"/></svg>Farmer</button>
+      <button class="choice" role="radio" aria-checked="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.5-5.5 7-5.5s6.2 1.9 7 5.5"/></svg>Not working</button>
+      <button class="choice" role="radio" aria-checked="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18" cy="12" r="1.2"/></svg>Other</button>
+    </div>
+    <h2><span class="km">ប្រើសម្រាប់</span>Use for</h2>
+    <div class="grid" id="t-use" role="radiogroup" aria-label="Use for">
+      <button class="choice" role="radio" aria-checked="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="7" rx="7" ry="3"/><path d="M5 7v5c0 1.7 3.1 3 7 3s7-1.3 7-3V7M5 12v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/></svg>Savings</button>
+      <button class="choice" role="radio" aria-checked="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3M4 7.5V17a2 2 0 0 0 2 2h12.5a1.5 1.5 0 0 0 1.5-1.5v-8A1.5 1.5 0 0 0 18.5 8H6.5A2.5 2.5 0 0 1 4 7.5zM16 13.5h.5"/></svg>Salary</button>
+      <button class="choice" role="radio" aria-checked="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3M4 7.5V17a2 2 0 0 0 2 2h12.5a1.5 1.5 0 0 0 1.5-1.5v-8A1.5 1.5 0 0 0 18.5 8H6.5A2.5 2.5 0 0 1 4 7.5zM16 13.5h.5"/></svg>Payments</button>
+      <button class="choice" role="radio" aria-checked="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5l1.5-5h13l1.5 5M4 9.5c0 1.4 1.1 2.5 2.5 2.5S9 10.9 9 9.5c0 1.4 1.1 2.5 3 2.5s3-1.1 3-2.5c0 1.4 1.1 2.5 2.5 2.5S20 10.9 20 9.5M5.5 12v7.5h13V12M10 19.5v-4h4v4"/></svg>Business</button>
+      <button class="choice" role="radio" aria-checked="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h14l-3-3M20 16H6l3 3"/></svg>Sending money</button>
+    </div>
+  </div>
+  <div class="foot"><button class="send" id="t-send" disabled>Send <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-8-6 16-2.5-6.5z"/><path d="M11.5 13.5L20 4"/></svg></button></div>
+
+  <div class="dim" id="d1"></div><div class="dim" id="d2"></div><div class="dim" id="d3"></div><div class="dim" id="d4"></div>
+  <div class="ring" id="ring"></div>
+  <div class="bubble" id="bubble"><span class="bi" id="b-ic"></span><span><div class="km" id="b-km"></div><div class="en" id="b-en"></div></span><span class="snd"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg></span></div>
+</div>
+
+<div class="side">
+  <h3>Mockup: help when someone is stuck</h3>
+  <p>If the customer doesn't tap or type for a while, the screen dims, the next thing to do lights up, and the voice says what to do.</p>
+  <div class="row">Wait before showing:
+    <select id="wait"><option value="5">5 s (demo)</option><option value="10">10 s</option><option value="15" selected>15 s</option></select>
+  </div>
+  <div class="row">Shows in <span class="timer" id="timer">15</span> s &nbsp;
+    <button class="primary" id="now">Show it now</button><button id="reset">Start over</button>
+  </div>
+  <div class="row"><label><input type="checkbox" id="voice" checked> Voice</label></div>
+  <p><b>How it behaves</b></p>
+  <ol>
+    <li>Any tap, typing or scrolling restarts the wait.</li>
+    <li>It points at the <i>next empty thing</i>: province → work → use for → Send.</li>
+    <li>Tapping the lit-up area works as normal. Tapping the dark part just closes the help.</li>
+    <li>Each step shows the help at most once.</li>
+    <li>Every time it shows, it's recorded so the bank can see where people get stuck.</li>
+  </ol>
+  <p><b>Recorded (would go to Scan diagnostics):</b></p>
+  <div class="log" id="log"></div>
+</div>
+
+<script>
+const ICONS = {pin:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>',brief:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="7.5" width="17" height="12" rx="2.5"/><path d="M9 7.5V6a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 6v1.5M3.5 13h17"/></svg>',coins:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="7" rx="7" ry="3"/><path d="M5 7v5c0 1.7 3.1 3 7 3s7-1.3 7-3V7M5 12v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/></svg>',send:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-8-6 16-2.5-6.5z"/><path d="M11.5 13.5L20 4"/></svg>'};
+const STEPS = [
+  { id:'province', target:'t-province', done:()=>!!document.getElementById('province').value, icon:'pin', km:'ខេត្ត', en:'Tap here and choose your province', say:'Choose your province.' },
+  { id:'work', target:'t-work', done:()=>!!document.querySelector('#t-work [aria-checked=true]'), icon:'brief', km:'ការងារ', en:'Tap the picture of your work', say:'Tap the picture of your work.' },
+  { id:'use', target:'t-use', done:()=>!!document.querySelector('#t-use [aria-checked=true]'), icon:'coins', km:'ប្រើសម្រាប់', en:'Tap what you will use the account for', say:'Tap what you will use the account for.' },
+  { id:'send', target:'t-send', done:()=>false, icon:'send', km:'រួចរាល់', en:'All done. Tap Send', say:'All done. Tap Send.' },
+];
+const phone = document.getElementById('phone'), scroll = document.getElementById('scroll');
+let shown = new Set(), left = 15, active = null, tick;
+const waitSecs = () => +document.getElementById('wait').value;
+
+function nextStep() { return STEPS.find(s => !s.done()); }
+function updateSend() {
+  document.getElementById('t-send').disabled = !(STEPS[0].done() && STEPS[1].done() && STEPS[2].done());
+}
+function log(t) { const el = document.getElementById('log'); el.textContent += t + '\n'; el.scrollTop = el.scrollHeight; }
+
+function voice(text) {
+  if (!document.getElementById('voice').checked || !window.speechSynthesis) return;
+  const v = speechSynthesis.getVoices().find(v => /^(Samantha|Google US English|Microsoft (Aria|Zira|Jenny))/.test(v.name));
+  const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; if (v) u.voice = v;
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+
+function show() {
+  const step = nextStep();
+  if (!step || shown.has(step.id)) { left = waitSecs(); return; }
+  shown.add(step.id); active = step;
+  const el = document.getElementById(step.target);
+  el.scrollIntoView({ block:'center', behavior:'instant' });
+  const P = phone.getBoundingClientRect(), r = el.getBoundingClientRect();
+  const pad = 6, x = r.left - P.left - 10 - pad, y = r.top - P.top - 10 - pad, w = r.width + pad*2, h = r.height + pad*2;
+  const W = phone.clientWidth, H = phone.clientHeight;
+  const set = (id, l, t, ww, hh) => Object.assign(document.getElementById(id).style, { left:l+'px', top:t+'px', width:ww+'px', height:hh+'px', display:'block' });
+  set('d1', 0, 0, W, Math.max(0,y)); set('d2', 0, y+h, W, H-(y+h)); set('d3', 0, y, Math.max(0,x), h); set('d4', x+w, y, W-(x+w), h);
+  Object.assign(document.getElementById('ring').style, { left:x+'px', top:y+'px', width:w+'px', height:h+'px', display:'block' });
+  const b = document.getElementById('bubble');
+  document.getElementById('b-ic').innerHTML = ICONS[step.icon];
+  document.getElementById('b-km').textContent = step.km;
+  document.getElementById('b-en').textContent = step.en;
+  b.style.display = 'flex';
+  const below = y + h + 14, above = y - 14 - 74;
+  b.style.top = (below + 74 < H - 10 ? below : Math.max(10, above)) + 'px';
+  requestAnimationFrame(() => phone.classList.add('on'));
+  voice(step.say);
+  log(`${new Date().toLocaleTimeString()}  help_shown  screen=about  step=${step.id}`);
+  render();
+}
+function hide() {
+  if (!active) return;
+  phone.classList.remove('on'); active = null;
+  setTimeout(() => { if (!active) ['d1','d2','d3','d4','ring','bubble'].forEach(id => document.getElementById(id).style.display = 'none'); }, 350);
+}
+function activity() { left = waitSecs(); render(); }
+function render() { const s = nextStep(); document.getElementById('timer').textContent = (s && !shown.has(s.id)) ? left : '—'; }
+
+['d1','d2','d3','d4'].forEach(id => document.getElementById(id).addEventListener('pointerdown', e => { e.stopPropagation(); hide(); activity(); }));
+phone.addEventListener('pointerdown', () => { hide(); activity(); }, true);
+scroll.addEventListener('scroll', () => { if (!active) activity(); });
+document.getElementById('province').addEventListener('change', () => { updateSend(); activity(); });
+document.querySelectorAll('.grid').forEach(g => g.addEventListener('click', e => {
+  const c = e.target.closest('.choice'); if (!c) return;
+  g.querySelectorAll('.choice').forEach(x => x.setAttribute('aria-checked', x === c)); updateSend(); activity();
+}));
+document.getElementById('t-send').addEventListener('click', () => { hide(); log('— sent —'); });
+document.getElementById('now').onclick = () => { hide(); setTimeout(show, 50); };
+document.getElementById('wait').onchange = activity;
+document.getElementById('reset').onclick = () => {
+  hide(); shown = new Set(); document.getElementById('province').value = '';
+  document.querySelectorAll('.choice').forEach(x => x.setAttribute('aria-checked', 'false')); updateSend(); scroll.scrollTop = 0; activity();
+};
+tick = setInterval(() => { if (active) return; const s = nextStep(); if (!s || shown.has(s.id)) { render(); return; } left--; if (left <= 0) { show(); left = waitSecs(); } render(); }, 1000);
+['d1','d2','d3','d4','ring','bubble'].forEach(id => document.getElementById(id).style.display = 'none');
+activity();
+</script>
+</body>
+</html>

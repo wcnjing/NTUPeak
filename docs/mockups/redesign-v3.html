@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NTUPeak — onboarding mockup v3</title>
+<style>
+  :root {
+    --blue: #3a57b0; --blue-d: #2d4592; --blue-s: #eef2ff; --ink: #14213d; --mute: #6b7280; --line: #e5e7eb;
+    --soft: #f4f5f8; --green: #16a34a; --green-s: #e8f7ee; --orange: #d97706; --orange-s: #fff4e5;
+    --f: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Noto Sans Khmer', 'Khmer Sangam MN', 'Helvetica Neue', Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--f); background: #e9ecf2; color: var(--ink); -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 1220px; margin: 0 auto; padding: 32px 24px 56px; }
+  h1 { font-size: 24px; margin: 0 0 4px; letter-spacing: -.3px; }
+  .lead { color: var(--mute); font-size: 14px; margin: 0 0 28px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 36px 22px; }
+  figure { margin: 0; }
+  figcaption { margin-top: 12px; text-align: center; font-size: 13px; color: var(--mute); line-height: 1.4; }
+  figcaption b { display: block; color: var(--ink); font-size: 14px; margin-bottom: 1px; }
+
+  svg.i { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+  .phone { width: 260px; height: 540px; border-radius: 40px; background: #111; padding: 8px; margin: 0 auto; box-shadow: 0 18px 40px rgba(20,33,61,.18); }
+  .scr { width: 100%; height: 100%; border-radius: 33px; overflow: hidden; background: #fff; display: flex; flex-direction: column; position: relative; }
+  .scr.dark { background: #0f1115; color: #fff; }
+
+  .top { display: flex; align-items: center; justify-content: space-between; padding: 18px 16px 6px; }
+  .cb { width: 36px; height: 36px; border-radius: 50%; background: var(--soft); color: var(--ink); display: grid; place-items: center; }
+  .cb svg.i { width: 18px; height: 18px; }
+  .cb.say { background: var(--blue-s); color: var(--blue); }
+  .dark .cb { background: rgba(255,255,255,.12); color: #fff; }
+  .lang { font-size: 12px; font-weight: 600; color: var(--mute); background: var(--soft); border-radius: 18px; padding: 9px 12px; }
+
+  .prog { display: flex; align-items: center; gap: 4px; }
+  .prog span { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; color: #b4b9c4; border: 1.5px solid var(--line); background: #fff; }
+  .prog span svg.i { width: 13px; height: 13px; stroke-width: 2; }
+  .prog span.done { background: var(--green-s); border-color: var(--green-s); color: var(--green); }
+  .prog span.on { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .prog i { width: 6px; height: 1.5px; background: var(--line); }
+  .dark .prog span { background: transparent; border-color: rgba(255,255,255,.2); color: rgba(255,255,255,.4); }
+  .dark .prog span.done { background: rgba(22,163,74,.25); border-color: transparent; color: #4ade80; }
+  .dark .prog span.on { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .dark .prog i { background: rgba(255,255,255,.2); }
+
+  .body { flex: 1; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 8px 20px 0; }
+  .hero { width: 112px; height: 112px; border-radius: 50%; background: var(--blue-s); color: var(--blue); display: grid; place-items: center; margin: 22px 0 18px; }
+  .hero svg.i { width: 52px; height: 52px; stroke-width: 1.5; }
+  .hero.g { background: var(--green-s); color: var(--green); }
+  .hero.o { background: var(--orange-s); color: var(--orange); }
+  .kh { font-size: 23px; font-weight: 700; line-height: 1.35; letter-spacing: -.2px; }
+  .en { font-size: 12.5px; color: var(--mute); margin-top: 2px; }
+  .dark .en { color: rgba(255,255,255,.55); }
+
+  .foot { padding: 14px 18px 22px; display: flex; flex-direction: column; gap: 8px; }
+  .btn { height: 56px; border-radius: 28px; background: var(--blue); color: #fff; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 17px; font-weight: 700; }
+  .btn svg.i { width: 22px; height: 22px; stroke-width: 2.2; }
+  .btn small { font-size: 12px; font-weight: 500; opacity: .7; }
+  .btn.g { background: var(--green); }
+  .btn.ghost { background: var(--soft); color: var(--ink); }
+  .dark .btn.ghost { background: rgba(255,255,255,.12); color: #fff; }
+  .row2 { display: flex; gap: 8px; } .row2 .btn { flex: 1; font-size: 15px; }
+
+  .trio { display: flex; gap: 14px; margin-top: 22px; }
+  .trio div { width: 54px; height: 54px; border-radius: 18px; background: var(--soft); color: var(--ink); display: grid; place-items: center; }
+  .trio svg.i { width: 26px; height: 26px; }
+
+  .field { width: 100%; margin-top: 22px; border: 1.5px solid var(--line); border-radius: 16px; padding: 14px; display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 600; white-space: nowrap; }
+  .field .cc { font-size: 15px; color: var(--mute); padding-right: 10px; border-right: 1.5px solid var(--line); }
+  .code { display: flex; gap: 6px; margin-top: 14px; }
+  .code span { width: 32px; height: 42px; border-radius: 10px; background: var(--green-s); color: var(--green); display: grid; place-items: center; font-size: 19px; font-weight: 700; }
+  .auto { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; color: var(--green); font-size: 12.5px; font-weight: 600; }
+  .auto svg.i { width: 16px; height: 16px; stroke-width: 2.4; }
+
+  .opts { width: 100%; display: flex; flex-direction: column; gap: 10px; margin-top: 18px; }
+  .opt { border: 1.5px solid var(--line); border-radius: 18px; padding: 12px 14px; display: flex; align-items: center; gap: 14px; text-align: left; }
+  .opt.sel { border: 2px solid var(--blue); background: var(--blue-s); }
+  .opt b { display: block; font-size: 14px; white-space: nowrap; }
+  .opt small { color: var(--mute); font-size: 12px; }
+  .idcard { width: 58px; height: 38px; border-radius: 6px; background: linear-gradient(135deg,#c9d5ff,#8fa3e6); position: relative; flex: none; }
+  .idcard::before { content: ''; position: absolute; left: 6px; top: 7px; width: 14px; height: 18px; border-radius: 3px; background: rgba(255,255,255,.75); }
+  .idcard::after { content: ''; position: absolute; left: 25px; top: 10px; width: 24px; height: 3px; border-radius: 2px; background: rgba(255,255,255,.75); box-shadow: 0 7px 0 rgba(255,255,255,.75); }
+  .pass { width: 30px; height: 40px; margin: 0 14px; border-radius: 5px; background: linear-gradient(135deg,#8a2a38,#b84a5a); flex: none; }
+  .tips { display: flex; gap: 10px; width: 100%; margin-top: 14px; }
+  .tip { flex: 1; border-radius: 16px; padding: 12px 0 10px; position: relative; display: grid; place-items: center; }
+  .tip.y { background: var(--green-s); color: var(--green); } .tip.n { background: #fdecec; color: #dc2626; }
+  .tip svg.i { width: 28px; height: 28px; }
+  .tip .mk { position: absolute; top: 6px; right: 6px; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; color: #fff; }
+  .tip.y .mk { background: var(--green); } .tip.n .mk { background: #dc2626; }
+  .tip .mk svg.i { width: 11px; height: 11px; stroke-width: 3; }
+
+  /* camera */
+  .view { flex: 1; position: relative; background: radial-gradient(circle at 50% 38%, #3a3631, #121212 75%); }
+  .frame { position: absolute; left: 50%; top: 62px; transform: translateX(-50%); width: 212px; height: 134px; border-radius: 14px; box-shadow: 0 0 0 600px rgba(0,0,0,.5); }
+  .frame .cardimg { position: absolute; inset: 0; border-radius: 12px; background: linear-gradient(135deg,#eef1f8,#d5dcef); }
+  .frame .cardimg::before { content: ''; position: absolute; left: 14px; top: 18px; width: 38px; height: 50px; border-radius: 5px; background: #a9b6dc; }
+  .frame .cardimg::after { content: ''; position: absolute; left: 64px; top: 26px; width: 110px; height: 6px; border-radius: 3px; background: #b9c3e2; box-shadow: 0 16px 0 #b9c3e2, 0 32px 0 #c9d1ea; }
+  .frame .c { position: absolute; width: 26px; height: 26px; border: 4px solid #4ade80; }
+  .c.tl { left: -4px; top: -4px; border-right: 0; border-bottom: 0; border-radius: 14px 0 0 0; }
+  .c.tr { right: -4px; top: -4px; border-left: 0; border-bottom: 0; border-radius: 0 14px 0 0; }
+  .c.bl { left: -4px; bottom: -4px; border-right: 0; border-top: 0; border-radius: 0 0 0 14px; }
+  .c.br { right: -4px; bottom: -4px; border-left: 0; border-top: 0; border-radius: 0 0 14px 0; }
+  .frame.warn .c { border-color: #fbbf24; }
+  .glare { position: absolute; right: 26px; top: 14px; width: 74px; height: 50px; border-radius: 50%; background: radial-gradient(rgba(255,255,255,.95), rgba(255,255,255,0) 70%); }
+  .status { position: absolute; left: 0; right: 0; top: 222px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .ring { width: 66px; height: 66px; border-radius: 50%; background: conic-gradient(#4ade80 0 72%, rgba(255,255,255,.15) 72% 100%); display: grid; place-items: center; margin-bottom: 12px; }
+  .ring span { width: 56px; height: 56px; border-radius: 50%; background: #1a1a1a; display: grid; place-items: center; color: #4ade80; }
+  .ring svg.i { width: 26px; height: 26px; }
+  .warnico { width: 66px; height: 66px; border-radius: 50%; background: rgba(251,191,36,.18); color: #fbbf24; display: grid; place-items: center; margin-bottom: 12px; }
+  .warnico svg.i { width: 30px; height: 30px; }
+  .tilt { display: flex; align-items: center; gap: 8px; margin-top: 12px; color: rgba(255,255,255,.8); }
+  .mini { width: 40px; height: 26px; border-radius: 4px; background: #d5dcef; }
+  .mini.r { transform: perspective(60px) rotateY(-25deg); }
+  .tilt svg.i { width: 18px; height: 18px; }
+  .oval { position: absolute; left: 50%; top: 40px; transform: translateX(-50%); width: 158px; height: 206px; border-radius: 50%; border: 4px solid #4ade80; box-shadow: 0 0 0 600px rgba(0,0,0,.5); background: radial-gradient(ellipse at 50% 42%, #7a6555, #3a2e26 70%); }
+  .no { display: flex; gap: 10px; justify-content: center; }
+  .no div { width: 48px; height: 48px; border-radius: 50%; background: rgba(255,255,255,.1); display: grid; place-items: center; position: relative; color: #fff; }
+  .no div.x::after { content: ''; position: absolute; width: 34px; height: 2.5px; background: #f87171; transform: rotate(-45deg); border-radius: 2px; }
+  .no svg.i { width: 22px; height: 22px; }
+
+  /* check */
+  .scan { width: 100%; height: 132px; margin-top: 18px; border-radius: 14px; background: linear-gradient(135deg,#eef1f8,#dfe5f3); position: relative; text-align: left; box-shadow: 0 2px 8px rgba(20,33,61,.08); }
+  .scan::before { content: ''; position: absolute; left: 12px; top: 18px; width: 46px; height: 60px; border-radius: 6px; background: #a9b6dc; }
+  .scan .h { position: absolute; left: 68px; background: #fff; border: 1.5px solid var(--blue); border-radius: 6px; padding: 2px 7px; font-weight: 700; color: var(--ink); }
+
+  /* about */
+  .lbl { align-self: flex-start; display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--mute); margin: 14px 0 8px; }
+  .lbl svg.i { width: 16px; height: 16px; }
+  .place { width: 100%; border: 1.5px solid var(--line); border-radius: 14px; padding: 11px 12px; display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 600; }
+  .place .pin { color: var(--blue); }
+  .place .ch { margin-left: auto; color: #b4b9c4; }
+  .tiles { width: 100%; display: grid; grid-template-columns: repeat(3,1fr); gap: 7px; }
+  .tile { border: 1.5px solid var(--line); border-radius: 14px; padding: 8px 0 6px; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10.5px; color: var(--mute); }
+  .tile svg.i { width: 22px; height: 22px; color: var(--ink); }
+  .tile.sel { border: 2px solid var(--blue); background: var(--blue-s); color: var(--blue); }
+  .tile.sel svg.i { color: var(--blue); }
+
+  /* done */
+  .ref { margin-top: 18px; background: var(--soft); border-radius: 14px; padding: 12px 20px; font-size: 21px; font-weight: 700; letter-spacing: 1px; }
+  .note { display: inline-flex; align-items: center; gap: 7px; margin-top: 10px; font-size: 12.5px; color: var(--mute); }
+  .note svg.i { width: 17px; height: 17px; color: var(--blue); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="phone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/></symbol>
+  <symbol id="card" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><circle cx="8.5" cy="11" r="2"/><path d="M5.5 16c.6-1.3 1.6-2 3-2s2.4.7 3 2M14.5 10h4M14.5 13.5h4"/></symbol>
+  <symbol id="face" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1 1.2 2.1 1.8 3.5 1.8s2.5-.6 3.5-1.8M9 9.5v.5M15 9.5v.5"/></symbol>
+  <symbol id="home" viewBox="0 0 24 24"><path d="M3.5 10.5 12 4l8.5 6.5V20H14.5v-5.5h-5V20H3.5z"/></symbol>
+  <symbol id="speak" viewBox="0 0 24 24"><path d="M11 5 6.5 9H3.5v6h3L11 19z"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18.5 6a8.5 8.5 0 0 1 0 12"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="next" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="cam" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></symbol>
+  <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
+  <symbol id="lamp" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></symbol>
+  <symbol id="spark" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.7 1.8 1.8.7-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7z"/></symbol>
+  <symbol id="hold" viewBox="0 0 24 24"><path d="M8 4H5a1 1 0 0 0-1 1v3M16 4h3a1 1 0 0 1 1 1v3M8 20H5a1 1 0 0 1-1-1v-3M16 20h3a1 1 0 0 0 1-1v-3"/><circle cx="12" cy="12" r="2.5"/></symbol>
+  <symbol id="redo" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v4h-4"/></symbol>
+  <symbol id="hat" viewBox="0 0 24 24"><path d="M4 16h16M6 16c0-5 2.7-8 6-8s6 3 6 8"/></symbol>
+  <symbol id="glasses" viewBox="0 0 24 24"><circle cx="6.5" cy="14" r="3.5"/><circle cx="17.5" cy="14" r="3.5"/><path d="M10 14h4"/></symbol>
+  <symbol id="bolt" viewBox="0 0 24 24"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></symbol>
+  <symbol id="pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+  <symbol id="chev" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="study" viewBox="0 0 24 24"><path d="M2.5 9 12 4.5 21.5 9 12 13.5z"/><path d="M6.5 11v4.5c2.5 2.3 8.5 2.3 11 0V11"/></symbol>
+  <symbol id="work" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5.5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1V7M3 13h18"/></symbol>
+  <symbol id="shop" viewBox="0 0 24 24"><path d="M4.5 10.5V20h15v-9.5M3 7.5 5 4h14l2 3.5a2.8 2.8 0 0 1-5.4 1 2.8 2.8 0 0 1-5.2 0 2.8 2.8 0 0 1-5.4-1z"/><path d="M10 20v-5h4v5"/></symbol>
+  <symbol id="leaf" viewBox="0 0 24 24"><path d="M5 19c0-8 6-14 14-14 0 8-6 14-14 14zM5 19l8-8"/></symbol>
+  <symbol id="moto" viewBox="0 0 24 24"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M9 17h5l2.5-6H19M14.5 7h2l2.5 10"/></symbol>
+  <symbol id="more" viewBox="0 0 24 24"><path d="M6 12h.01M12 12h.01M18 12h.01" stroke-width="3"/></symbol>
+  <symbol id="save" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2.5"/><path d="M3 10.5h18M16 15h2"/></symbol>
+  <symbol id="send" viewBox="0 0 24 24"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/></symbol>
+  <symbol id="cash" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9.5v.01M18 14.5v.01"/></symbol>
+  <symbol id="msg" viewBox="0 0 24 24"><path d="M4.5 5h15a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-10l-5 4V6a1 1 0 0 1 1-1z"/></symbol>
+  <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="bank" viewBox="0 0 24 24"><path d="M3 10 12 4l9 6M5 10v8M9.7 10v8M14.3 10v8M19 10v8M3 20.5h18"/></symbol>
+</svg>
+
+<div class="wrap">
+  <h1>Onboarding mockup v3</h1>
+  <p class="lead">Picture-first, few words, one button per screen, 🔊 reads each screen aloud in Khmer. Khmer text is a draft.</p>
+
+  <div class="grid">
+
+    <!-- 1 Start -->
+    <figure><div class="phone"><div class="scr">
+      <div class="top"><span class="lang">ខ្មែរ · EN</span><span class="cb say"><svg class="i"><use href="#speak"/></svg></span></div>
+      <div class="body">
+        <div class="hero"><svg class="i"><use href="#bank"/></svg></div>
+        <div class="kh">បើកគណនី</div><div class="en">Open an account</div>
+        <div class="trio"><div><svg class="i"><use href="#phone"/></svg></div><div><svg class="i"><use href="#card"/></svg></div><div><svg class="i"><use href="#face"/></svg></div></div>
+      </div>
+      <div class="foot"><div class="btn">ចាប់ផ្តើម <small>Start</small></div></div>
+    </div></div><figcaption><b>1 · Start</b>What you'll need, as three pictures</figcaption></figure>
+
+    <!-- 2 Phone -->
+    <figure><div class="phone"><div class="scr">
+      <div class="top"><span class="cb"><svg class="i"><use href="#back"/></svg></span>
+        <div class="prog"><span class="on"><svg class="i"><use href="#phone"/></svg></span><i></i><span><svg class="i"><use href="#card"/></svg></span><i></i><span><svg class="i"><use href="#face"/></svg></span><i></i><span><svg class="i"><use href="#home"/></svg></span></div>
+        <span class="cb say"><svg class="i"><use href="#speak"/></svg></span></div>
+      <div class="body">
+        <div class="kh" style="margin-top:20px">លេខទូរស័ព្ទ</div><div class="en">Phone number</div>
+        <div class="field"><span class="cc">+855</span>012 345 678</div>
+        <div class="code"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span></div>
+        <div class="auto"><svg class="i"><use href="#check"/></svg>Code filled in</div>
+      </div>
+      <div class="foot"><div class="btn">បន្ត <svg class="i"><use href="#next"/></svg></div></div>
+    </div></div><figcaption><b>2 · Phone</b>The SMS code fills itself in</figcaption></figure>
+
+    <!-- 3 Choose ID -->
+    <figure><div class="phone"><div class="scr">
+      <div class="top"><span class="cb"><svg class="i"><use href="#back"/></svg></span>
+        <div class="prog"><span class="done"><svg class="i"><use href="#check"/></svg></span><i></i><span class="on"><svg class="i"><use href="#card"/></svg></span><i></i><span><svg class="i"><use href="#face"/></svg></span><i></i><span><svg class="i"><use href="#home"/></svg></span></div>
+        <span class="cb say"><svg class="i"><use href="#speak"/></svg></span></div>
+      <div class="body">
+        <div class="kh" style="margin-top:10px">ជ្រើសរើស</div><div class="en">Which one do you have?</div>
+        <div class="opts">
+          <div class="opt sel"><span class="idcard"></span><div><b>អត្តសញ្ញាណប័ណ្ណ</b><small>ID card</small></div></div>
+          <div class="opt"><span class="pass"></span><div><b>លិខិតឆ្លងដែន</b><small>Passport</small></div></div>
+        </div>
+        <div class="tips">
+          <div class="tip y"><svg class="i"><use href="#sun"/></svg><span class="mk"><svg class="i"><use href="#check"/></svg></span></div>
+          <div class="tip n"><svg class="i"><use href="#lamp"/></svg><span class="mk"><svg class="i"><use href="#x"/></svg></span></div>
+        </div>
+      </div>
+      <div class="foot"><div class="btn"><svg class="i"><use href="#cam"/></svg>ថត</div></div>
+    </div></div><figcaption><b>3 · Choose ID</b>Tap the picture. Daylight yes, lamp no.</figcaption></figure>
+
+    <!-- 4 Scanning -->
+    <figure><div class="phone"><div class="scr dark">
+      <div class="top"><span class="cb"><svg class="i"><use href="#x"/></svg></span>
+        <div class="prog"><span class="done"><svg class="i"><use href="#check"/></svg></span><i></i><span class="on"><svg class="i"><use href="#card"/></svg></span><i></i><span><svg class="i"><use href="#face"/></svg></span><i></i><span><svg class="i"><use href="#home"/></svg></span></div>
+        <span class="cb"><svg class="i"><use href="#speak"/></svg></span></div>
+      <div class="view">
+        <div class="frame"><div class="cardimg"></div><i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i></div>
+        <div class="status">
+          <div class="ring"><span><svg class="i"><use href="#hold"/></svg></span></div>
+          <div class="kh" style="font-size:21px">កុំកម្រើក</div><div class="en">Hold still</div>
+        </div>
+      </div>
+      <div class="foot" style="background:#0f1115"><div class="btn ghost"><svg class="i"><use href="#cam"/></svg>ថតខ្លួនឯង</div></div>
+    </div></div><figcaption><b>4 · Scanning</b>Green corners = good. Ring fills, then it snaps.</figcaption></figure>
+
+    <!-- 4b Problem -->
+    <figure><div class="phone"><div class="scr dark">
+      <div class="top"><span class="cb"><svg class="i"><use href="#x"/></svg></span>
+        <div class="prog"><span class="done"><svg class="i"><use href="#check"/></svg></span><i></i><span class="on"><svg class="i"><use href="#card"/></svg></span><i></i><span><svg class="i"><use href="#face"/></svg></span><i></i><span><svg class="i"><use href="#home"/></svg></span></div>
+        <span class="cb"><svg class="i"><use href="#speak"/></svg></span></div>
+      <div class="view">
+        <div class="frame warn"><div class="cardimg"></div><span class="glare"></span><i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i></div>
+        <div class="status">
+          <div class="warnico"><svg class="i"><use href="#spark"/></svg></div>
+          <div class="kh" style="font-size:21px">ពន្លឺចាំង</div><div class="en">Too shiny</div>
+          <div class="tilt"><span class="mini"></span><svg class="i"><use href="#next"/></svg><span class="mini r"></span></div>
+        </div>
+      </div>
+      <div class="foot" style="background:#0f1115"><div class="btn ghost"><svg class="i"><use href="#cam"/></svg>ថតខ្លួនឯង</div></div>
+    </div></div><figcaption><b>4b · A problem</b>Amber corners, one icon, a picture of the fix</figcaption></figure>
+
+    <!-- 5 Check -->
+    <figure><div class="phone"><div class="scr">
+      <div class="top"><span class="cb"><svg class="i"><use href="#back"/></svg></span>
+        <div class="prog"><span class="done"><svg class="i"><use href="#check"/></svg></span><i></i><span class="on"><svg class="i"><use href="#card"/></svg></span><i></i><span><svg class="i"><use href="#face"/></svg></span><i></i><span><svg class="i"><use href="#home"/></svg></span></div>
+        <span class="cb say"><svg class="i"><use href="#speak"/></svg></span></div>
+      <div class="body">
+        <div class="kh" style="margin-top:12px">ត្រឹមត្រូវទេ?</div><div class="en">Is this right?</div>
+        <div class="scan">
+          <span class="h" style="top:16px;font-size:14px">SOK DARA</span>
+          <span class="h" style="top:46px;font-size:13px">សុខ ដារ៉ា</span>
+          <span class="h" style="top:78px;font-size:13px">14 · 03 · 1999</span>
+        </div>
+      </div>
+      <div class="foot"><div class="row2"><div class="btn ghost"><svg class="i"><use href="#redo"/></svg>ថតម្តងទៀត</div><div class="btn g"><svg class="i"><use href="#check"/></svg>ត្រូវ</div></div></div>
+    </div></div><figcaption><b>5 · Check</b>Their own card, with what we read outlined</figcaption></figure>
+
+    <!-- 6 Selfie -->
+    <figure><div class="phone"><div class="scr dark">
+      <div class="top"><span class="cb"><svg class="i"><use href="#x"/></svg></span>
+        <div class="prog"><span class="done"><svg class="i"><use href="#check"/></svg></span><i></i><span class="done"><svg class="i"><use href="#check"/></svg></span><i></i><span class="on"><svg class="i"><use href="#face"/></svg></span><i></i><span><svg class="i"><use href="#home"/></svg></span></div>
+        <span class="cb"><svg class="i"><use href="#speak"/></svg></span></div>
+      <div class="view">
+        <div class="oval"></div>
+        <div class="status" style="top:262px">
+          <div class="kh" style="font-size:21px">មើលកាមេរ៉ា</div><div class="en">Look here</div>
+        </div>
+      </div>
+      <div class="foot" style="background:#0f1115"><div class="no"><div class="x"><svg class="i"><use href="#hat"/></svg></div><div class="x"><svg class="i"><use href="#glasses"/></svg></div><div><svg class="i"><use href="#bolt"/></svg></div></div></div>
+    </div></div><figcaption><b>6 · Selfie</b>No hat, no sunglasses, tap for screen light</figcaption></figure>
+
+    <!-- 7 About you -->
+    <figure><div class="phone"><div class="scr">
+      <div class="top"><span class="cb"><svg class="i"><use href="#back"/></svg></span>
+        <div class="prog"><span class="done"><svg class="i"><use href="#check"/></svg></span><i></i><span class="done"><svg class="i"><use href="#check"/></svg></span><i></i><span class="done"><svg class="i"><use href="#check"/></svg></span><i></i><span class="on"><svg class="i"><use href="#home"/></svg></span></div>
+        <span class="cb say"><svg class="i"><use href="#speak"/></svg></span></div>
+      <div class="body" style="padding-top:0">
+        <div class="lbl"><svg class="i"><use href="#home"/></svg>ខេត្ត</div>
+        <div class="place"><span class="pin"><svg class="i"><use href="#pin"/></svg></span>ភ្នំពេញ<span class="ch"><svg class="i"><use href="#chev"/></svg></span></div>
+        <div class="lbl"><svg class="i"><use href="#work"/></svg>ការងារ</div>
+        <div class="tiles">
+          <div class="tile sel"><svg class="i"><use href="#study"/></svg>Student</div>
+          <div class="tile"><svg class="i"><use href="#work"/></svg>Employee</div>
+          <div class="tile"><svg class="i"><use href="#shop"/></svg>Shop</div>
+          <div class="tile"><svg class="i"><use href="#leaf"/></svg>Farmer</div>
+          <div class="tile"><svg class="i"><use href="#moto"/></svg>Driver</div>
+          <div class="tile"><svg class="i"><use href="#more"/></svg>Other</div>
+        </div>
+        <div class="lbl"><svg class="i"><use href="#cash"/></svg>ប្រើសម្រាប់</div>
+        <div class="tiles">
+          <div class="tile sel"><svg class="i"><use href="#save"/></svg>Save</div>
+          <div class="tile"><svg class="i"><use href="#send"/></svg>Send</div>
+          <div class="tile"><svg class="i"><use href="#cash"/></svg>Salary</div>
+        </div>
+      </div>
+      <div class="foot"><div class="btn">បន្ត <svg class="i"><use href="#next"/></svg></div></div>
+    </div></div><figcaption><b>7 · About you</b>Tap pictures, no typing</figcaption></figure>
+
+    <!-- 8 Done -->
+    <figure><div class="phone"><div class="scr">
+      <div class="top"><span></span><span class="cb say"><svg class="i"><use href="#speak"/></svg></span></div>
+      <div class="body">
+        <div class="hero g"><svg class="i" style="stroke-width:2.2"><use href="#check"/></svg></div>
+        <div class="kh">រួចរាល់!</div><div class="en">Account open</div>
+        <div class="ref">PB-FC56B2</div>
+        <div class="note"><svg class="i"><use href="#msg"/></svg>Sent to you by SMS</div>
+      </div>
+      <div class="foot"><div class="btn g">ចូលគណនី <svg class="i"><use href="#next"/></svg></div></div>
+    </div></div><figcaption><b>8 · Approved</b>Reference also sent by SMS</figcaption></figure>
+
+    <!-- 8b Review -->
+    <figure><div class="phone"><div class="scr">
+      <div class="top"><span></span><span class="cb say"><svg class="i"><use href="#speak"/></svg></span></div>
+      <div class="body">
+        <div class="hero o"><svg class="i"><use href="#clock"/></svg></div>
+        <div class="kh">កំពុងពិនិត្យ</div><div class="en">We're checking</div>
+        <div class="note" style="margin-top:18px"><svg class="i"><use href="#msg"/></svg>We'll SMS you · about 1 day</div>
+      </div>
+      <div class="foot"><div class="btn ghost">យល់ហើយ <small>OK</small></div></div>
+    </div></div><figcaption><b>8b · In review</b>If something must be redone, the SMS opens just that step</figcaption></figure>
+
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="460" viewBox="0 0 1400 460" font-family="Inter, -apple-system, 'SF Pro Text', Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="#8C96B0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <style>
+      .ln { fill: none; stroke: #8C96B0; stroke-width: 2; }
+      .lbl { fill: #2F5FD0; font-size: 15px; font-weight: 600; letter-spacing: 1.5px; }
+      .lane { fill: #2F5FD0; font-size: 15px; font-weight: 700; letter-spacing: 2px; }
+      .live rect { fill: #FFFFFE; stroke: #D9DFEA; stroke-width: 2; }
+      .live .t { fill: #14213D; font-size: 22px; font-weight: 700; }
+      .live .s { fill: #4A5568; font-size: 16px; }
+      .back rect { fill: #14295A; }
+      .back .t { fill: #FFFFFF; font-size: 22px; font-weight: 700; }
+      .back .s { fill: #A9BDF2; font-size: 16px; }
+      .dec rect { fill: #E9EEFB; }
+      .dec .t { fill: #2F5FD0; font-size: 20px; font-weight: 700; }
+    </style>
+  </defs>
+  <rect width="1400" height="460" fill="#FBFBF8"/>
+
+  <!-- Start -->
+  <g class="live"><rect x="40" y="180" width="210" height="96" rx="18"/>
+    <text class="t" x="145" y="220" text-anchor="middle">Live ID scan</text>
+    <text class="s" x="145" y="248" text-anchor="middle">Regula reads it</text></g>
+  <line class="ln" x1="252" y1="228" x2="284" y2="228" marker-end="url(#a)"/>
+
+  <g class="dec"><rect x="290" y="192" width="210" height="72" rx="36"/>
+    <text class="t" x="395" y="235" text-anchor="middle">Readable?</text></g>
+  <text class="lbl" x="395" y="176" text-anchor="middle">1ST FAIL: SCAN AGAIN</text>
+
+  <!-- Fork -->
+  <line class="ln" x1="502" y1="228" x2="540" y2="228"/>
+  <path class="ln" d="M540 228 L540 108 L874 108" marker-end="url(#a)"/>
+  <path class="ln" d="M540 228 L540 348 L614 348" marker-end="url(#a)"/>
+  <text class="lbl" x="530" y="150" text-anchor="end">YES</text>
+  <text class="lbl" x="530" y="312" text-anchor="end">NO, TWICE</text>
+
+  <!-- Normal path -->
+  <text class="lane" x="624" y="92">NORMAL PATH</text>
+  <g class="live"><rect x="880" y="60" width="210" height="96" rx="18"/>
+    <text class="t" x="985" y="100" text-anchor="middle">Live selfie</text>
+    <text class="s" x="985" y="128" text-anchor="middle">Plus liveness check</text></g>
+  <line class="ln" x1="1092" y1="108" x2="1134" y2="108" marker-end="url(#a)"/>
+  <g class="live"><rect x="1140" y="60" width="210" height="96" rx="18"/>
+    <text class="t" x="1245" y="100" text-anchor="middle">Auto rules</text>
+    <text class="s" x="1245" y="128" text-anchor="middle">Approve, review, reject</text></g>
+
+  <!-- Backup workflow -->
+  <rect x="600" y="250" width="770" height="170" rx="24" fill="#EEF2FB"/>
+  <text class="lane" x="624" y="282">BACKUP WORKFLOW</text>
+  <g class="back"><rect x="620" y="300" width="210" height="96" rx="18"/>
+    <text class="t" x="725" y="340" text-anchor="middle">Upload ID photo</text>
+    <text class="s" x="725" y="368" text-anchor="middle">Regula reads it too</text></g>
+  <line class="ln" x1="832" y1="348" x2="874" y2="348" marker-end="url(#a)"/>
+  <g class="back"><rect x="880" y="300" width="210" height="96" rx="18"/>
+    <text class="t" x="985" y="340" text-anchor="middle">Live selfie</text>
+    <text class="s" x="985" y="368" text-anchor="middle">Never uploaded</text></g>
+  <line class="ln" x1="1092" y1="348" x2="1134" y2="348" marker-end="url(#a)"/>
+  <g class="back"><rect x="1140" y="300" width="210" height="96" rx="18"/>
+    <text class="t" x="1245" y="340" text-anchor="middle">Human reviewer</text>
+    <text class="s" x="1245" y="368" text-anchor="middle">Never auto-approved</text></g>
+</svg>

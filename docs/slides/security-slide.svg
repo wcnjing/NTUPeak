@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" font-family="Inter, -apple-system, Helvetica, Arial, sans-serif">
+<rect width="1600" height="900" fill="#FBFBF8"/>
+<text x="90" y="66" font-size="17" fill="#7A8299">Phillip Bank eKYC · NTU</text>
+<text x="1511" y="66" font-size="17" fill="#7A8299" text-anchor="end">Page 23</text>
+<text x="90" y="150" font-size="16" font-weight="700" letter-spacing="3" fill="#2F5FD0">SOLUTION · DOCUMENT UPLOAD</text>
+<text x="90" y="214" font-size="50" font-weight="700" fill="#14213D" letter-spacing="-1">Validating <tspan fill="#2F5FD0">security measures</tspan></text>
+<rect x="90" y="262" width="455" height="436" rx="24" fill="#FFFFFE" stroke="#D9DFEA" stroke-width="2"/>
+<g transform="translate(124,296)"><rect width="52" height="52" rx="14" fill="#E9EEFB"/><g fill="none" stroke="#2F5FD0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="26" cy="20" r="7"/><path d="M13 39c2-7 7-10 13-10s11 3 13 10"/></g></g>
+<text x="194" y="316" font-size="14" font-weight="700" letter-spacing="2.5" fill="#2F5FD0">THE PERSON</text>
+<text x="194" y="344" font-size="24" font-weight="700" fill="#14213D">Proving it’s really you</text>
+<line x1="124" y1="378" x2="511" y2="378" stroke="#E6EAF2" stroke-width="2"/>
+<circle cx="135" cy="415" r="11" fill="#2F5FD0"/><path d="M130 415l3.5 3.5 6.5-7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="158" y="422" font-size="20" font-weight="700" fill="#14213D">One-time code</text>
+<text x="158" y="449" font-size="18" fill="#4A5568">Sent to the customer’s phone</text>
+<circle cx="135" cy="487" r="11" fill="#2F5FD0"/><path d="M130 487l3.5 3.5 6.5-7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="158" y="494" font-size="20" font-weight="700" fill="#14213D">Live selfie</text>
+<text x="158" y="521" font-size="18" fill="#4A5568">Liveness check, never uploaded</text>
+<circle cx="135" cy="559" r="11" fill="#2F5FD0"/><path d="M130 559l3.5 3.5 6.5-7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="158" y="566" font-size="20" font-weight="700" fill="#14213D">Face match</text>
+<text x="158" y="593" font-size="18" fill="#4A5568">Compared with the ID photo</text>
+<rect x="573" y="262" width="455" height="436" rx="24" fill="#FFFFFE" stroke="#D9DFEA" stroke-width="2"/>
+<g transform="translate(607,296)"><rect width="52" height="52" rx="14" fill="#E9EEFB"/><g fill="none" stroke="#2F5FD0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="14" width="32" height="24" rx="4"/><circle cx="20" cy="25" r="4"/><path d="M15 33c1-2.5 3-3.5 5-3.5s4 1 5 3.5M29 22h8M29 28h6"/></g></g>
+<text x="677" y="316" font-size="14" font-weight="700" letter-spacing="2.5" fill="#2F5FD0">THE DOCUMENT</text>
+<text x="677" y="344" font-size="24" font-weight="700" fill="#14213D">Proving the ID is real</text>
+<line x1="607" y1="378" x2="994" y2="378" stroke="#E6EAF2" stroke-width="2"/>
+<circle cx="618" cy="415" r="11" fill="#2F5FD0"/><path d="M613 415l3.5 3.5 6.5-7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="641" y="422" font-size="20" font-weight="700" fill="#14213D">Machine-readable strip</text>
+<text x="641" y="449" font-size="18" fill="#4A5568">Check digits and expiry date</text>
+<circle cx="618" cy="487" r="11" fill="#2F5FD0"/><path d="M613 487l3.5 3.5 6.5-7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="641" y="494" font-size="20" font-weight="700" fill="#14213D">No editing</text>
+<text x="641" y="521" font-size="18" fill="#4A5568">Customers can only rescan</text>
+<circle cx="618" cy="559" r="11" fill="#2F5FD0"/><path d="M613 559l3.5 3.5 6.5-7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="641" y="566" font-size="20" font-weight="700" fill="#14213D">Duplicate check</text>
+<text x="641" y="593" font-size="18" fill="#4A5568">Run on every application</text>
+<circle cx="618" cy="631" r="11" fill="#2F5FD0"/><path d="M613 631l3.5 3.5 6.5-7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="641" y="638" font-size="20" font-weight="700" fill="#14213D">Uploaded IDs</text>
+<text x="641" y="665" font-size="18" fill="#4A5568">Always seen by a human</text>
+<rect x="1056" y="262" width="455" height="436" rx="24" fill="#FFFFFE" stroke="#D9DFEA" stroke-width="2"/>
+<g transform="translate(1090,296)"><rect width="52" height="52" rx="14" fill="#E9EEFB"/><g fill="none" stroke="#2F5FD0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="13" y="23" width="26" height="18" rx="4"/><path d="M18 23v-5a8 8 0 0 1 16 0v5"/><circle cx="26" cy="32" r="2.2"/></g></g>
+<text x="1160" y="316" font-size="14" font-weight="700" letter-spacing="2.5" fill="#2F5FD0">THE DATA</text>
+<text x="1160" y="344" font-size="24" font-weight="700" fill="#14213D">Protecting the data</text>
+<line x1="1090" y1="378" x2="1477" y2="378" stroke="#E6EAF2" stroke-width="2"/>
+<circle cx="1101" cy="415" r="11" fill="#2F5FD0"/><path d="M1096 415l3.5 3.5 6.5-7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1124" y="422" font-size="20" font-weight="700" fill="#14213D">Encrypted</text>
+<text x="1124" y="449" font-size="18" fill="#4A5568">While sent and while stored</text>
+<circle cx="1101" cy="487" r="11" fill="#2F5FD0"/><path d="M1096 487l3.5 3.5 6.5-7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1124" y="494" font-size="20" font-weight="700" fill="#14213D">Need to know</text>
+<text x="1124" y="521" font-size="18" fill="#4A5568">Reviewers see only what they need</text>
+<circle cx="1101" cy="559" r="11" fill="#2F5FD0"/><path d="M1096 559l3.5 3.5 6.5-7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1124" y="566" font-size="20" font-weight="700" fill="#14213D">Auto-deleted</text>
+<text x="1124" y="593" font-size="18" fill="#4A5568">On the bank’s retention schedule</text>
+<rect x="90" y="724" width="1421" height="116" rx="24" fill="#14295A"/>
+<text x="134" y="770" font-size="15" font-weight="700" letter-spacing="3" fill="#A9BDF2">EVERY DECISION IS TRACEABLE</text>
+<text x="134" y="806" font-size="21" fill="#FFFFFF">Every action, by the system or a reviewer, is written to a tamper-evident audit log. Edit one entry and the chain breaks.</text>
+</svg>

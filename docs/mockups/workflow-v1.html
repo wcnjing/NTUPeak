@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NTUPeak — workflow redesign (mockup v1)</title>
+<style>
+  :root {
+    --bank-blue: #3a57b0; --tint: #8fa6ff; --grouped: #1c1c1e; --sep: rgba(84,84,88,.6);
+    --label2: rgba(235,235,245,.6); --green: #30d158; --orange: #ff9f0a; --red: #ff453a;
+    --sf: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', system-ui, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--sf); background: #f2f2f7; color: #1c1c1e; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 24px 48px; }
+  h1 { font-size: 26px; margin: 0 0 6px; letter-spacing: -.3px; }
+  .lead { color: #555; font-size: 15px; line-height: 1.45; margin: 0 0 20px; max-width: 820px; }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12.5px; color: #444; margin-bottom: 18px; }
+  .legend span { display: inline-flex; gap: 6px; align-items: center; }
+  .sw { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
+
+  .lane { background: #fff; border-radius: 16px; padding: 16px 16px 18px; margin-bottom: 16px; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+  .lane h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .5px; color: #8e8e93; margin: 0 0 12px; }
+  .row { display: flex; align-items: flex-start; gap: 6px; flex-wrap: wrap; }
+  .arrow { align-self: center; color: #b0b0b8; font-size: 20px; padding: 0 2px; margin-top: -24px; }
+
+  .s { width: 128px; flex: none; }
+  .ph { width: 128px; height: 236px; background: #000; border-radius: 20px; padding: 6px; }
+  .in { width: 100%; height: 100%; border-radius: 15px; background: #000; color: #fff; overflow: hidden; display: flex; flex-direction: column; padding: 10px 8px 8px; font-size: 8.5px; gap: 5px; }
+  .in.cam { background: radial-gradient(circle at 50% 42%, #4a4038, #1d1915 72%); }
+  .bar { display: flex; gap: 2px; } .bar i { flex: 1; height: 2.5px; border-radius: 2px; background: #3a3a3c; } .bar i.d { background: var(--bank-blue); } .bar i.c { background: var(--tint); }
+  .t { font-size: 11.5px; font-weight: 700; line-height: 1.15; }
+  .m { color: var(--label2); line-height: 1.3; }
+  .blk { background: var(--grouped); border-radius: 6px; padding: 5px 6px; }
+  .blk.hl { outline: 1.5px solid var(--tint); }
+  .btn { margin-top: auto; background: var(--bank-blue); border-radius: 7px; padding: 6px; text-align: center; font-weight: 600; font-size: 9px; }
+  .btn.red { background: #3a1f1f; color: #ff8a80; }
+  .btn.gh { background: none; color: var(--tint); margin-top: 0; padding: 2px; font-weight: 500; }
+  .guide { margin: 14px auto 0; width: 98px; height: 62px; border: 2px solid var(--green); border-radius: 6px; box-shadow: 0 0 0 300px rgba(0,0,0,.42); background: #e9edf7; }
+  .oval { margin: 10px auto 0; width: 66px; height: 88px; border-radius: 50%; border: 2px solid var(--green); background: radial-gradient(ellipse at 50% 40%, #6b5a4c, #2a221d); }
+  .chips { display: flex; flex-wrap: wrap; gap: 2px; justify-content: center; margin-top: 8px; }
+  .chips b { background: rgba(0,0,0,.55); border-radius: 6px; padding: 1px 4px; font-weight: 500; font-size: 7.5px; }
+  .chips b::before { content: '● '; color: var(--green); }
+  .chips b.w::before { color: var(--orange); }
+  .badge { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 17px; margin: 10px auto 2px; font-weight: 700; }
+  .ok { background: var(--green); color: #0d2a18; } .wait { background: var(--orange); color: #3a2400; } .no { background: var(--red); color: #fff; }
+  .cap { margin-top: 7px; font-size: 12px; line-height: 1.35; }
+  .cap b { display: block; font-size: 12.5px; }
+  .cap .new { display: inline-block; background: #e8edff; color: var(--bank-blue); font-size: 10px; font-weight: 700; border-radius: 6px; padding: 0 5px; margin-left: 3px; }
+
+  .check { align-self: center; margin-top: -24px; width: 118px; flex: none; background: #fff8e6; border: 1.5px dashed #e0a400; border-radius: 12px; padding: 8px 9px; font-size: 11px; line-height: 1.35; color: #5a4300; }
+  .check b { display: block; font-size: 11.5px; margin-bottom: 2px; }
+  .check.blue { background: #eef2ff; border-color: #8fa6ff; color: #23356e; }
+
+  .branches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .br { border-radius: 14px; padding: 12px; }
+  .br.g { background: #e9f9ee; } .br.o { background: #fff4e0; } .br.r { background: #ffeceb; }
+  .br h3 { margin: 0 0 8px; font-size: 14px; }
+  .br .row { gap: 6px; }
+  .br p { font-size: 12px; line-height: 1.4; margin: 8px 0 0; color: #333; }
+  .loop { margin-top: 10px; font-size: 12px; background: #fff; border-radius: 10px; padding: 8px 10px; line-height: 1.4; border-left: 3px solid var(--orange); }
+  .side { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .side .lane { margin-bottom: 0; }
+  ul.k { margin: 4px 0 0; padding-left: 18px; font-size: 13px; line-height: 1.5; }
+  @media (max-width: 900px) { .branches, .side { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Workflow redesign — how it flows for the customer</h1>
+  <p class="lead">Each phone is one screen. Yellow boxes are checks the bank runs in the background. Main idea: check early, tell people right away, and turn "review" into a quick fix-it loop instead of a dead end. Static mockup — not built yet.</p>
+  <div class="legend">
+    <span><i class="sw" style="background:#000"></i>Screen the customer sees</span>
+    <span><i class="sw" style="background:#fff8e6;border:1.5px dashed #e0a400"></i>Background check</span>
+    <span><i class="sw" style="background:#e8edff"></i>"NEW" = not in today's flow</span>
+  </div>
+
+  <!-- MAIN PATH -->
+  <div class="lane">
+    <h2>1 · Main path (about 3 minutes)</h2>
+    <div class="row">
+      <div class="s"><div class="ph"><div class="in">
+        <div class="t">Open an account in 3 minutes</div>
+        <div class="blk">📱 Phone<br>🪪 Scan ID<br>🙂 Selfie</div>
+        <div class="m">☑ I agree the bank can use my details…</div>
+        <div class="btn">Agree and start</div>
+      </div></div><div class="cap"><b>Start</b>Welcome + consent in one</div></div>
+      <span class="arrow">→</span>
+
+      <div class="s"><div class="ph"><div class="in">
+        <div class="bar"><i class="c"></i><i></i><i></i><i></i></div>
+        <div class="t">Your phone number</div>
+        <div class="blk">+855 12 345 678</div>
+        <div class="blk hl" style="letter-spacing:4px;text-align:center">1 2 3 4 _ _</div>
+        <div class="m">Code fills in from SMS</div>
+        <div class="btn">Continue</div>
+      </div></div><div class="cap"><b>Phone + code</b>One screen</div></div>
+      <span class="arrow">→</span>
+
+      <div class="s"><div class="ph"><div class="in cam">
+        <div class="m" style="text-align:center">Front · 1 of 2</div>
+        <div class="guide"></div>
+        <div class="chips"><b>Bright</b><b>No glare</b><b>Sharp</b><b class="w">Reading</b></div>
+        <div class="btn gh" style="margin-top:auto">Take photo yourself</div>
+      </div></div><div class="cap"><b>Scan ID</b>Both sides, one flow</div></div>
+      <span class="arrow">→</span>
+
+      <div class="check"><b>Instant checks <span class="new" style="margin:0">NEW</span></b>Expired? Under 18? Already a customer? On a watchlist?</div>
+      <span class="arrow">→</span>
+
+      <div class="s"><div class="ph"><div class="in">
+        <div class="bar"><i class="d"></i><i class="c"></i><i></i><i></i></div>
+        <div class="t">Is this you?</div>
+        <div class="blk">SOK DARA<br>សុខ ដារ៉ា<br>14 Mar 1999</div>
+        <div class="btn">Yes, that's me</div>
+        <div class="btn gh">Scan again</div>
+      </div></div><div class="cap"><b>Check</b>4 key details</div></div>
+      <span class="arrow">→</span>
+
+      <div class="s"><div class="ph"><div class="in cam">
+        <div class="m" style="text-align:center">Selfie</div>
+        <div class="oval"></div>
+        <div class="chips"><b>Face in oval</b><b class="w">Look straight</b></div>
+      </div></div><div class="cap"><b>Selfie</b>Same check style</div></div>
+      <span class="arrow">→</span>
+
+      <div class="check blue"><b>Face match + liveness</b>Runs while they fill in the next screen</div>
+      <span class="arrow">→</span>
+
+      <div class="s"><div class="ph"><div class="in">
+        <div class="bar"><i class="d"></i><i class="d"></i><i class="d"></i><i class="c"></i></div>
+        <div class="t">A bit about you</div>
+        <div class="blk">Phnom Penh ›<br>Chamkar Mon ›</div>
+        <div class="m">Student · Savings</div>
+        <div class="btn">Send</div>
+      </div></div><div class="cap"><b>About you</b>Tap, don't type</div></div>
+    </div>
+  </div>
+
+  <!-- EARLY STOP -->
+  <div class="lane">
+    <h2>2 · Early stop <span class="cap new" style="vertical-align:1px">NEW</span> — right after the ID scan, not at the end</h2>
+    <div class="row">
+      <div class="s"><div class="ph"><div class="in">
+        <div class="badge no">!</div>
+        <div class="t" style="text-align:center">This ID has expired</div>
+        <div class="m" style="text-align:center">It expired on 12 Jan 2026. Please use a valid ID card or passport.</div>
+        <div class="btn">Scan a different ID</div>
+        <div class="btn gh">Find a branch</div>
+      </div></div><div class="cap"><b>Expired ID</b>Told in 1 minute, not 4</div></div>
+      <div class="s" style="margin-left:14px"><div class="ph"><div class="in">
+        <div class="badge no">!</div>
+        <div class="t" style="text-align:center">You need to be 18 or older</div>
+        <div class="m" style="text-align:center">A parent or guardian can open a youth account at a branch.</div>
+        <div class="btn">Find a branch</div>
+      </div></div><div class="cap"><b>Under 18</b>Points to what they can do</div></div>
+      <div class="s" style="margin-left:14px"><div class="ph"><div class="in">
+        <div class="badge wait">i</div>
+        <div class="t" style="text-align:center">You already bank with us</div>
+        <div class="m" style="text-align:center">Log in to open another account from the app.</div>
+        <div class="btn">Log in</div>
+      </div></div><div class="cap"><b>Existing customer</b>Redirect, not reject</div></div>
+      <div style="align-self:center;margin-left:18px;max-width:280px;font-size:13px;line-height:1.45;color:#444">
+        Today these people do the selfie and both forms first, then get rejected at the end.<br><br>
+        <b>Watchlist hits never stop here</b> — the customer carries on as normal and a reviewer checks it quietly.
+      </div>
+    </div>
+  </div>
+
+  <!-- OUTCOMES -->
+  <div class="lane">
+    <h2>3 · After "Send" — three outcomes</h2>
+    <div class="branches">
+      <div class="br g">
+        <h3>✅ Approved</h3>
+        <div class="row">
+          <div class="s"><div class="ph"><div class="in">
+            <div class="badge ok">✓</div>
+            <div class="t" style="text-align:center">You're approved!</div>
+            <div class="blk">Ref PB-FC56B2 ⧉</div>
+            <div class="m">● Account opened<br>○ Card in 3–5 days</div>
+            <div class="btn">Go to my account</div>
+          </div></div></div>
+        </div>
+        <p>Instant. Shows what happens next and a reference to copy.</p>
+      </div>
+
+      <div class="br o">
+        <h3>🟠 Needs a quick fix <span class="cap new">NEW</span></h3>
+        <div class="row">
+          <div class="s"><div class="ph"><div class="in">
+            <div class="badge wait">⏳</div>
+            <div class="t" style="text-align:center">We're checking your details</div>
+            <div class="m" style="text-align:center">Usually within 1 working day. We'll text you.</div>
+            <div class="btn">OK</div>
+          </div></div></div>
+          <span class="arrow" style="margin-top:0">→</span>
+          <div class="s"><div class="ph"><div class="in">
+            <div class="m">SMS · Phillip Bank</div>
+            <div class="blk">Your ID photo was blurry. Tap to rescan the back of your card: pb.link/x7Q</div>
+            <div class="badge wait" style="margin-top:4px">↻</div>
+            <div class="t" style="text-align:center">Rescan the back</div>
+            <div class="btn">Open camera</div>
+          </div></div></div>
+        </div>
+        <div class="loop">The reviewer picks <b>what</b> to redo (back of card, selfie, address). The SMS link opens <b>only that step</b> — no starting over.</div>
+      </div>
+
+      <div class="br r">
+        <h3>⛔ Not approved</h3>
+        <div class="row">
+          <div class="s"><div class="ph"><div class="in">
+            <div class="badge no">✕</div>
+            <div class="t" style="text-align:center">We can't open this account online</div>
+            <div class="m" style="text-align:center">Reason: the selfie didn't match the ID photo.</div>
+            <div class="btn">Visit a branch</div>
+            <div class="btn gh">Call us</div>
+          </div></div></div>
+        </div>
+        <p>Always a plain reason and a next step. Photos deleted after 30 days.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SIDE PATHS -->
+  <div class="side">
+    <div class="lane">
+      <h2>4 · Scanner keeps failing <span class="cap new">NEW</span></h2>
+      <div class="row">
+        <div class="s"><div class="ph"><div class="in">
+          <div class="badge wait">!</div>
+          <div class="t" style="text-align:center">Too much glare</div>
+          <div class="m" style="text-align:center">Tilt the card a little, or move away from the lamp.</div>
+          <div class="btn">Try again</div>
+          <div class="btn gh">Take photo yourself</div>
+          <div class="btn gh">Upload a photo</div>
+        </div></div><div class="cap"><b>Timeout</b>Says why + 3 ways on</div></div>
+        <div style="align-self:center;margin-left:10px;font-size:12.5px;line-height:1.5;color:#444;max-width:230px">
+          Ladder: <b>auto scan</b> → <b>take photo yourself</b> → <b>upload</b> → <b>visit a branch</b>.<br>Diagnostics count where people end up, so the bank can tune the scanner.
+        </div>
+      </div>
+    </div>
+    <div class="lane">
+      <h2>5 · Interrupted halfway <span class="cap new">NEW</span></h2>
+      <div class="row">
+        <div class="s"><div class="ph"><div class="in">
+          <div class="t">Welcome back, Dara</div>
+          <div class="bar"><i class="d"></i><i class="d"></i><i class="c"></i><i></i></div>
+          <div class="m">You stopped at the selfie. Your ID scan is saved.</div>
+          <div class="btn">Continue</div>
+          <div class="btn gh">Start over</div>
+        </div></div><div class="cap"><b>Resume</b>From an SMS link or reopening the app</div></div>
+        <div style="align-self:center;margin-left:10px;font-size:12.5px;line-height:1.5;color:#444;max-width:230px">
+          A phone call or a lost signal no longer means scanning the ID again. Saved progress expires after 7 days.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

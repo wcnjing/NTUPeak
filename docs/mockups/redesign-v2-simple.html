@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NTUPeak — picture-first onboarding (mockup v2)</title>
+<style>
+  :root {
+    --bank-blue: #3a57b0; --tint: #8fa6ff; --grouped: #1c1c1e; --grouped2: #2c2c2e;
+    --label2: rgba(235,235,245,.6); --green: #30d158; --orange: #ff9f0a; --red: #ff453a;
+    --sf: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', system-ui, 'Noto Sans Khmer', 'Khmer Sangam MN', Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--sf); background: #f2f2f7; color: #1c1c1e; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 28px 24px 48px; }
+  h1 { font-size: 26px; margin: 0 0 6px; letter-spacing: -.3px; }
+  .lead { color: #555; font-size: 15px; line-height: 1.45; margin: 0 0 14px; max-width: 860px; }
+  .rules { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 22px; }
+  .rules span { background: #fff; border-radius: 10px; padding: 7px 11px; font-size: 13px; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 26px 20px; }
+  figure { margin: 0; }
+  figcaption { margin-top: 10px; font-size: 13px; line-height: 1.4; color: #333; text-align: center; }
+  figcaption b { display: block; font-size: 14px; }
+
+  .phone { width: 250px; height: 520px; border-radius: 36px; background: #000; padding: 9px; box-shadow: 0 10px 28px rgba(0,0,0,.18); margin: 0 auto; }
+  .scr { width: 100%; height: 100%; border-radius: 28px; overflow: hidden; background: #000; color: #fff; display: flex; flex-direction: column; position: relative; }
+  .top { display: flex; align-items: center; justify-content: space-between; padding: 14px 12px 4px; }
+  .icon-btn { width: 38px; height: 38px; border-radius: 50%; background: var(--grouped2); display: grid; place-items: center; font-size: 17px; }
+  .icon-btn.say { background: var(--bank-blue); }
+  .prog { display: flex; gap: 6px; }
+  .prog span { width: 30px; height: 30px; border-radius: 50%; background: var(--grouped2); display: grid; place-items: center; font-size: 14px; opacity: .45; position: relative; }
+  .prog span.on { opacity: 1; background: var(--bank-blue); outline: 2px solid var(--tint); }
+  .prog span.done { opacity: 1; background: #1f3a28; }
+  .prog span.done::after { content: '✓'; position: absolute; right: -3px; bottom: -3px; width: 13px; height: 13px; border-radius: 50%; background: var(--green); color: #0d2a18; font-size: 9px; font-weight: 800; display: grid; place-items: center; }
+  .body { flex: 1; padding: 6px 14px; display: flex; flex-direction: column; gap: 10px; align-items: center; text-align: center; }
+  .kh { font-size: 22px; font-weight: 700; line-height: 1.3; margin-top: 4px; }
+  .en { font-size: 12px; color: var(--label2); margin-top: -8px; }
+  .pic { font-size: 74px; line-height: 1; margin: 6px 0 0; }
+  .pics { display: flex; gap: 10px; justify-content: center; }
+  .pics div { width: 66px; height: 66px; border-radius: 18px; background: var(--grouped); display: grid; place-items: center; font-size: 32px; }
+  .foot { padding: 10px 14px 18px; display: flex; flex-direction: column; gap: 6px; }
+  .btn { background: var(--bank-blue); border-radius: 16px; min-height: 58px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 18px; font-weight: 700; }
+  .btn small { font-size: 11px; font-weight: 500; opacity: .75; display: block; }
+  .btn.green { background: #1f8a43; } .btn.grey { background: var(--grouped2); }
+  .btn .i { font-size: 22px; }
+  .btn2 { display: flex; gap: 8px; }
+  .btn2 .btn { flex: 1; flex-direction: column; gap: 0; min-height: 70px; }
+
+  .numrow { display: flex; gap: 6px; align-items: center; background: var(--grouped); border-radius: 14px; padding: 10px 12px; font-size: 22px; font-weight: 600; letter-spacing: 1px; width: 100%; justify-content: center; }
+  .numrow .f { font-size: 22px; }
+  .pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 100%; }
+  .pad span { background: var(--grouped2); border-radius: 10px; height: 36px; display: grid; place-items: center; font-size: 17px; font-weight: 600; }
+  .codebox { display: flex; gap: 5px; justify-content: center; }
+  .codebox span { width: 30px; height: 38px; border-radius: 8px; background: var(--grouped); display: grid; place-items: center; font-size: 18px; font-weight: 700; }
+  .codebox span.ok { background: #1f3a28; color: #7ee29a; }
+  .auto { background: rgba(48,209,88,.15); color: #7ee29a; border-radius: 12px; padding: 8px 12px; font-size: 20px; }
+
+  .choice { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+  .choice > div { background: var(--grouped); border-radius: 18px; padding: 10px; display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; text-align: left; }
+  .choice > div > div { min-width: 0; line-height: 1.35; }
+  .choice .ill { width: 64px !important; height: 42px !important; }
+  .choice .ill.pp { width: 32px !important; height: 44px !important; margin: 0 16px !important; }
+  .choice > div.sel { outline: 3px solid var(--tint); background: #1f2640; }
+  .choice .ill { width: 78px; height: 50px; border-radius: 7px; background: linear-gradient(135deg,#dfe6ff,#9fb2ee); flex: none; position: relative; }
+  .choice .ill::before { content: ''; position: absolute; left: 7px; top: 8px; width: 18px; height: 24px; border-radius: 3px; background: #7d8fc7; }
+  .choice .ill.pp { width: 40px; height: 54px; margin: 0 19px; background: linear-gradient(135deg,#7d1f2b,#b33a4a); }
+  .choice .ill.pp::before { display: none; }
+  .choice small { display: block; font-size: 11px; color: var(--label2); font-weight: 400; }
+
+  .dodont { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+  .dodont div { background: var(--grouped); border-radius: 14px; padding: 10px 4px 8px; font-size: 34px; position: relative; }
+  .dodont div::after { position: absolute; right: 6px; top: 5px; width: 20px; height: 20px; border-radius: 50%; font-size: 12px; font-weight: 800; display: grid; place-items: center; }
+  .dodont .y::after { content: '✓'; background: var(--green); color: #0d2a18; }
+  .dodont .n::after { content: '✕'; background: var(--red); color: #fff; }
+
+  .cam { background: radial-gradient(circle at 50% 42%, #4a4038 0%, #1d1915 72%); }
+  .guide { margin: 26px auto 0; width: 206px; height: 130px; border-radius: 12px; border: 4px solid var(--green); box-shadow: 0 0 0 600px rgba(0,0,0,.45); position: relative; background: #e9edf7; }
+  .guide::before { content: ''; position: absolute; left: 12px; top: 14px; width: 34px; height: 44px; border-radius: 4px; background: #9aa9d6; }
+  .guide.warn { border-color: var(--orange); }
+  .glare { position: absolute; right: 30px; top: 18px; width: 60px; height: 40px; border-radius: 50%; background: radial-gradient(#fff, rgba(255,255,255,0) 70%); }
+  .ringwrap { margin: 18px auto 0; width: 84px; height: 84px; border-radius: 50%; background: conic-gradient(var(--green) 0 70%, rgba(255,255,255,.18) 70% 100%); display: grid; place-items: center; }
+  .ringwrap span { width: 70px; height: 70px; border-radius: 50%; background: #241f1b; display: grid; place-items: center; font-size: 30px; }
+  .bigstate { display: flex; flex-direction: column; align-items: center; gap: 2px; margin-top: 12px; }
+  .bigstate .ico { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; font-size: 32px; background: rgba(255,159,10,.2); }
+  .tiltdemo { font-size: 36px; letter-spacing: 6px; }
+
+  .cardphoto { width: 100%; height: 120px; border-radius: 12px; background: #e9edf7; position: relative; color: #26324f; text-align: left; }
+  .cardphoto::before { content: ''; position: absolute; left: 12px; top: 16px; width: 44px; height: 58px; border-radius: 5px; background: #9aa9d6; }
+  .cardphoto .hl { position: absolute; left: 66px; border-radius: 5px; background: rgba(58,87,176,.14); outline: 2px solid var(--bank-blue); padding: 1px 6px; font-weight: 700; }
+  .oval { margin: 22px auto 0; width: 150px; height: 196px; border-radius: 50%; border: 4px solid var(--green); background: radial-gradient(ellipse at 50% 40%, #6b5a4c, #2a221d); display: grid; place-items: center; font-size: 70px; }
+
+  .tiles { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 7px; width: 100%; }
+  .tiles div { background: var(--grouped); border-radius: 12px; padding: 5px 2px 4px; font-size: 22px; }
+  .tiles div small { display: block; font-size: 10px; color: var(--label2); margin-top: 2px; }
+  .tiles div.sel { outline: 3px solid var(--tint); background: #1f2640; }
+  .sect { font-size: 12px; color: var(--label2); align-self: flex-start; margin-bottom: -4px; }
+  .place { width: 100%; background: var(--grouped); border-radius: 14px; padding: 10px 12px; display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; text-align: left; }
+  .place .p { font-size: 24px; }
+
+  .done-ico { width: 110px; height: 110px; border-radius: 50%; background: var(--green); display: grid; place-items: center; font-size: 60px; color: #0d2a18; font-weight: 800; margin-top: 18px; }
+  .ref { background: var(--grouped); border-radius: 14px; padding: 10px 14px; font-size: 22px; font-weight: 700; letter-spacing: 1px; }
+  .sms { display: flex; align-items: center; gap: 10px; background: var(--grouped); border-radius: 14px; padding: 10px 14px; font-size: 26px; }
+  .sms span { font-size: 13px; color: var(--label2); }
+  .wait-ico { width: 110px; height: 110px; border-radius: 50%; background: rgba(255,159,10,.22); display: grid; place-items: center; font-size: 56px; margin-top: 18px; }
+  .note { margin-top: 30px; background: #fff; border-radius: 14px; padding: 16px 18px; font-size: 14px; line-height: 1.55; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+  .note h3 { margin: 0 0 6px; font-size: 16px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Picture-first onboarding — mockup v2</h1>
+  <p class="lead">For people who don't read well or rarely use apps. Every screen: 1–3 words, a picture, one big button, and 🔊 to hear it in Khmer. Khmer is the main text (English below is for us). Khmer wording is a draft to check with a native speaker.</p>
+  <div class="rules">
+    <span>🔊 Every screen can be read aloud</span>
+    <span>🖼️ Pictures, not sentences</span>
+    <span>👆 One big button per screen</span>
+    <span>🟢🟠🔴 Colour + icon show status</span>
+    <span>📱🪪🙂🏠 Progress as 4 pictures</span>
+    <span>⌨️ Almost no typing</span>
+  </div>
+
+  <div class="grid">
+
+    <figure><div class="phone"><div class="scr">
+      <div class="top"><span class="icon-btn">ខ្មែរ</span><span class="icon-btn say">🔊</span></div>
+      <div class="body">
+        <div class="pic">🏦</div>
+        <div class="kh">បើកគណនី</div><div class="en">Open an account</div>
+        <div class="pics"><div>📱</div><div>🪪</div><div>🙂</div></div>
+        <div class="en" style="margin-top:2px">phone · ID card · face</div>
+      </div>
+      <div class="foot"><div class="btn green"><span class="i">✓</span><div>យល់ព្រម<small>I agree — start</small></div></div><div class="btn grey" style="min-height:40px;font-size:13px">🔊 ស្តាប់លក្ខខណ្ឌ · Hear the terms</div></div>
+    </div></div><figcaption><b>1 · Start</b>Pictures of what's coming. Agreeing is one green button; the terms are read aloud, not printed.</figcaption></figure>
+
+    <figure><div class="phone"><div class="scr">
+      <div class="top"><span class="icon-btn">‹</span><div class="prog"><span class="on">📱</span><span>🪪</span><span>🙂</span><span>🏠</span></div><span class="icon-btn say">🔊</span></div>
+      <div class="body">
+        <div class="kh">លេខទូរស័ព្ទ</div><div class="en">Phone number</div>
+        <div class="numrow"><span class="f">🇰🇭</span>012 345 678</div>
+        <div class="codebox"><span class="ok">1</span><span class="ok">2</span><span class="ok">3</span><span class="ok">4</span><span class="ok">5</span><span class="ok">6</span></div>
+        <div class="auto">💬 → ✓</div>
+        <div class="en" style="margin-top:-4px">code fills in by itself</div>
+      </div>
+      <div class="foot"><div class="btn">បន្ត →<small style="display:inline;margin-left:4px">Next</small></div></div>
+    </div></div><figcaption><b>2 · Phone</b>Number pad only. The SMS code fills itself in — no reading the SMS, no copying numbers.</figcaption></figure>
+
+    <figure><div class="phone"><div class="scr">
+      <div class="top"><span class="icon-btn">‹</span><div class="prog"><span class="done">📱</span><span class="on">🪪</span><span>🙂</span><span>🏠</span></div><span class="icon-btn say">🔊</span></div>
+      <div class="body">
+        <div class="kh">ជ្រើសរើស</div><div class="en">Which one do you have?</div>
+        <div class="choice">
+          <div class="sel"><span class="ill"></span><div>អត្តសញ្ញាណប័ណ្ណ<small>ID card</small></div></div>
+          <div><span class="ill pp"></span><div>លិខិតឆ្លងដែន<small>Passport</small></div></div>
+        </div>
+        <div class="dodont"><div class="y">☀️</div><div class="n">💡</div></div>
+        <div class="en" style="margin-top:-4px">daylight yes · lamp above no</div>
+      </div>
+      <div class="foot"><div class="btn"><span class="i">📷</span>ថត<small style="display:inline;margin-left:4px">Scan</small></div></div>
+    </div></div><figcaption><b>3 · Choose ID</b>Real pictures of each document to tap. Scanning tips are ✓/✕ pictures, not a list.</figcaption></figure>
+
+    <figure><div class="phone"><div class="scr cam">
+      <div class="top"><span class="icon-btn">✕</span><div class="prog"><span class="done">📱</span><span class="on">🪪</span><span>🙂</span><span>🏠</span></div><span class="icon-btn say">🔊</span></div>
+      <div class="guide"></div>
+      <div class="ringwrap"><span>✋</span></div>
+      <div class="body" style="flex:none">
+        <div class="kh">កុំកម្រើក</div><div class="en">Hold still</div>
+      </div>
+      <div class="foot" style="margin-top:auto"><div class="btn grey" style="min-height:46px;font-size:15px">📷 ថតខ្លួនឯង · Take it myself</div></div>
+    </div></div><figcaption><b>4 · Scanning</b>Green frame = good. The ring fills up while you hold still, then it snaps — the voice counts it out.</figcaption></figure>
+
+    <figure><div class="phone"><div class="scr cam">
+      <div class="top"><span class="icon-btn">✕</span><div class="prog"><span class="done">📱</span><span class="on">🪪</span><span>🙂</span><span>🏠</span></div><span class="icon-btn say">🔊</span></div>
+      <div class="guide warn"><span class="glare"></span></div>
+      <div class="bigstate">
+        <div class="ico">✨</div>
+        <div class="kh" style="font-size:20px">ពន្លឺចាំង</div><div class="en">Too shiny</div>
+        <div class="tiltdemo">🪪 ↷ 🪪</div>
+        <div class="en" style="margin-top:-4px">tilt the card a little</div>
+      </div>
+    </div></div><figcaption><b>4b · A problem</b>Orange frame + one big icon for the problem + a picture of the fix (tilt). Same for dark 🌙, blurry 🤚, too far 🔍.</figcaption></figure>
+
+    <figure><div class="phone"><div class="scr">
+      <div class="top"><span class="icon-btn">‹</span><div class="prog"><span class="done">📱</span><span class="on">🪪</span><span>🙂</span><span>🏠</span></div><span class="icon-btn say">🔊</span></div>
+      <div class="body">
+        <div class="kh">ត្រឹមត្រូវទេ?</div><div class="en">Is this right?</div>
+        <div class="cardphoto">
+          <span class="hl" style="top:16px;font-size:15px">SOK DARA</span>
+          <span class="hl" style="top:44px;font-size:14px">សុខ ដារ៉ា</span>
+          <span class="hl" style="top:74px;font-size:13px">14 · 03 · 1999</span>
+        </div>
+        <div class="en">your card, with what we read highlighted</div>
+      </div>
+      <div class="foot"><div class="btn2"><div class="btn grey"><span class="i">↻</span>ថតម្តងទៀត<small>Again</small></div><div class="btn green"><span class="i">✓</span>ត្រូវ<small>Yes</small></div></div></div>
+    </div></div><figcaption><b>5 · Check</b>Shows their own card photo with the read details highlighted on it — they compare picture to picture, not read a list.</figcaption></figure>
+
+    <figure><div class="phone"><div class="scr cam">
+      <div class="top"><span class="icon-btn">✕</span><div class="prog"><span class="done">📱</span><span class="done">🪪</span><span class="on">🙂</span><span>🏠</span></div><span class="icon-btn say">🔊</span></div>
+      <div class="oval">🙂</div>
+      <div class="body" style="flex:none;margin-top:10px">
+        <div class="kh">មើលកាមេរ៉ា</div><div class="en">Look here</div>
+      </div>
+      <div class="foot" style="margin-top:auto"><div class="pics"><div style="width:52px;height:52px;font-size:24px">🧢✕</div><div style="width:52px;height:52px;font-size:24px">🕶️✕</div><div style="width:52px;height:52px;font-size:24px">💡</div></div></div>
+    </div></div><figcaption><b>6 · Selfie</b>Face shape in the oval. "No hat, no sunglasses" as crossed-out pictures. 💡 turns on the screen light.</figcaption></figure>
+
+    <figure><div class="phone"><div class="scr">
+      <div class="top"><span class="icon-btn">‹</span><div class="prog"><span class="done">📱</span><span class="done">🪪</span><span class="done">🙂</span><span class="on">🏠</span></div><span class="icon-btn say">🔊</span></div>
+      <div class="body" style="gap:8px">
+        <div class="sect">🏠 ខេត្ត · Province</div>
+        <div class="place"><span class="p">📍</span>ភ្នំពេញ<span style="margin-left:auto;color:var(--label2)">›</span></div>
+        <div class="sect">💼 ការងារ · Work</div>
+        <div class="tiles">
+          <div class="sel">🎓<small>Student</small></div><div>👔<small>Employee</small></div><div>🏪<small>Shop</small></div>
+          <div>🌾<small>Farmer</small></div><div>🛵<small>Driver</small></div><div>⋯<small>Other</small></div>
+        </div>
+        <div class="sect">🎯 ប្រើសម្រាប់ · Use for</div>
+        <div class="tiles">
+          <div class="sel">🐷<small>Save</small></div><div>💸<small>Send</small></div><div>💰<small>Salary</small></div>
+        </div>
+      </div>
+      <div class="foot"><div class="btn">បន្ត →<small style="display:inline;margin-left:4px">Next</small></div></div>
+    </div></div><figcaption><b>7 · About you</b>Tap pictures. Province from a list (📍 can fill it from location). No typing at all.</figcaption></figure>
+
+    <figure><div class="phone"><div class="scr">
+      <div class="top"><span></span><span class="icon-btn say">🔊</span></div>
+      <div class="body">
+        <div class="done-ico">✓</div>
+        <div class="kh">រួចរាល់!</div><div class="en">Done — account open</div>
+        <div class="ref">PB-FC56B2</div>
+        <div class="sms">💬<span>we'll SMS you this number</span></div>
+      </div>
+      <div class="foot"><div class="btn green">🏦 ចូលគណនី<small style="display:inline;margin-left:4px">Open my account</small></div></div>
+    </div></div><figcaption><b>8 · Approved</b>Big green tick. The reference is also sent by SMS so nobody has to write it down.</figcaption></figure>
+
+    <figure><div class="phone"><div class="scr">
+      <div class="top"><span></span><span class="icon-btn say">🔊</span></div>
+      <div class="body">
+        <div class="wait-ico">⏳</div>
+        <div class="kh">កំពុងពិនិត្យ</div><div class="en">We're checking</div>
+        <div class="sms">💬<span>we'll SMS you — about 1 day</span></div>
+        <div class="sms">📞<span>or call us: 023 xxx xxx</span></div>
+      </div>
+      <div class="foot"><div class="btn">✓ យល់ហើយ<small style="display:inline;margin-left:4px">OK</small></div></div>
+    </div></div><figcaption><b>8b · In review</b>Hourglass + "we'll SMS you". If a step must be redone, the SMS link opens just that step.</figcaption></figure>
+
+  </div>
+
+  <div class="note">
+    <h3>Why this works for low-literacy users</h3>
+    🔊 <b>Read aloud:</b> every screen speaks its instruction in Khmer (recorded voice, not robotic) — the single biggest help for people who can't read well.<br>
+    🖼️ <b>Show, don't tell:</b> pictures for documents, jobs, problems and fixes; their own card photo on the check screen.<br>
+    👆 <b>One decision per screen</b>, buttons at least 58 px tall, green = yes / grey = again.<br>
+    ⌨️ <b>Almost no typing:</b> code fills itself in, address and work are tapped.<br>
+    🧑‍🤝‍🧑 <b>Helper mode (idea):</b> a family member or bank agent can guide on the same phone — the voice and pictures still work for both.
+  </div>
+</div>
+</body>
+</html>
