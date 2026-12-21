@@ -18,6 +18,7 @@ export const IconCalendar = () => <Icon><rect x="3.5" y="5" width="17" height="1
 export const IconPassport = () => <Icon><rect x="5" y="3" width="14" height="18" rx="2" /><circle cx="12" cy="10" r="3" /><path d="M9 16.5h6" /></Icon>;
 export const IconCheck = () => <Icon><path d="M5 12.5l4.5 4.5L19 7.5" /></Icon>;
 export const IconBack = () => <Icon><path d="M15 5l-7 7 7 7" /></Icon>;
+export const IconHeadset = () => <Icon><path d="M4 14v-2a8 8 0 0 1 16 0v2" /><rect x="3.5" y="13" width="4" height="6" rx="1.5" /><rect x="16.5" y="13" width="4" height="6" rx="1.5" /><path d="M18.5 19c0 1.5-1.5 2.5-4 2.5H12" /></Icon>;
 export const IconHelp = () => <Icon><circle cx="12" cy="12" r="9.5" /><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .8-1 1.5v.4M12 16.8v.2" /></Icon>;
 export const IconCamera = () => <Icon><path d="M4 8.5h3l1.8-2.5h6.4L17 8.5h3V19H4z" /><circle cx="12" cy="13.2" r="3.4" /></Icon>;
 export const IconWarn = () => <Icon><path d="M12 3.5l9.5 16.5h-19z" /><path d="M12 10v4.5M12 17.3v.2" /></Icon>;

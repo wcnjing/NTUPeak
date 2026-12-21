@@ -89,8 +89,12 @@ export function Phone() {
     ? { label: t('otp.verify'), onClick: submitCode, disabled: code.length === 0, pending: verify.pending }
     : { label: t('phone.send'), onClick: sendNumber, disabled: digits.length === 0, pending: send.pending };
 
+  // Voice guide line for this step: what to type now, or why the code failed.
+  const voiceKey = !sent ? 'voice.phone.number' : wrongCode ? 'voice.phone.wrong' : 'voice.phone.code';
+  const voice = { id: voiceKey, en: t(voiceKey) };
+
   return (
-    <StepLayout step="phone" badge={<IconPhone />} title="phone.title" subtitle={sent ? undefined : t('phone.subtitle')} primary={primary}>
+    <StepLayout step="phone" voice={voice} badge={<IconPhone />} title="phone.title" subtitle={sent ? undefined : t('phone.subtitle')} primary={primary}>
       <GroupedList>
         <label className="fld">
           <span className="pre">{t('phone.prefix')}</span>

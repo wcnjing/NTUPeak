@@ -1,5 +1,7 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react';
+import { km } from '../i18n/km.ts';
 import { useLang } from '../i18n/lang.ts';
+import { t } from '../i18n/t.ts';
 import { createVoiceCoach } from '../scan/voiceCoach.ts';
 import { useSpeak } from './useSpeak.ts';
 
@@ -11,15 +13,37 @@ const listeners = new Set<() => void>();
 const getOn = () => { try { return sessionStorage.getItem(KEY) !== 'off'; } catch { return true; } };
 const subscribe = (fn: () => void) => { listeners.add(fn); return () => { listeners.delete(fn); }; };
 
-/** Voice guide on/off for the camera screens. On by default; the choice lasts for the session. */
+/** Switch the voice guide on or off for the rest of the session. */
+export function setVoice(on: boolean): void {
+  try { sessionStorage.setItem(KEY, on ? 'on' : 'off'); } catch { /* storage blocked */ }
+  if (!on) window.speechSynthesis?.cancel();
+  listeners.forEach((fn) => fn());
+}
+
+/**
+ * Voice guide on/off. Chosen on the welcome screen (on by default) and switchable from the top bar of the
+ * hard steps (phone, scan, selfie); the choice lasts for the session.
+ */
 export function useVoiceSetting(): [boolean, () => void] {
   const on = useSyncExternalStore(subscribe, getOn, getOn);
-  const toggle = () => {
-    try { sessionStorage.setItem(KEY, on ? 'off' : 'on'); } catch { /* storage blocked */ }
-    if (on) window.speechSynthesis?.cancel();
-    listeners.forEach((fn) => fn());
-  };
-  return [on, toggle];
+  return [on, () => setVoice(!on)];
+}
+
+const OFFERED = 'ntupeak.voiceOffered';
+
+/**
+ * With the guide off, says "Need help? Turn on the voice guide." once per session when `active` turns true
+ * (the customer is stuck, e.g. a scan timed out). It never speaks again after that.
+ */
+export function useVoiceOffer(active: boolean): void {
+  const [lang] = useLang();
+  const { speak } = useSpeak();
+  useEffect(() => {
+    if (!active) return;
+    try { if (sessionStorage.getItem(OFFERED)) return; sessionStorage.setItem(OFFERED, '1'); } catch { return; }
+    speak({ en: t('voice.offer'), km: km['voice.offer'] }, lang);
+    // only the moment it becomes active matters
+  }, [active]);
 }
 
 /**

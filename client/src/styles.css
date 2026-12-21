@@ -36,7 +36,16 @@ svg.ic { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wid
 .lang { display: inline-flex; align-items: center; gap: 2px; min-height: 48px; padding: 0 4px; border: 0; background: none; cursor: pointer; font-size: .8rem; font-weight: 700; color: var(--mute); }
 .lang span { padding: 5px 7px; border-radius: 999px; }
 .lang span.on { background: var(--blue-s); color: var(--blue); }
+.help-pill { min-height: 36px; margin-left: 4px; padding: 0 12px; border: 0; border-radius: 999px; background: var(--green); color: #fff; font: inherit; font-size: .8rem; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.help-pill:active { background: #128a3e; }
 .topbar.dark { background: transparent; color: #fff; }
+/* Phones under 420px can't fit the dots and "Need help?" in one row: the dots become a thin 4-part bar under the top bar. */
+@media (max-width: 419px) {
+  .topbar { padding-bottom: 14px; }
+  .topbar .dots { position: absolute; left: 10px; right: 10px; bottom: 4px; gap: 4px; justify-self: stretch; }
+  .topbar .dots li { flex: 1; width: auto; height: 4px; border-radius: 2px; font-size: 0; }
+  .topbar .dots li svg.ic { display: none; }
+}
 .topbar.dark .circ { background: rgba(255, 255, 255, .14); color: #fff; }
 .topbar.dark .dots li { background: rgba(255, 255, 255, .2); color: rgba(255, 255, 255, .8); }
 .topbar.dark .dots li.cur { background: var(--blue); color: #fff; }
@@ -302,3 +311,15 @@ section > .btn-plain { width: auto; margin: -8px 16px 8px; }
 .pill .bi .en { color: rgba(255, 255, 255, .8); font-weight: 500; }
 /* Khmer lines use the bundled Noto Sans Khmer (as in the Figma); English stays in the system font */
 [lang=km] { font-family: 'Noto Sans Khmer', var(--sf); }
+
+/* Welcome: language and voice guide choice (no extra screen) */
+.prefs { margin: 4px 16px 12px; display: flex; flex-direction: column; gap: 10px; }
+.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; background: var(--soft); border-radius: 16px; }
+.seg button { min-height: 48px; border: 0; border-radius: 12px; background: none; font-size: 1rem; font-weight: 700; color: var(--mute); cursor: pointer; }
+.seg button[aria-checked="true"] { background: #fff; color: var(--blue); box-shadow: 0 1px 3px rgba(20, 33, 61, .12); }
+.vsw { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 68px; padding: 12px 16px; border: 0; border-radius: 16px; background: var(--soft); font-size: 1.05rem; font-weight: 600; color: var(--ink); text-align: left; cursor: pointer; }
+.vsw .bi, .vsw > span:nth-child(2) { flex: 1; }
+.vsw .knob { width: 52px; height: 32px; border-radius: 16px; background: #c9ced8; position: relative; transition: background .2s; flex: none; }
+.vsw .knob i { position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; transition: transform .2s; box-shadow: 0 1px 2px rgba(0, 0, 0, .2); }
+.vsw[aria-checked="true"] .knob { background: var(--blue); }
+.vsw[aria-checked="true"] .knob i { transform: translateX(20px); }

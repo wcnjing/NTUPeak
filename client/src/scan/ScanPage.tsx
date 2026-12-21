@@ -9,10 +9,11 @@ import { IconCamera } from '../ui/icons.tsx';
 import { IconTile } from '../ui/IconTile.tsx';
 import { InlineError } from '../ui/InlineError.tsx';
 import { km } from '../i18n/km.ts';
-import { useVoiceCoach, useVoiceSetting, type VoiceLine } from '../ui/useVoiceCoach.ts';
+import { setVoice, useVoiceCoach, useVoiceOffer, useVoiceSetting, type VoiceLine } from '../ui/useVoiceCoach.ts';
 import { CoachPill, pillKey } from './CoachPill.tsx';
 import { GUIDE_RATIO, guideInFrame, type GuideLayout } from './guide.ts';
 import { warmTextReader } from './previewOcr.ts';
+import { HelpSheet } from '../ui/HelpSheet.tsx';
 import { TimeoutSheet } from './TimeoutSheet.tsx';
 import { useCamera } from './useCamera.ts';
 import { useScanSession } from './useScanSession.ts';
@@ -22,12 +23,15 @@ const UNMEASURED: QualityMetrics = { luminance: 0, glareRatio: 0, blurVariance: 
 
 type Upload = 'idle' | 'sending' | 'failed';
 
+/** Failed tries on this side (time-outs plus scans the server sent back) before "Choose a photo" and "Need help?" are offered. */
+export const UPLOAD_AFTER_FAILS = 2;
+
 const noop = () => {};
 
 /**
  * Full-screen camera scan of one side: live coaching on the guide frame, auto-capture, timeout sheet
- * with the reason, "Take photo yourself" after N timeouts, and a photo-upload fallback when the camera
- * is denied or missing. Session lifecycle lives in useScanSession; this file does layout and upload.
+ * with the reason, "Take photo yourself" after N timeouts, "Choose a photo" after UPLOAD_AFTER_FAILS failed
+ * tries, and a photo-upload fallback when the camera is denied or missing. Session lifecycle lives in useScanSession; this file does layout and upload.
  */
 export function ScanPage({ side, onResult, lastResponse = null }: {
   side: Side;
@@ -43,6 +47,7 @@ export function ScanPage({ side, onResult, lastResponse = null }: {
   const frameRef = useRef<HTMLDivElement | null>(null);
   const [response, setResponse] = useState<ScanResponse | null>(lastResponse);
   const [upload, setUpload] = useState<Upload>('idle');
+  const [helpOpen, setHelpOpen] = useState(false);
   const pending = useRef<{ image: Blob; quality: QualityMetrics } | null>(null);
   const inFlight = useRef(false); // from capture/upload start until the request settles
 
@@ -136,8 +141,19 @@ export function ScanPage({ side, onResult, lastResponse = null }: {
     voiceLine = { id: k, en: t(k), km: km[k] };
   }
   useVoiceCoach(voiceLine, voiceOn);
+  useVoiceOffer(!voiceOn && !!scan.timedOut);
 
   const attemptN = response ? response.attemptNo + 1 : 1;
+  const failedTries = scan.timeouts + (response?.attemptNo ?? 0);
+  const uploadAvailable = noCamera || failedTries >= UPLOAD_AFTER_FAILS;
+  const helpAvailable = failedTries >= UPLOAD_AFTER_FAILS;
+  const filePicker = (className: string) => (
+    <label className={className}>
+      <IconCamera />{t(noCamera ? 'scan.upload' : 'scan.choosePhoto')}
+      <input type="file" accept="image/*" capture={noCamera ? 'environment' : undefined}
+        className="sr-only" onChange={onFile} />
+    </label>
+  );
   const traceW = Math.round(ratio * 100); // viewBox matches the frame's aspect, so the trace isn't distorted
 
   let bottom = null;
@@ -151,11 +167,7 @@ export function ScanPage({ side, onResult, lastResponse = null }: {
         {scan.manualAvailable && !noCamera && (
           <Button variant="outline" onClick={takeManual} icon={<IconCamera />}><BiLabel k="scan.manual" /></Button>
         )}
-        <label className={scan.manualAvailable && !noCamera ? 'btn btn-plain' : 'btn'}>
-          <IconCamera />{t(noCamera ? 'scan.upload' : 'scan.choosePhoto')}
-          <input type="file" accept="image/*" capture={noCamera ? 'environment' : undefined}
-            className="sr-only" onChange={onFile} />
-        </label>
+        {uploadAvailable && filePicker(scan.manualAvailable && !noCamera ? 'btn btn-plain' : 'btn')}
       </>
     );
   }
@@ -191,10 +203,14 @@ export function ScanPage({ side, onResult, lastResponse = null }: {
         </>
       )}
       {bottom && <div className="cam-bottom">{bottom}</div>}
-      {scan.timedOut && (
+      {helpOpen && <HelpSheet onClose={() => setHelpOpen(false)} />}
+      {scan.timedOut && !helpOpen && (
         <TimeoutSheet
           reason={scan.timedOut.reason} onRetry={scan.retry}
           manualAvailable={scan.manualAvailable} onManual={takeManual}
+          onVoiceOn={voiceOn ? undefined : () => setVoice(true)}
+          filePicker={uploadAvailable ? filePicker('btn btn-outline') : undefined}
+          onHelp={helpAvailable ? () => setHelpOpen(true) : undefined}
         />
       )}
     </div>

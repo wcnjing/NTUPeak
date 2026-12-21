@@ -1,6 +1,6 @@
 import { StrictMode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 import {
   SCANNER_PRESETS, type QualityMetrics, type ScanCheck, type ScanResponse, type ScannerConfig, type ScannerSettingsResponse,
@@ -173,7 +173,7 @@ describe('ScanPage', () => {
     const api = apiWith({ timeoutSeconds: 30 });
     let finish: (ok: boolean) => void = () => {};
     vi.mocked(textReadable).mockImplementationOnce(() => new Promise((r) => { finish = r; }));
-    const { container } = renderScan(api);
+    const { container } = renderScan(api, { lastResponse: { ...RESPONSE, attemptNo: 2, attemptsLeft: 1, sideStatus: 'NEEDS_RESCAN' } });
     await settle();
     await advance(1400);
     expect(screen.getByText(t('scan.reading'))).toBeTruthy();
@@ -221,7 +221,7 @@ describe('ScanPage', () => {
     const api = apiWith({ timeoutSeconds: 25 });
     let finish: (ok: boolean) => void = () => {};
     vi.mocked(textReadable).mockImplementationOnce(() => new Promise((r) => { finish = r; }));
-    const { container } = renderScan(api);
+    const { container } = renderScan(api, { lastResponse: { ...RESPONSE, attemptNo: 2, attemptsLeft: 1, sideStatus: 'NEEDS_RESCAN' } });
     await settle();
     await advance(1400);
     const input = container.querySelector('input[type=file]');
@@ -233,6 +233,68 @@ describe('ScanPage', () => {
     expect(api.scan).toHaveBeenCalledTimes(1);
     expect(vi.mocked(api.scan).mock.calls[0][1]).toBe(file);
     expect(api.reports[0]).toMatchObject({ action: 'SUCCESS', captureMode: 'UPLOAD' });
+  });
+
+  it('no photo upload before 2 failed tries', async () => {
+    setQuality(GLARE);
+    const { container } = renderScan(apiWith());
+    await settle();
+    expect(container.querySelector('input[type=file]')).toBeNull();
+    await advance(5200); // 1st time-out
+    expect(dialog()).not.toBeNull();
+    expect(container.querySelector('input[type=file]')).toBeNull();
+  });
+
+  it('after 2 time-outs the sheet and the scan screen offer "Choose a photo"', async () => {
+    setQuality(GLARE);
+    const api = apiWith();
+    const { container } = renderScan(api);
+    await settle();
+    await advance(5200);
+    fireEvent.click(screen.getByRole('button', { name: t('common.tryAgain') }));
+    await settle();
+    await advance(5400); // 2nd time-out
+    expect(dialog()?.textContent).toContain(t('scan.choosePhoto'));
+    expect(within(dialog()!).getByRole('button', { name: t('help.need') })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: t('common.tryAgain') }));
+    await settle();
+    const input = container.querySelector('input[type=file]');
+    expect(input).not.toBeNull();
+    const file = new File(['specimen'], 'front.png', { type: 'image/png' });
+    fireEvent.change(input!, { target: { files: [file] } });
+    await settle();
+    expect(vi.mocked(api.scan).mock.calls[0][1]).toBe(file);
+    expect(api.reports.at(-1)).toMatchObject({ action: 'SUCCESS', captureMode: 'UPLOAD' });
+  });
+
+  it('the time-out sheet offers "Need help?" only after 2 failed tries', async () => {
+    setQuality(GLARE);
+    renderScan(apiWith());
+    await settle();
+    await advance(5200);
+    expect(within(dialog()!).queryByRole('button', { name: t('help.need') })).toBeNull();
+  });
+
+  it('"Need help?" on the time-out sheet asks staff to call, then returns to the sheet', async () => {
+    setQuality(GLARE);
+    renderScan(apiWith(), { lastResponse: { ...RESPONSE, attemptNo: 1, attemptsLeft: 2, sideStatus: 'NEEDS_RESCAN' } });
+    await settle();
+    await advance(5200);
+    fireEvent.click(within(dialog()!).getByRole('button', { name: t('help.need') }));
+    expect(dialog()?.textContent).toContain(t('help.title'));
+    fireEvent.click(screen.getByRole('button', { name: t('help.call') }));
+    expect(dialog()?.textContent).toContain(t('help.calling'));
+    fireEvent.click(screen.getByRole('button', { name: t('common.close') }));
+    expect(dialog()?.textContent).toContain(t('timeout.GLARE'));
+  });
+
+  it('a scan sent back for rescan counts as a failed try', async () => {
+    setQuality(GLARE);
+    const { container } = renderScan(apiWith(), { lastResponse: { ...RESPONSE, attemptNo: 1, attemptsLeft: 2, sideStatus: 'NEEDS_RESCAN' } });
+    await settle();
+    expect(container.querySelector('input[type=file]')).toBeNull();
+    await advance(5200); // 1 rescan + 1 time-out = 2
+    expect(dialog()?.textContent).toContain(t('scan.choosePhoto'));
   });
 
   it('denied camera shows upload fallback', async () => {
