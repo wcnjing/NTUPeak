@@ -11,12 +11,18 @@
     "dev": "concurrently -n server,client -c blue,green \"npm run dev -w @ntupeak/server\" \"npm run dev -w @ntupeak/client\"",
     "build": "npm run build -w @ntupeak/client",
     "start": "npm start -w @ntupeak/server",
-    "test": "npm test --workspaces --if-present"
+    "test": "npm test --workspaces --if-present",
+    "build:vercel": "npm run build && node scripts/build-vercel.mjs"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
+    "@vercel/nft": "^1.11.23",
     "concurrently": "^10.1.0",
+    "esbuild": "^0.28.2",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": "24.x"
   }
 }

@@ -29,6 +29,19 @@ npx cloudflared tunnel --url http://localhost:3001   # in a second terminal; ope
 
 The demo routes (`/api/demo/*`: forced scanner faults, face-match band, watchlist edits, **reset all data**) and the console staff picker are unauthenticated, and the demo routes are on by default. Anyone with the tunnel URL can use them. To turn the demo routes off, start the server with `DEMO=off` (`DEMO=off npm start`); the /demo panel then reports that demo controls are disabled. Only tunnel mock data, and stop the tunnel when you are done.
 
+## Deploying to Vercel
+
+`vercel.json` runs `npm run build:vercel`, which builds the client and then `scripts/build-vercel.mjs`. That script writes Vercel's ready-to-deploy output (`.vercel/output`): the React app as static files, and the Express API (`server/src/vercel.ts`) as one Node 24 function serving `/api/*`.
+
+1. On vercel.com: **Add New → Project**, import this GitHub repo, keep the root directory as the repo root. Leave the framework as "Other"; `vercel.json` sets the commands.
+2. Deploy. The app is at `/apply/welcome`, the console at `/console`, the demo panel at `/demo`.
+
+Limits, because Vercel functions have no lasting disk:
+
+- **Data is temporary.** The SQLite database lives in the function's `/tmp`. It resets when Vercel recycles the instance, and two instances don't share it, so an application may not show up in the console. Fine for a demo; reseed with `API=https://<your-app>.vercel.app node scripts/seed-review-demos.mjs`. For data that lasts, host the server somewhere with a disk (e.g. Render or Railway with `npm run build && npm start`).
+- **The first ID scan after a cold start is slow** (up to about a minute) while the OCR language files download into `/tmp`.
+- **It is public.** The demo routes and staff picker have no login (see above). Only use mock data; set `DEMO=off` in the Vercel project's environment variables to turn off the demo routes.
+
 ## Demo credentials
 
 - One-time code: `123456` (any Cambodian number, `+855…`).
